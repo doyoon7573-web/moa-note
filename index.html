@@ -255,6 +255,23 @@ kbd{margin-left:auto;font:12px "IBM Plex Sans KR";color:var(--mute);border:1px s
 .gapp:focus-within{border-color:var(--doc)}
 .gapp textarea{width:100%;border:0;background:none;resize:vertical;outline:none;font-size:16px;min-height:60px}
 .gapp .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.grid table.gt{width:auto;min-width:0;table-layout:fixed}.grid table.gt td{width:120px;min-width:120px;max-width:120px}.grid table.gt th:first-child{width:44px;min-width:44px}
+.seg{display:inline-flex;background:var(--hover);border-radius:9px;padding:3px;gap:2px;margin-left:auto}
+.seg button{padding:5px 11px;border-radius:7px;font-size:13px;color:var(--mute);font-weight:600}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0000001a}
+.gembed{width:100%;height:max(480px,calc(100dvh - 230px));border:1px solid var(--line);border-radius:12px;background:#fff;display:block}
+.fbar{display:flex;align-items:center;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--card);height:36px;font-size:13.5px}
+.fbar b{width:64px;text-align:center;color:var(--mute);border-right:1px solid var(--line);height:100%;display:grid;place-items:center;font-weight:600}
+.fbar span{padding:0 10px;font-family:ui-monospace,Menlo,monospace;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.fbar i{font-style:italic;color:var(--mute);padding-left:10px}
+.fbar+.grid{border-radius:0 0 0 0}
+.grid table.gt{font:13px/1.2 Arial,"IBM Plex Sans KR",sans-serif}
+.grid table.gt td{height:26px}.grid table.gt input{height:26px;font-size:13px;padding:0 6px}
+.grid table.gt input:focus{background:transparent;box-shadow:inset 0 0 0 2px #1a73e8}
+.grid table.gt th{font-weight:400;font-size:12px}
+.sheettabs{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;background:var(--side);padding:4px 6px;overflow-x:auto}
+.sheettabs button{flex:none;padding:6px 14px;border-radius:6px;font-size:13px;color:var(--mute)}
+.sheettabs button.on{background:var(--card);color:var(--sheet);font-weight:700;box-shadow:0 1px 2px #0000001a}
+.sheettabs .add{width:30px;padding:6px 0;font-size:18px;line-height:1}
 .gtabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:10px}
 .gtabs button{flex:none;padding:6px 12px;border-radius:8px;border:1px solid var(--line);font-size:13.5px;background:var(--bg)}
 .gtabs button.on{background:var(--sheet);border-color:var(--sheet);color:#fff}
@@ -308,6 +325,7 @@ body.sl .dim,body.sr .dim{display:block;z-index:25}
  <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
  <symbol id="vol" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
  <symbol id="mute" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4"/></symbol>
+ <symbol id="tbl" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" style="stroke:var(--mute)"/><path d="M4 10h16M4 15h16M10 10v10" style="stroke:var(--mute)"/></symbol>
  <symbol id="note" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z" style="stroke:var(--acc)"/><path d="M9 12h6M9 16h4" style="stroke:var(--acc)"/></symbol>
  <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v3h3M4 13a8 8 0 0 0 14.9 3M20 19v-3h-3"/></symbol>
  <symbol id="import" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol>
@@ -483,7 +501,7 @@ function bodyKanban(f){
 
 /* ---------- left ---------- */
 function fileRow(f){const on=S.cur.kind==='file'&&S.cur.id===f.id;
- return`<button class="row file${on?' on':''}" draggable="true" data-act="open" data-id="${esc(f.id)}">${ic(f.type==='doc'?'note':f.type)}<span class="t">${esc(f.title||'제목 없음')}</span></button>`}
+ return`<button class="row file${on?' on':''}" draggable="true" data-act="open" data-id="${esc(f.id)}">${ic(f.type==='doc'?'note':f.type==='sheet'?'tbl':f.type)}<span class="t">${esc(f.title||'제목 없음')}</span></button>`}
 function renderSide(){
  const loose=S.files.filter(f=>!S.folders.some(x=>x.id===f.folder)),rootG=gItems(drv.folder);
  $('#side').innerHTML=`
@@ -788,12 +806,13 @@ function gRow(it,did){const on=S.cur.kind==='gfile'&&S.cur.id===it.id;
  return`<button class="row file${on?' on':''}" draggable="true" data-act="gopen" data-gid="${esc(it.id)}" data-did="${esc(did)}">${ic(it.mime===SHEET_MT?'sheet':'doc')}<span class="t">${esc(it.name)}</span>${it.shortcut?'<span class="n" title="바로가기">↗</span>':''}</button>`}
 function openG(id,did){const h=gFind(id);const it=h?h.item:null;if(!it)return;
  S.cur={kind:'gfile',id:it.id,fid:it.fid,mime:it.mime,name:it.name,did:h.did,shortcut:it.shortcut};document.body.classList.remove('sl','sr');save();renderSide();renderMain()}
-async function gNew(kind){if(!gReady()){toast('먼저 Google을 연결해 주세요');if(clientId())connectNow();else openSettings();return}
- try{await ensureFolderMap();const did=curDid();const mime=kind==='gsheet'?SHEET_MT:DOC_MT;
+let gNewBusy=false;
+async function gNew(kind){if(gNewBusy){toast('만드는 중이에요… ⏳');return}if(!gReady()){toast('먼저 Google을 연결해 주세요');if(clientId())connectNow();else openSettings();return}
+ try{await ensureFolderMap();const did=curDid();const mime=kind==='gsheet'?SHEET_MT:DOC_MT;gNewBusy=true;toast(`Google ${mime===SHEET_MT?'시트':'문서'} 만드는 중… ✨`);
   const f=await gfetch(`${DAPI}/files?fields=id,name,mimeType,modifiedTime`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:mime===SHEET_MT?'제목 없는 스프레드시트':'제목 없는 문서',mimeType:mime,parents:[did]})});
   (gf.files[did]=gf.files[did]||[]).unshift(gItem(f));cacheGF();const fo=S.folders.find(x=>x.did===did);if(fo)fo.open=true;openG(f.id,did);
   setTimeout(()=>{const t=$('#gttl');if(t){t.focus();t.select()}},50);toast(`Google ${mime===SHEET_MT?'시트':'문서'}를 만들었어요! ✨`)}
- catch(e){toast(e.code==='auth'?'Google 다시 연결이 필요해요':'만들지 못했어요 🥲 '+(e.message||''))}}
+ catch(e){toast(e.code==='auth'?'Google 다시 연결이 필요해요':'만들지 못했어요 🥲 '+(e.message||''))}finally{gNewBusy=false}}
 async function gMove(id,fromDid,toDid){const h=gFind(id);if(!h||fromDid===toDid)return;const it=h.item;
  try{await gfetch(`${DAPI}/files/${encodeURIComponent(it.shortcut?it.fid:it.id)}?addParents=${encodeURIComponent(toDid)}&removeParents=${encodeURIComponent(fromDid)}&fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{}'});
   gf.files[fromDid]=gItems(fromDid).filter(x=>x!==it);(gf.files[toDid]=gf.files[toDid]||[]).push(it);cacheGF();if(S.cur.id===id)S.cur.did=toDid;
@@ -810,12 +829,15 @@ function renderGFile(m){const c=S.cur,isS=c.mime===SHEET_MT,fo=S.folders.find(x=
   <a class="glink" href="${esc(gLink(c.id,c.mime))}" target="_blank" rel="noopener">Google ${isS?'시트':'문서'}에서 열기</a>
   <button class="ib" data-act="greload" aria-label="새로고침">${ic('refresh')}</button>
   <button class="ib" data-act="gtrash" aria-label="${c.shortcut?'바로가기 삭제':'휴지통으로'}">${ic('trash')}</button>${topR}</div>
-  <div class="page"><div class="wrap${isS?' wide':''}">
+  <div class="page"><div class="wrap${isS||gView()==='embed'?' wide':''}">
    <input class="ttl" id="gttl" value="${esc(c.name||'')}" placeholder="제목 없음" aria-label="파일 이름">
-   <div class="meta"><span class="tag ${isS?'sheet':'doc'}">Google ${isS?'스프레드시트':'문서'}</span>${c.shortcut?'<span>바로가기</span>':''}<span id="gmeta"></span></div>
+   <div class="meta"><span class="tag ${isS?'sheet':'doc'}">Google ${isS?'스프레드시트':'문서'}</span>${c.shortcut?'<span>바로가기</span>':''}<span id="gmeta"></span><span class="seg"><button class="${gView()==='embed'?'on':''}" data-act="gview" data-v="embed">Google 화면</button><button class="${gView()==='quick'?'on':''}" data-act="gview" data-v="quick">빠른 편집</button></span></div>
    <div id="gbody"><div class="empty"><b>불러오는 중… ☁️</b></div></div></div></div>`;
  if(!gReady()){$('#gbody').innerHTML=`<div class="empty"><b>Google 연결이 필요해요</b><button class="btn" data-act="syncnow" style="margin-top:12px">Google 연결하기</button></div>`;return}
+ if(gView()==='embed'){$('#gbody').innerHTML=`<iframe class="gembed" src="${esc(gLink(c.id,c.mime))}" title="Google ${isS?'시트':'문서'}" allow="clipboard-read; clipboard-write"></iframe>
+   <p class="hint">진짜 Google ${isS?'시트':'문서'} 화면이에요 · 안 보이거나 로그인 창이 나오면 브라우저가 막은 거예요 (특히 사파리). 그럴 땐 「빠른 편집」이나 「Google에서 열기」를 써주세요</p>`;$('#gmeta').textContent='';return}
  isS?loadSheet(true):loadDoc()}
+const gView=()=>SET.gview==='quick'?'quick':'embed';
 async function loadDoc(){const c=S.cur,seq=++gs.seq;
  try{const html=await gfetch(`${DAPI}/files/${encodeURIComponent(c.id)}/export?mimeType=text%2Fhtml`);if(seq!==gs.seq||S.cur.id!==c.id)return;
   const d=new DOMParser().parseFromString(String(html||''),'text/html');d.querySelectorAll('script,iframe,object,embed,link,meta,base,form').forEach(x=>x.remove());
@@ -836,12 +858,16 @@ async function loadSheet(full){const c=S.cur,seq=++gs.seq,base=`https://sheets.g
   const [a,b]=await Promise.all([gfetch(`${base}/values/${rng}?valueRenderOption=FORMATTED_VALUE`),gfetch(`${base}/values/${rng}?valueRenderOption=FORMULA`)]);
   if(seq!==gs.seq||S.cur.id!==c.id)return;gs.vals=(a&&a.values)||[];gs.forms=(b&&b.values)||[];drawSheet()}
  catch(e){if(seq===gs.seq)$('#gbody').innerHTML=`<div class="empty"><b>시트를 불러오지 못했어요 🥲</b>${esc(e.status===403?'Google Sheets API가 켜져 있는지, 권한을 확인해 주세요':e.message||'')}</div>`}}
-function drawSheet(){const R=Math.min(1000,Math.max(gs.vals.length+8,20)),C=Math.min(52,Math.max(...gs.vals.map(r=>r.length),0)+2,8);
+function drawSheet(){const R=Math.min(1000,Math.max(gs.vals.length+8,30)),C=Math.min(52,Math.max(Math.max(0,...gs.vals.map(r=>r.length))+2,10));
  let h='<tr><th></th>'+Array.from({length:C},(_,j)=>`<th>${colName(j)}</th>`).join('')+'</tr>';
  for(let i=0;i<R;i++){h+=`<tr><th>${i+1}</th>`;for(let j=0;j<C;j++){const v=(gs.vals[i]||[])[j]??'';h+=`<td><input data-gc="${i},${j}" class="${v!==''&&!isNaN(String(v).replace(/,/g,''))?'num':''}" value="${esc(v)}" aria-label="${colName(j)}${i+1}"></td>`}h+='</tr>'}
- $('#gbody').innerHTML=`${gs.tabs.length>1?`<div class="gtabs">${gs.tabs.map(t=>`<button class="${t===gs.tab?'on':''}" data-act="gtab" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}<div class="grid"><table>${h}</table></div><p class="hint">칸을 고치면 Google 시트에 바로 저장돼요 · 수식(=SUM 등)도 그대로 써요</p>`;
+ $('#gbody').innerHTML=`<div class="fbar"><b id="fref">A1</b><span id="fval"><i>칸을 누르면 내용·수식이 보여요</i></span></div><div class="grid" style="border-radius:0"><table class="gt">${h}</table></div><div class="sheettabs">${gs.tabs.map(t=>`<button class="${t===gs.tab?'on':''}" data-act="gtab" data-t="${esc(t)}">${esc(t)}</button>`).join('')}<button class="add" data-act="gaddtab" aria-label="시트 추가" title="시트 추가">+</button></div><p class="hint">칸을 고치면 Google 시트에 바로 저장돼요 · 수식(=SUM 등)도 그대로 써요</p>`;
  $('#gmeta').textContent=`${gs.tab} · 실시간 편집`}
 let gsT=null;
+function fbarShow(inp){const r=$('#fref'),v=$('#fval');if(!r||!inp)return;const [i,j]=inp.dataset.gc.split(',').map(Number);r.textContent=colName(j)+(i+1);v.textContent=inp.value}
+async function gAddTab(){const c=S.cur;let n=gs.tabs.length+1,t='시트'+n;while(gs.tabs.includes(t))t='시트'+(++n);
+ try{await gfetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(c.id)}:batchUpdate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requests:[{addSheet:{properties:{title:t}}}]})});gs.tab=t;loadSheet(true);toast(`「${t}」 탭을 추가했어요`)}
+ catch(e){toast('탭을 추가하지 못했어요 🥲')}}
 async function gCell(inp){const [i,j]=inp.dataset.gc.split(',').map(Number),v=inp.value,old=String((gs.forms[i]||[])[j]??'');if(v===old){inp.value=String((gs.vals[i]||[])[j]??'');return}
  (gs.forms[i]=gs.forms[i]||[])[j]=v;const c=S.cur,cell=`${sq(gs.tab)}!${colName(j)}${i+1}`;
  try{await gfetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(c.id)}/values/${encodeURIComponent(cell)}?valueInputOption=USER_ENTERED`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({range:cell,values:[[v]]})});
@@ -1102,7 +1128,7 @@ document.addEventListener('click',e=>{
   toggle:()=>{const fo=S.folders.find(x=>x.id===id);fo.open=!fo.open;save();renderSide()},
   new:()=>{const t=b.dataset.type;if(t==='gdoc'||t==='gsheet')gNew(t);else newFile(t)},
   gopen:()=>openG(b.dataset.gid,b.dataset.did),greload:()=>{S.cur.mime===SHEET_MT?loadSheet(true):loadDoc();loadGFiles()},gtrash:()=>gTrash(b),gappend:gAppend,
-  gtab:()=>{gs.tab=b.dataset.t;loadSheet(false)},gimport:openPick,pkadd:()=>pickAdd(b,false),pkmove:()=>pickAdd(b,true),newfolder:newFolder,ideas:()=>go('ideas'),
+  gtab:()=>{gs.tab=b.dataset.t;loadSheet(false)},gimport:openPick,gaddtab:gAddTab,gview:()=>{SET.gview=b.dataset.v;saveSet();renderMain()},pkadd:()=>pickAdd(b,false),pkmove:()=>pickAdd(b,true),newfolder:newFolder,ideas:()=>go('ideas'),
   pal:openPal,quick:openQuick,closemodal:closeModal,
   qsave:()=>{addIdea($('#qIn').value);closeModal()},
   capsave:()=>{addIdea($('#capIn').value)},
@@ -1153,6 +1179,7 @@ function doCmd(c){
 document.addEventListener('input',e=>{
  const t=e.target,f=S.cur.kind==='file'&&file(S.cur.id);
  if(t.id==='palIn'){palK=0;palRender();return}
+ if(t.dataset&&t.dataset.gc){fbarShow(t);return}
  if(t.id==='pkIn'){clearTimeout(pickT);pickT=setTimeout(pickSearch,300);return}
  if(t.id==='sKey'){SET.anthropicKey=t.value.trim();saveSet();return}
  if(t.id==='sModel'){SET.model=t.value.trim();saveSet();return}
@@ -1172,7 +1199,7 @@ document.addEventListener('focusin',e=>{if(e.target.dataset?.o)olF=e.target.data
 document.addEventListener('mousedown',e=>{if(e.target.closest('.tools button'))e.preventDefault()});
 document.addEventListener('focusout',e=>{const cid=e.target.dataset?.col;if(!cid)return;const f=file(S.cur.id),c=f&&f.cols.find(x=>x.id===cid);
  if(c&&!c.name.trim()){if(!c.cards.length){f.cols=f.cols.filter(x=>x!==c);toast('열을 삭제했어요')}else c.name='제목 없음';touch(f);setTimeout(renderMain,0)}});
-document.addEventListener('focusin',e=>{const gc=e.target.dataset?.gc;if(gc){const [i,j]=gc.split(',').map(Number);e.target.value=String((gs.forms[i]||[])[j]??'');return}const k=e.target.dataset?.k;if(k){const f=file(S.cur.id);e.target.value=f.cells[k]??''}});
+document.addEventListener('focusin',e=>{const gc=e.target.dataset?.gc;if(gc){const [i,j]=gc.split(',').map(Number);e.target.value=String((gs.forms[i]||[])[j]??'');fbarShow(e.target);return}const k=e.target.dataset?.k;if(k){const f=file(S.cur.id);e.target.value=f.cells[k]??''}});
 document.addEventListener('focusout',e=>{const gc=e.target.dataset?.gc;if(gc){const [i,j]=gc.split(',').map(Number);if(e.target.value===String((gs.forms[i]||[])[j]??''))e.target.value=String((gs.vals[i]||[])[j]??'');return}if(e.target.dataset?.k){const f=file(S.cur.id);
  document.querySelectorAll('.grid input').forEach(i=>{if(i===document.activeElement&&i!==e.target)return;const v=cval(f.cells,i.dataset.k);i.value=fmt(v);i.className=v!==''&&!isNaN(v)?'num':''})}});
 document.addEventListener('submit',e=>{e.preventDefault();
