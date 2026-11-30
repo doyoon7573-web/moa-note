@@ -531,6 +531,20 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 .dc:hover .cin.cine::placeholder,.cin.cine:focus::placeholder{color:var(--doc)}
 .cin.cine:focus{border-top:0;border-bottom:1px dashed var(--doc)}
 .mcal .dc{overflow:visible}
+
+/* v15 */
+.mcal .dc .chipe{cursor:pointer}.mcal .dc .chipe:hover{filter:brightness(.93)}
+.evpop{position:fixed;z-index:85;width:300px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 34px #0000002e;padding:12px;display:flex;flex-direction:column;gap:8px}
+.evpop b{font-size:13.5px}
+.evpop .ept{height:36px;border:1.5px solid var(--doc);border-radius:9px;padding:0 10px;font:inherit;font-size:14.5px;background:var(--card);color:var(--ink);outline:none}
+.evpop .epr{display:flex;gap:6px;align-items:center}
+.evpop .epr input[type=date],.evpop .epr input[type=time]{height:32px;border:1px solid var(--line);border-radius:8px;padding:0 6px;font:inherit;font-size:13px;background:var(--card);color:var(--ink);min-width:0}
+.evpop .epr input[type=date]{flex:1}
+.evpop .epr label{display:flex;align-items:center;gap:3px;font-size:12.5px;color:var(--mute);white-space:nowrap}
+.evpop small{color:var(--mute);font-size:12px}
+.evpop .epb{display:flex;gap:6px}
+.evpop .epb .btn,.evpop .epb .btn2{height:32px;padding:0 12px;font-size:13px;display:inline-flex;align-items:center;text-decoration:none}
+.evpop .epb .del{color:#d0453a}
 </style>
 </head>
 <body>
@@ -1025,8 +1039,8 @@ function calRange(){const now=new Date(),b=new Date(now.getFullYear(),now.getMon
 function normEvents(items){const out=[];(items||[]).forEach(e=>{if(!e||e.status==='cancelled')return;
  const t=String(e.summary||'(제목 없음)'),link=/^https:\/\/(www\.)?google\.com\/calendar\//.test(e.htmlLink||'')?e.htmlLink:'',where=e.location?String(e.location):'';
  if(e.start&&e.start.date){let d=new Date(e.start.date+'T00:00');const end=new Date(((e.end&&e.end.date)||e.start.date)+'T00:00');let n=0;
-  do{out.push({id:e.id+'_'+n,date:iso(d),time:'종일',title:t,where,c:'#14a35b',link});d.setDate(d.getDate()+1);n++}while(d<end&&n<62)}
- else if(e.start&&e.start.dateTime){const d=new Date(e.start.dateTime);if(!isNaN(d))out.push({id:String(e.id),date:iso(d),time:pad(d.getHours())+':'+pad(d.getMinutes()),title:t,where,c:'#3b7cf5',link})}});
+  const days=Math.max(1,Math.round((end-d)/864e5)),sd=e.start.date;do{out.push({id:e.id+'_'+n,eid:String(e.id),sd,days,date:iso(d),time:'종일',title:t,where,c:'#14a35b',link});d.setDate(d.getDate()+1);n++}while(d<end&&n<62)}
+ else if(e.start&&e.start.dateTime){const d=new Date(e.start.dateTime);const en=e.end&&e.end.dateTime?new Date(e.end.dateTime):null;if(!isNaN(d))out.push({id:String(e.id),eid:String(e.id),dur:en&&!isNaN(en)?Math.max(15*60e3,en-d):3600e3,date:iso(d),time:pad(d.getHours())+':'+pad(d.getMinutes()),title:t,where,c:'#3b7cf5',link})}});
  return out}
 let calSeq=0;
 async function loadCal(){if(!gReady())return;const r=calRange(),seq=++calSeq;
@@ -1254,7 +1268,7 @@ function homeData(){const base=homeMonth(),mk=iso(base).slice(0,7),T_=taskList()
  return{base,mk,T_,byDay,evDay,goals,pct:allM?Math.round(doneM/allM*100):0}}
 const W7='일월화수목금토';
 const taskLi=t=>`<div class="task${t.done?' done':''}"><button class="cb" data-act="tdone" data-id="${esc(t.id)}" aria-label="완료">${t.done?ic('check','i'):''}</button><div class="tt" data-act="tedit" data-id="${esc(t.id)}" title="눌러서 고치기">${esc(t.text)}${t.due&&t.due!==dsel?`<small>${esc(t.due.slice(5).replace('-','/'))}</small>`:''}</div><button class="x" data-act="tdel" data-id="${esc(t.id)}" aria-label="삭제">${ic('x','i')}</button></div>`;
-const evLi=e=>`<div class="ev"><time>${esc(e.time)}</time><div style="--c:${/^#[0-9a-f]{3,8}$/i.test(e.c)?e.c:'#3b7cf5'}">${esc(e.title)}</div></div>`;
+const evLi=e=>`<div class="ev" data-act="eedit" data-id="${esc(e.id)}" title="눌러서 고치기" style="cursor:pointer"><time>${esc(e.time)}</time><div style="--c:${/^#[0-9a-f]{3,8}$/i.test(e.c)?e.c:'#3b7cf5'}">${esc(e.title)}</div></div>`;
 const B_={
  quick:()=>`<form class="dq" id="dqf"><span>${ic('bolt')}</span><input id="dqIn" placeholder="떠오른 생각 바로 적기…" autocomplete="off" aria-label="빠른 아이디어"></form>`,
  stats:(D)=>{const late=D.T_.filter(t=>!t.done&&t.due&&t.due<TODAY).length;return`<div class="dstats">
@@ -1264,7 +1278,7 @@ const B_={
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(i>=35&&d.getMonth()!==base.getMonth())break;const k=iso(d),ts=(D.byDay[k]||[]).slice().sort((a,b)=>a.done-b.done),tk=x=>x==='종일'?'00':x,es=(D.evDay[k]||[]).slice().sort((a,b)=>tk(a.time).localeCompare(tk(b.time))),ed=false;
    const list=[...es.map(e=>({e})),...ts.map(t=>({t}))],shown=999,more=0;
    cells+=`<div class="dc${d.getMonth()!==base.getMonth()?' o':''}${k===TODAY?' t':''}${k===dsel?' s':''}${ed?' ed':''}" data-act="dcell" data-d="${k}" role="button" tabindex="0" aria-label="${d.getMonth()+1}월 ${d.getDate()}일, 할 일 ${ts.length}개"><span class="dn">${d.getDate()}</span>
-    ${list.filter(x=>x.e).map(x=>`<span class="chipe${x.e.pend?' pend':''}">${esc(x.e.time==='종일'?'':x.e.time+' ')}${esc(x.e.title)}</span>`).join('')}<input class="cin cine" data-cine="${k}" placeholder="+ 일정" autocomplete="off" enterkeyhint="done" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 구글 캘린더 일정 쓰기">
+    ${list.filter(x=>x.e).map(x=>`<span class="chipe${x.e.pend?' pend':''}" data-act="eedit" data-id="${esc(x.e.id)}" title="눌러서 고치기">${esc(x.e.time==='종일'?'':x.e.time+' ')}${esc(x.e.title)}</span>`).join('')}<input class="cin cine" data-cine="${k}" placeholder="+ 일정" autocomplete="off" enterkeyhint="done" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 구글 캘린더 일정 쓰기">
     ${list.filter(x=>x.t).map(x=>x.e?'':`<span class="chipt${x.t.done?' done':''}" data-act="tdone" data-id="${esc(x.t.id)}" title="눌러서 완료">${x.t.done?'✓ ':'○ '}${esc(x.t.text)}</span>`).join('')}
     ${more>0?`<span class="more">+${more}</span>`:''}<input class="cin" data-cin="${k}" placeholder="+ 할 일" autocomplete="off" enterkeyhint="done" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 할 일 쓰기">
     ${ts.length||es.length?`<span class="dots">${ts.length?'<i></i>':''}${es.length?'<i class="e"></i>':''}</span>`:''}</div>`}
@@ -1771,6 +1785,34 @@ function favList(){const fl=S.files.filter(f=>f.fav).map(f=>({f})),gl=(S.favG||[
 function favHTML(){const L=favList();if(!L.length)return'';return`<div class="lab">⭐ 즐겨찾기</div><div class="favs">${L.map(x=>x.f?fileRow(x.f):gRow(x.g,x.did)).join('')}</div>`}
 B_.favs=()=>{const L=favList();return`<h3>⭐ 즐겨찾기</h3><div class="favchips">${L.map(x=>x.f?`<button class="favc" data-act="open" data-id="${esc(x.f.id)}">${ic(x.f.type==='doc'?'note':x.f.type==='sheet'?'tbl':x.f.type==='link'?'lnk':x.f.type)}<span>${esc(x.f.title||'제목 없음')}</span></button>`:`<button class="favc" data-act="gopen" data-gid="${esc(x.g.id)}" data-did="${esc(x.did)}">${ic(x.g.mime===SHEET_MT?'sheet':'doc')}<span>${esc(x.g.name)}</span></button>`).join('')||'<div class="none">문서 위쪽의 ☆를 누르면 여기에 모여요</div>'}</div>`};
 Object.assign(BLK,{favs:'즐겨찾기'});
+/* ---------- v15: 일정 고치기 ---------- */
+function closeEvPop(){const p=$('#evpop');if(p)p.remove()}
+function openEvPop(anchor,id){closeEvPop();const ev=evList().find(x=>x.id===id);if(!ev)return;if(ev.pend){toast('저장 중인 일정이에요. 잠시 후 다시 눌러주세요');return}
+ const r=anchor.getBoundingClientRect(),p=document.createElement('div');p.className='evpop';p.id='evpop';p.dataset.id=id;const allDay=ev.time==='종일';
+ p.innerHTML=`<b>📅 일정 고치기</b><input class="ept" value="${esc(ev.title)}" placeholder="일정 제목" aria-label="일정 제목">
+  <div class="epr"><input class="epd" type="date" value="${esc(ev.sd||ev.date)}" aria-label="날짜"><input class="epm" type="time" value="${allDay?'':esc(ev.time)}" ${allDay?'disabled':''} aria-label="시간"><label><input type="checkbox" class="epa"${allDay?' checked':''}>종일</label></div>
+  ${ev.where?`<small>📍 ${esc(ev.where)}</small>`:''}
+  <div class="epb"><button class="btn" data-ep="save">저장</button><button class="btn2 del" data-ep="del">삭제</button>${ev.link?`<a class="btn2" href="${esc(ev.link)}" target="_blank" rel="noopener">구글에서 열기</a>`:''}</div>`;
+ document.body.appendChild(p);const W=p.offsetWidth,H=p.offsetHeight;p.style.left=Math.max(8,Math.min(innerWidth-W-8,r.left))+'px';p.style.top=(r.bottom+H+8>innerHeight?Math.max(8,r.top-H-6):r.bottom+6)+'px';
+ const t=p.querySelector('.ept'),a=p.querySelector('.epa'),m=p.querySelector('.epm');t.focus();t.select();
+ a.addEventListener('change',()=>{m.disabled=a.checked;if(!a.checked&&!m.value)m.value='09:00'});
+ p.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();p.querySelector('[data-ep="save"]').click()}if(e.key==='Escape')closeEvPop()});
+ p.addEventListener('click',async e=>{e.stopPropagation();const bt=e.target.closest('[data-ep]');if(!bt)return;
+  if(bt.dataset.ep==='del'){if(!bt.dataset.sure){bt.dataset.sure=1;bt.textContent='한 번 더 누르면 삭제';return}closeEvPop();await evDelete(ev);return}
+  const title=t.value.trim();if(!title){toast('제목을 적어주세요');return}const date=p.querySelector('.epd').value||ev.date,time=a.checked?null:(m.value||'09:00');closeEvPop();await evSave(ev,{title,date,time})})}
+const evRefresh=()=>{renderRight();if(S.cur.kind==='home')renderMain()};
+async function evSave(ev,{title,date,time}){
+ if(!gcal.on||!ev.eid){const x=S.events.find(y=>y.id===ev.id);if(x){Object.assign(x,{title,date,time:time||'종일'});save();evRefresh();toast('일정을 고쳤어요 ✏️')}return}
+ let b;if(!time){const nd=new Date(date+'T00:00');nd.setDate(nd.getDate()+(ev.days||1));b={summary:title,start:{date,dateTime:null},end:{date:iso(nd),dateTime:null}}}
+ else{const st=new Date(`${date}T${time}:00`),en=new Date(st.getTime()+(ev.dur||3600e3));b={summary:title,start:{dateTime:`${date}T${time}:00`,timeZone:TZ,date:null},end:{dateTime:`${iso(en)}T${pad(en.getHours())}:${pad(en.getMinutes())}:00`,timeZone:TZ,date:null}}}
+ const old=Object.assign({},ev);Object.assign(ev,{title,date,time:time||'종일'});evRefresh();
+ try{await gfetch(`${CAPI}/${encodeURIComponent(ev.eid)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});toast('구글 캘린더 일정을 고쳤어요 ✏️');await loadCal();if(S.cur.kind==='home')renderMain()}
+ catch(e){Object.assign(ev,old);evRefresh();toast(e.status===403?'이 일정은 고칠 권한이 없어요 (다른 사람이 만든 일정)':'일정을 고치지 못했어요 🥲')}}
+async function evDelete(ev){
+ if(!gcal.on||!ev.eid){S.events=S.events.filter(y=>y.id!==ev.id);save();evRefresh();toast('일정을 지웠어요');return}
+ const keep=gcal.events.slice();gcal.events=gcal.events.filter(x=>x.eid!==ev.eid);evRefresh();
+ try{await gfetch(`${CAPI}/${encodeURIComponent(ev.eid)}`,{method:'DELETE'});toast('구글 캘린더에서 지웠어요 🗑');await loadCal();if(S.cur.kind==='home')renderMain()}
+ catch(e){gcal.events=keep;evRefresh();toast('지우지 못했어요 🥲')}}
 /* ---------- connection lifecycle ---------- */
 let polling=false;
 let firstPull=null;
@@ -2036,6 +2078,7 @@ document.addEventListener('click',e=>{
  const cmdB=e.target.closest('[data-cmd]');if(cmdB){doCmd(cmdB.dataset.cmd);return}
  const li=e.target.closest('.ed ul.check li');if(li&&e.offsetX<24&&e.target===li){li.classList.toggle('done');const f=file(S.cur.id);f.body=$('#ed').innerHTML;touch(f);return}
  if(!e.target.closest('#fmenu'))closeFMenu();
+ if(!e.target.closest('#evpop'))closeEvPop();
  const b=e.target.closest('[data-act]');if(!b)return;
  const a=b.dataset.act,id=b.dataset.id;
  if(a==='rename'){e.stopPropagation();startRename(id);return}
@@ -2059,7 +2102,7 @@ document.addEventListener('click',e=>{
   kkdone:()=>{const x=(S.kk||[]).find(g=>g.id===id);if(x){x.done=!x.done;save();renderMain()}},kkdel:()=>{S.kk=(S.kk||[]).filter(g=>g.id!==id);save();renderMain()},
   kktask:()=>{const x=(S.kk||[]).find(g=>g.id===id);if(x){x.sent=true;save();addTask(x.text,x.due||TODAY).then(()=>{renderMain();toast('할 일로 보냈어요 ✅')})}},kkparse:kkParse,
   ttedit:()=>{ttEdit=!ttEdit;renderMain()},ttrow:()=>{const tt=S.tt;if(+b.dataset.v>0){const l=tt.periods[tt.periods.length-1]||{e:'15:00'};tt.periods.push({n:(tt.periods.filter(p=>p.n!=='점심').length+1)+'교시',s:l.e,e:l.e})}else tt.periods.pop();save();renderMain()},home:()=>go('home'),sfmt:()=>sFmt(b.dataset.k),
-  dcell:()=>daySelect(b.dataset.d,!e.target.closest('.cin,.chipt')),
+  dcell:()=>daySelect(b.dataset.d,!e.target.closest('.cin,.chipt,.chipe')),
   ddesign:()=>{dDesign=!dDesign;dEdit=null;renderMain()},
   bmove:()=>{const bl=dashState().blocks,i=bl.findIndex(x=>x.id===id),j=i+ +b.dataset.v;if(i<0||j<0||j>=bl.length)return;[bl[i],bl[j]]=[bl[j],bl[i]];save();renderMain()},
   bwide:()=>{const x=blkBy(id);if(x){x.w=x.w==='full'?'half':'full';save();renderMain()}},
@@ -2081,7 +2124,7 @@ document.addEventListener('click',e=>{
    if(f.xid)(S.gone=S.gone||[]).push(f.xid);S.files=S.files.filter(x=>x!==f);S.cur={kind:'file',id:(S.files[0]||{}).id};save();render();toast('삭제했어요 · 드라이브 휴지통에서 되살릴 수 있어요')},
   sel:()=>{sel=b.dataset.d;renderRight()},mo:()=>{mo+=+b.dataset.v;renderRight();if(gReady())loadCal()},
   calallow:()=>{gcal.state='off';connectNow()},
-  tdone:()=>toggleTask(id),fav:toggleFav,calmode:()=>{SET.calMode=b.dataset.v;saveSet();renderMain();toast(b.dataset.v==='ev'?'달력 칸에 쓰면 일정으로 들어가요 📅':'달력 칸에 쓰면 할 일로 들어가요 ✓')},tedit:()=>startTaskEdit(b,id),
+  tdone:()=>toggleTask(id),eedit:()=>{e.stopPropagation();openEvPop(b,id)},fav:toggleFav,calmode:()=>{SET.calMode=b.dataset.v;saveSet();renderMain();toast(b.dataset.v==='ev'?'달력 칸에 쓰면 일정으로 들어가요 📅':'달력 칸에 쓰면 할 일로 들어가요 ✓')},tedit:()=>startTaskEdit(b,id),
   tdel:()=>delTask(id),
   ocol:()=>{const f=file(S.cur.id),o=f.items.find(x=>x.id===id);o.col=!o.col;touch(f);renderMain()},
   oin:()=>oTool(1),oout:()=>oTool(-1),oup:()=>{const f=file(S.cur.id),x=oFocused(f);if(x)oMove(f,x,-1)},odown:()=>{const f=file(S.cur.id),x=oFocused(f);if(x)oMove(f,x,1)},
@@ -2266,7 +2309,8 @@ S.cur={kind:'home'};
 bootP.then(render);
 bindVoice();
 if(gReady())afterConnect();
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.register('sw.js').then(r=>{const up=()=>r.update().catch(()=>{});addEventListener('focus',up);setInterval(up,20*60e3)}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;try{clearTimeout(timer);if(booted)flushLocal()}catch(e){}toast('새 버전으로 바꾸는 중이에요 ✨');setTimeout(()=>location.reload(),900)})}
 }
 </script>
 </body>
