@@ -827,7 +827,7 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 <div class="modal" id="setm" role="dialog" aria-label="설정"><div class="sx">
  <h3>설정</h3>
  <section><b>Google 연결 (드라이브 · 캘린더 · Tasks)</b><p id="gst"></p>
-  <label>OAuth 클라이언트 ID<input id="sCid" placeholder="0000-xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
+  <label>OAuth 클라이언트 ID<input id="sCid" placeholder="0000-xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" inputmode="url"></label>
   <div class="r2"><button class="btn" data-act="gconnect">Google 연결하기</button><button class="btn2" data-act="gdisc">연결 해제</button></div></section>
  <section><b>AI 비서</b>
   <div class="aiseg" role="radiogroup" aria-label="AI 고르기"><button data-act="aiprov" data-v="gemini" id="apG">Gemini <small>무료</small></button><button data-act="aiprov" data-v="claude" id="apC">Claude <small>API 충전</small></button></div>
@@ -1082,7 +1082,7 @@ const _rr=renderRight;renderRight=function(){_rr();appBadge();try{homeRefresh()}
 const CFG=Object.assign({},window.MOA_CONFIG||{});
 let SET={};try{SET=JSON.parse(localStorage.getItem('moa-set')||'{}')}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('moa-set',JSON.stringify(SET))}catch(e){}};
-const clientId=()=>String(SET.clientId||CFG.GOOGLE_CLIENT_ID||'').trim();
+const clientId=()=>{const fix=v=>String(v||'').replace(/[\s\u200b]+/g,'').replace(/[\u2010-\u2015\u2212]/g,'-').toLowerCase(),ok=v=>/^\d+-[a-z0-9_]+\.apps\.googleusercontent\.com$/.test(v),a=fix(SET.clientId),b=fix(CFG.GOOGLE_CLIENT_ID);return ok(a)?a:ok(b)?b:(a||b)};
 const apiKey=()=>String(SET.anthropicKey||'').trim();
 const aiModel=()=>String(SET.model||CFG.CLAUDE_MODEL||'claude-sonnet-5-5').trim();
 const TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Seoul'}catch(e){return'Asia/Seoul'}})();
