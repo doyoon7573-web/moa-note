@@ -693,6 +693,42 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 .gmlist{max-height:260px;overflow:auto;display:flex;flex-direction:column}.gmlist .row[hidden]{display:none}
 .gmchip{height:30px;padding:0 10px;border-radius:99px;background:color-mix(in srgb,var(--idea) 18%,transparent);color:#a86a00;font-size:12.5px;font-weight:700;white-space:nowrap}
 @media (hover:none){.gmdc.add{opacity:.7}}
+
+/* v20 pkanban */
+.pkhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pkt{display:flex;align-items:center;gap:10px;min-width:0}
+.pkic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#ffe3e3,#e7f5ff);flex:none}
+.pkt b{font-size:16px}
+.pkprog{width:160px;height:6px;border-radius:99px;background:var(--hover);overflow:hidden;margin:4px 0 2px}
+.pkprog i{display:block;height:100%;background:linear-gradient(90deg,#51cf66,#20c997);border-radius:99px;transition:width .3s}
+.pkt small{font-size:11.5px;color:var(--mute)}
+.pkacts{display:flex;gap:6px;align-items:center}
+.pkfo{height:30px;padding:0 10px;border-radius:99px;background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--acc);font-size:12.5px;font-weight:700;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkfo.add{background:var(--hover);color:var(--mute)}
+.pkb{gap:12px}
+.pkcol{background:color-mix(in srgb,var(--cc) 6%,var(--card));border:1px solid color-mix(in srgb,var(--cc) 18%,transparent);border-radius:14px;padding:10px;min-height:110px}
+.pkh{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;margin:0 2px 10px;color:color-mix(in srgb,var(--cc) 70%,var(--ink))}
+.pkemo{font-size:15px}
+.pkn{margin-left:auto;min-width:22px;height:22px;border-radius:99px;display:grid;place-items:center;background:color-mix(in srgb,var(--cc) 16%,transparent);color:color-mix(in srgb,var(--cc) 80%,var(--ink));font-size:12px;font-weight:800}
+.pkc{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--kc);border-radius:11px;padding:9px 10px 5px 11px;margin-bottom:8px;box-shadow:0 1px 3px #0000000f;transition:transform .12s,box-shadow .12s}
+.pkc:hover{transform:translateY(-1px);box-shadow:0 4px 12px #00000017}
+.pkc.done .pkct{color:var(--mute);text-decoration:line-through}
+.pkct{font-size:13.5px;font-weight:600;line-height:1.4;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
+.pkmemo{font-size:12px;color:var(--mute);margin-top:2px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pkc .ft{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.kdue{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--hover);color:var(--mute)}
+.kdue.today{background:#fff3bf;color:#a86a00}.kdue.late{background:#ffe3e3;color:#e03131}
+.ktag{font-size:11px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--kc) 14%,transparent);color:color-mix(in srgb,var(--kc) 75%,var(--ink));font-weight:600}
+.knote{display:inline-flex;align-items:center;gap:4px;max-width:100%;height:22px;padding:0 8px;border-radius:7px;background:color-mix(in srgb,var(--doc) 10%,transparent);color:var(--doc);font-size:11.5px;font-weight:600}
+.knote span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}.knote svg{width:13px;height:13px;flex:none}
+.pkc .ft .mv{margin-left:auto}
+@media(hover:hover){.pkc{position:relative}.pkc .ft .mv{position:absolute;right:6px;bottom:5px;background:var(--card);border-radius:8px;box-shadow:0 1px 5px #00000026;padding:1px;pointer-events:none}.pkc:hover .ft .mv{pointer-events:auto}}
+.pkcol form input{background:color-mix(in srgb,var(--card) 60%,transparent);border-color:color-mix(in srgb,var(--cc) 25%,transparent)}
+.pksw{display:flex;gap:6px;flex-wrap:wrap}.pksw button{width:24px;height:24px;border-radius:50%;font-size:11px;color:var(--mute);border:1px solid #0001}.pksw button.on{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.pkcolsel{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;max-width:120px}
+.kchip{height:30px;padding:0 10px;border-radius:99px;background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--acc);font-size:12.5px;font-weight:700;white-space:nowrap}
+.side .row.flash{animation:flash 1.4s}
+@keyframes flash{0%,60%{background:var(--accs)}100%{background:transparent}}
 </style>
 </head>
 <body>
@@ -913,7 +949,7 @@ const kFind=(f,id)=>{for(const c of f.cols){const i=c.cards.findIndex(k=>k.id===
 function bodyKanban(f){
  return`<div class="kb">${f.cols.map((c,ci)=>`<section class="col" data-colid="${esc(c.id)}"><div class="ch"><i class="dot" style="background:${PAL[ci%PAL.length]}"></i><input data-col="${esc(c.id)}" value="${esc(c.name)}" placeholder="비우면 삭제" aria-label="열 이름"><span class="n">${c.cards.length}</span></div>
  ${c.cards.map(k=>{const tags=k.text.match(/#[^\s#]+/g)||[],txt=k.text.replace(/#[^\s#]+/g,'').trim();
-  return`<div class="kc" draggable="true" data-card="${esc(k.id)}"><div class="kt" data-act="kedit" data-id="${esc(k.id)}">${esc(txt||k.text)}</div><div class="ft">${tags.map(t=>`<span class="chip">${esc(t.slice(1))}</span>`).join('')}<span class="mv"><button data-act="kmv" data-id="${esc(k.id)}" data-v="-1" aria-label="왼쪽 열로">${ic('arl')}</button><button data-act="kmv" data-id="${esc(k.id)}" data-v="1" aria-label="오른쪽 열로">${ic('arr')}</button><button data-act="kdel" data-id="${esc(k.id)}" aria-label="삭제">${ic('x')}</button></span></div></div>`}).join('')}
+  return`<div class="kc" draggable="true" data-card="${esc(k.id)}"><div class="kt" data-act="kedit" data-id="${esc(k.id)}">${esc(txt||k.text)}</div><div class="ft">${(()=>{const ni=kNoteInfo(k);return`${k.due?`<span class="kdue${k.due<TODAY?' late':''}">⏰ ${esc(dday(k.due))}</span>`:''}${ni?`<button class="knote" ${ni.act}>${ic(ni.icon)}<span>${esc(ni.name)}</span></button>`:''}`})()}${tags.map(t=>`<span class="chip">${esc(t.slice(1))}</span>`).join('')}<span class="mv"><button data-act="pkedit" data-id="${esc(k.id)}" data-f="${esc(f.id)}" title="자세히 · 노트 연결">✏️</button><button data-act="kmv" data-id="${esc(k.id)}" data-v="-1" aria-label="왼쪽 열로">${ic('arl')}</button><button data-act="kmv" data-id="${esc(k.id)}" data-v="1" aria-label="오른쪽 열로">${ic('arr')}</button><button data-act="kdel" data-id="${esc(k.id)}" aria-label="삭제">${ic('x')}</button></span></div></div>`}).join('')}
  <form data-addcard="${esc(c.id)}"><input placeholder="+ 카드 추가 (#태그)" autocomplete="off" aria-label="카드 추가"></form></section>`).join('')}
  <button class="addcol" data-act="kcol">+ 열 추가</button></div><p class="hint">카드를 끌어서 옮기거나 ← → 버튼으로 · 글자를 누르면 수정 · #태그 지원</p>`}
 
@@ -985,6 +1021,7 @@ function renderMain(){if(!booted)return;
   <span class="saved" id="saved">${esc(ago(f.updated))} 저장됨</span>
   ${/^https:\/\/docs\.google\.com\//.test(f.gurl||'')?`<a class="glink" href="${esc(f.gurl)}" target="_blank" rel="noopener">Google에서 열기</a>`:''}
   ${f.type==='link'||f.type==='annot'?'':`<button class="ib" data-act="gexport" aria-label="Google ${f.type==='sheet'?'시트':'문서'}로 내보내기" title="Google ${f.type==='sheet'?'시트':'문서'}로 내보내기">${ic('cloud')}</button>`}
+  ${(()=>{const r=kOf(f.id);return r?`<button class="kchip" data-act="kstep" data-f="${esc(f.id)}" title="「${esc(r.f.title||'')}」 보드 · 눌러서 다음 단계로">🚀 ${esc(colEmo(r.c.name)+' '+r.c.name)}</button>`:''})()}
   ${(()=>{const g=gmOf(f.id);return g?`<button class="gmchip" data-act="gmstat" data-id="${esc(g.id)}" title="공문 상태 (눌러서 바꾸기)">📮 ${esc(g.status)}${g.due?' · '+esc(dday(g.due)):''}</button>`:''})()}
   <button class="ib" data-act="ropen" title="오른쪽 패널에 열기" aria-label="오른쪽에 열기">⇥</button>${favBtn()}<button class="ib" data-act="delfile" aria-label="삭제">${ic('trash')}</button>${topR}</div>
   <div class="page"><div class="wrap${['kanban','mind','sheet','link','annot'].includes(f.type)?' wide':''}">
@@ -1982,7 +2019,7 @@ function renderRNote(){const box=$('#rNote');if(!box||rtab!=='note')return;const
  else if(f.type==='outline'){const it=f.items||[];let hide=-1,h='';it.forEach((o,i)=>{const d=+o.d|0;if(hide>=0&&d>hide)return;hide=-1;const has=it[i+1]&&it[i+1].d>d;if(has&&o.col)hide=d;
    h+=`<div class="roi${o.done?' done':''}" style="--d:${d}"><button class="bul${has?' has':''}${has&&o.col?' col':''}" data-act="rocol" data-id="${esc(o.id)}" aria-label="접기/펼치기"></button><input data-ro="${esc(o.id)}" value="${esc(o.text)}" placeholder="${i===0?'첫 항목':''}"><button class="rodn" data-act="rodone" data-id="${esc(o.id)}" aria-label="완료">${o.done?'✓':'○'}</button></div>${o.imgs&&o.imgs.length?`<div class="oiw" style="--d:${d}">${imgsHTML(o.imgs,'roimg',o.id)}</div>`:''}`});
   body=`<div class="rol">${h||'<button class="btn2" data-act="roadd">+ 항목</button>'}</div><p class="hint">Enter 새 항목 · Tab 들여쓰기 · Shift+Tab 내어쓰기 · ⌘Enter 완료</p>`}
- else if(f.type==='kanban')body=`<div class="rnk">${B_.pkanban(null,{id:'rnote',fid:id}).replace(/^<h3>[\s\S]*?<\/h3>/,'')}</div>`;
+ else if(f.type==='kanban')body=`<div class="rnk">${B_.pkanban(null,{id:'rnote',fid:id}).replace(/^<div class="pkhead">[\s\S]*?<div class="pkb">/,'<div class="pkb">')}</div>`;
  else if(f.type==='annot')body=f.img?`<img class="rnimg" src="${f.img}" alt="주석 이미지"><p class="hint">주석은 가운데에서 열어 그려요 (⤢)</p>`:'<p class="hint">아직 이미지가 없어요</p>';
  else body=`<div class="rnprev">${esc(ftext(f)).slice(0,4000)||'<i>내용이 없어요</i>'}</div><button class="btn2" data-act="open" data-id="${esc(id)}" style="margin-top:8px">가운데에서 열어 고치기</button>`;
  box.innerHTML=chips+head+`<div class="rnbody">${body}</div>`}
@@ -2233,6 +2270,54 @@ function gmNewDoc(x){let fo=S.folders.find(f=>f.name==='공문'&&!fPar(f));if(!f
  const html=`<h1>${esc(x.title)}</h1><p><b>문서번호</b> ${esc(x.no||'-')} · <b>처리 기한</b> ${esc(x.due||'-')} · <b>접수일</b> ${esc(TODAY)}</p>${x.memo?`<p>${esc(x.memo)}</p>`:''}<h2>공문 요지</h2><p><br></p><h2>처리할 일</h2><ul class="check"><li><br></li></ul><h2>결과 · 회신</h2><p><br></p>`;
  newFile('doc',x.title,html);const f=file(S.cur.id);if(!f)return;f.folder=fo.id;fo.open=true;x.doc={kind:'file',id:f.id};if(x.status==='접수')x.status='진행';x.at=Date.now();touch(f);render();toast('「공문」 폴더에 처리 문서를 만들고 연결했어요 📝')}
 const gmOf=fid=>(S.gm||[]).find(g=>g.doc&&g.doc.id===fid);
+/* ---------- v20: 추진 중인 일 꾸미기 · 폴더·노트 연결 ---------- */
+const KCOL=['#ff6b6b','#ffa94d','#fcc419','#51cf66','#4dabf7','#9775fa','#f783ac','#868e96'];
+const colEmo=n=>/완료|끝|done/i.test(n)?'✅':/검토|리뷰|확인/.test(n)?'👀':/진행|하는|doing/i.test(n)?'🔥':/보류|대기/.test(n)?'⏸':/계획|할 ?일|todo|예정/i.test(n)?'📋':'📌';
+function pkFolder(f,make){let fo=f.pfo&&S.folders.find(x=>x.id===f.pfo);if(!fo&&make){fo={id:uid(),name:f.title||'추진 중인 일',emoji:'🚀',open:true,parent:''};S.folders.push(fo);f.pfo=fo.id;f.folder=fo.id;touch(f);toast(`「${fo.name}」 폴더를 만들었어요 📁`)}return fo||null}
+function kNoteInfo(k){const n=k.note;if(!n)return null;if(n.kind==='file'){const f=file(n.id);return f?{name:f.title||'제목 없음',act:`data-act="open" data-id="${esc(f.id)}"`,icon:f.type==='outline'?'outline':f.type==='sheet'?'tbl':'note'}:null}
+ const h=gFind(n.id);return{name:(h&&h.item.name)||n.name||'구글 문서',act:`data-act="gopen" data-gid="${esc(n.id)}" data-did="${esc((h&&h.did)||n.did||'')}"`,icon:n.mime===SHEET_MT?'sheet':'doc'}}
+const kChips=(k)=>{const tags=k.text.match(/#[^\s#]+/g)||[],ni=kNoteInfo(k);return`${k.due?`<span class="kdue${k.due<TODAY?' late':k.due===TODAY?' today':''}">⏰ ${esc(dday(k.due))}</span>`:''}${tags.map(t=>`<span class="ktag">#${esc(t.slice(1))}</span>`).join('')}${ni?`<button class="knote" ${ni.act} title="${esc(ni.name)}">${ic(ni.icon)}<span>${esc(ni.name)}</span></button>`:''}`};
+B_.pkanban=(D,b)=>{const f=pkFile(b),kans=S.files.filter(x=>x.type==='kanban'),fo=pkFolder(f,false),all=f.cols.reduce((a,c)=>a+c.cards.length,0),last=f.cols[f.cols.length-1],dn=last&&/완료|끝|done/i.test(last.name)?last.cards.length:0,pct=all?Math.round(dn/all*100):0;
+ return`<div class="pkhead"><div class="pkt"><span class="pkic">🚀</span><div><b>${esc(f.title||'추진 중인 일')}</b><div class="pkprog"><i style="width:${pct}%"></i></div><small>${all?`완료 ${dn}/${all} · ${pct}%`:'카드를 추가해 보세요'}</small></div></div>
+  <div class="pkacts">${fo?`<button class="pkfo" data-act="pkfolder" data-f="${esc(f.id)}" title="연결된 폴더 열기">${fo.emoji?esc(fo.emoji):'📁'} ${esc(fo.name)}</button>`:`<button class="pkfo add" data-act="pkfolder" data-f="${esc(f.id)}" title="이 보드의 폴더 만들기">📁 폴더 만들기</button>`}
+  <select class="pksel" data-pksel="${esc(b.id)}" aria-label="칸반 보드 고르기">${kans.map(k=>`<option value="${esc(k.id)}"${k.id===f.id?' selected':''}>${esc(k.title||'제목 없음')}</option>`).join('')}</select><button class="btn2" data-act="open" data-id="${esc(f.id)}">크게 보기</button></div></div>
+  <div class="pkb">${f.cols.map((c,ci)=>{const cc=PAL[ci%PAL.length],isDone=/완료|끝|done/i.test(c.name);return`<div class="pkcol" data-pkcol="${esc(c.id)}" data-pkf="${esc(f.id)}" style="--cc:${cc}"><div class="pkh"><span class="pkemo">${colEmo(c.name)}</span>${esc(c.name)}<span class="pkn">${c.cards.length}</span></div>
+   ${c.cards.map(k=>{const txt=k.text.replace(/#[^\s#]+/g,'').trim()||k.text;return`<div class="pkc${isDone?' done':''}" draggable="true" data-pkc="${esc(k.id)}" data-pkf="${esc(f.id)}" style="--kc:${k.color||cc}">
+    <div class="pkct" data-act="pkedit" data-id="${esc(k.id)}" data-f="${esc(f.id)}" title="눌러서 자세히">${esc(txt)}</div>${k.memo?`<div class="pkmemo">${esc(k.memo)}</div>`:''}
+    <div class="ft">${kChips(k)}<span class="mv"><button data-act="pkmv" data-id="${esc(k.id)}" data-f="${esc(f.id)}" data-v="-1" aria-label="왼쪽 열로">${ic('arl')}</button><button data-act="pkedit" data-id="${esc(k.id)}" data-f="${esc(f.id)}" aria-label="자세히" title="자세히 · 노트 연결">✏️</button><button data-act="pkmv" data-id="${esc(k.id)}" data-f="${esc(f.id)}" data-v="1" aria-label="오른쪽 열로">${ic('arr')}</button><button data-act="pkdel" data-id="${esc(k.id)}" data-f="${esc(f.id)}" aria-label="삭제">${ic('x')}</button></span></div></div>`}).join('')}
+   <form data-pkadd="${esc(c.id)}" data-pkf="${esc(f.id)}"><input placeholder="+ 카드 추가" autocomplete="off" aria-label="${esc(c.name)}에 카드 추가"></form></div>`}).join('')}</div>`};
+function closePkPop(){const p=$('#pkpop');if(p)p.remove()}
+function openPkPop(anchor,fid,kid,mode){closePkPop();const f=file(fid),r0=f&&pkFind(f,kid);if(!r0)return;const k=r0.k,r=anchor.getBoundingClientRect(),p=document.createElement('div');p.className='evpop pkpop';p.id='pkpop';
+ const back=()=>openPkPop(anchor,fid,kid);
+ if(mode==='link'){const fo=pkFolder(f,false),L=S.files.filter(x=>x.type!=='kanban'&&x.type!=='link').map(x=>({k:'file',id:x.id,name:x.title||'제목 없음',icon:x.type==='outline'?'outline':x.type==='sheet'?'tbl':x.type==='annot'?'annot':x.type==='mind'?'mind':'note',t:(fo&&x.folder===fo.id?1e15:0)+(x.updated||0)}));
+  for(const d in gf.files)gf.files[d].forEach(it=>L.push({k:'g',id:it.id,did:d,name:it.name,mime:it.mime,icon:it.mime===SHEET_MT?'sheet':'doc',t:Date.parse(it.mod)||0}));L.sort((a,b)=>b.t-a.t);
+  p.innerHTML=`<b>🔗 카드에 연결할 노트</b><input class="ept" id="pkQ" placeholder="제목으로 찾기" autocomplete="off"><div class="gmlist">${L.map((o,i)=>`<button class="row" data-pl="${i}" data-q="${esc(o.name.toLowerCase())}">${ic(o.icon)}<span class="t">${esc(o.name)}</span></button>`).join('')}</div><div class="epb"><button class="btn2" data-pp="back">뒤로</button></div>`;
+  document.body.appendChild(p);gmPlace(p,r);const q=p.querySelector('#pkQ');q.focus();q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();p.querySelectorAll('[data-pl]').forEach(b=>b.hidden=!!v&&!b.dataset.q.includes(v))});
+  p.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-pl]');if(b){const o=L[+b.dataset.pl];k.note=o.k==='file'?{kind:'file',id:o.id}:{kind:'g',id:o.id,did:o.did,name:o.name,mime:o.mime};touch(f);closePkPop();renderMain();rnRe();toast('카드에 노트를 연결했어요 🔗');return}if(e.target.closest('[data-pp="back"]'))back()});
+  p.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')closePkPop()});return}
+ const ni=kNoteInfo(k),txt=k.text;
+ p.innerHTML=`<b>🚀 카드 자세히</b><input class="ept" id="pkeT" value="${esc(txt)}" placeholder="할 일 (#태그 가능)">
+  <div class="epr"><label style="color:var(--mute);font-size:12.5px">마감</label><input type="date" id="pkeD" value="${esc(k.due||'')}" style="flex:1"><select id="pkeC" class="pkcolsel" aria-label="열">${f.cols.map(c=>`<option value="${esc(c.id)}"${c===r0.c?' selected':''}>${esc(colEmo(c.name)+' '+c.name)}</option>`).join('')}</select></div>
+  <div class="pksw">${['',...KCOL].map(c=>`<button data-pc="${c}" class="${(k.color||'')===c?'on':''}" style="background:${c||'var(--hover)'}" title="${c?'색':'기본색'}">${c?'':'∅'}</button>`).join('')}</div>
+  <textarea id="pkeM" rows="2" class="gmmemo" placeholder="메모 (담당, 다음 할 일 등)">${esc(k.memo||'')}</textarea>
+  <div class="gmdoc">${ni?`<button class="gmdl" ${ni.act}>${ic(ni.icon)}<span>${esc(ni.name)}</span></button><button class="btn2" data-pp="unlink" title="연결 끊기">✕</button>`:`<button class="btn2" data-pp="newdoc">📝 노트 만들기</button><button class="btn2" data-pp="newol">🗂 아웃라인</button><button class="btn2" data-pp="link">🔗 연결</button>`}</div>
+  <div class="epb"><button class="btn" data-pp="save">저장</button><button class="btn2 del" data-pp="del">삭제</button></div>`;
+ document.body.appendChild(p);gmPlace(p,r);const t=p.querySelector('#pkeT');t.focus();let col=k.color||'';
+ const collect=()=>{const v=t.value.trim();if(!v){toast('내용을 적어주세요');return false}k.text=v;k.due=p.querySelector('#pkeD').value;k.memo=p.querySelector('#pkeM').value.trim();if(col)k.color=col;else delete k.color;
+  const dest=f.cols.find(c=>c.id===p.querySelector('#pkeC').value);const cur=pkFind(f,kid);if(dest&&cur&&dest!==cur.c){cur.c.cards.splice(cur.i,1);dest.cards.push(k)}return true};
+ p.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')closePkPop();if(e.key==='Enter'&&!e.isComposing&&e.target.tagName!=='TEXTAREA'){e.preventDefault();p.querySelector('[data-pp="save"]').click()}});
+ p.addEventListener('click',e=>{const sw=e.target.closest('[data-pc]');if(sw){e.stopPropagation();col=sw.dataset.pc;p.querySelectorAll('[data-pc]').forEach(b=>b.classList.toggle('on',b===sw));return}
+  if(e.target.closest('.gmdl')){if(collect())touch(f);closePkPop();return}
+  const b=e.target.closest('[data-pp]');if(!b)return;e.stopPropagation();const kk=b.dataset.pp;
+  if(kk==='save'){if(!collect())return;touch(f);closePkPop();renderMain();rnRe();toast('카드를 고쳤어요 ✏️');return}
+  if(kk==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 삭제';return}const cur=pkFind(f,kid);if(cur)cur.c.cards.splice(cur.i,1);touch(f);closePkPop();renderMain();rnRe();return}
+  if(kk==='unlink'){collect();delete k.note;touch(f);back();return}
+  if(kk==='link'){collect();touch(f);openPkPop(anchor,fid,kid,'link');return}
+  if(kk==='newdoc'||kk==='newol'){if(!collect())return;closePkPop();pkNewNote(f,k,kk==='newol'?'outline':'doc')}})}
+function pkNewNote(f,k,type){const fo=pkFolder(f,true),title=k.text.replace(/#[^\s#]+/g,'').trim()||k.text;
+ if(type==='doc')newFile('doc',title,`<h1>${esc(title)}</h1><p><b>마감</b> ${esc(k.due||'-')} · <b>보드</b> ${esc(f.title||'')}</p>${k.memo?`<p>${esc(k.memo)}</p>`:''}<h2>목표</h2><p><br></p><h2>할 일</h2><ul class="check"><li><br></li></ul><h2>진행 기록</h2><p><br></p>`);else newFile('outline',title);
+ const nf=file(S.cur.id);if(!nf)return;nf.folder=fo.id;fo.open=true;k.note={kind:'file',id:nf.id};touch(f);touch(nf);render();toast(`「${fo.name}」 폴더에 노트를 만들고 카드에 연결했어요 📝`)}
+function kOf(fid){for(const f of S.files)if(f.type==='kanban')for(const c of f.cols)for(const k of c.cards)if(k.note&&k.note.id===fid)return{f,c,k};return null}
 /* ---------- connection lifecycle ---------- */
 let polling=false;
 let firstPull=null;
@@ -2501,6 +2586,7 @@ document.addEventListener('click',e=>{
  if(!e.target.closest('#fmenu'))closeFMenu();
  if(!e.target.closest('#evpop'))closeEvPop();
  if(!e.target.closest('#gmpop'))closeGmPop();
+ if(!e.target.closest('#pkpop'))closePkPop();
  if(!e.target.closest('#mcpop')){const p=$('#mcpop');if(p)p.remove()}
  const b=e.target.closest('[data-act]');if(!b)return;
  const a=b.dataset.act,id=b.dataset.id;
@@ -2521,6 +2607,7 @@ document.addEventListener('click',e=>{
   lfmt:()=>lFmt(b.dataset.k),ltab:()=>{const f=curFile();f.tab=+b.dataset.i;ls.sel={r:0,c:0,r2:0,c2:0};touch(f);renderMain()},
   laddtab:()=>{const f=curFile();lsTab(f);f.tabs.push({name:'시트'+(f.tabs.length+1),cells:{},fmt:{}});f.tab=f.tabs.length-1;touch(f);renderMain()},
   gmstat:()=>{const x=(S.gm||[]).find(g=>g.id===id);if(x){x.status=GM_ST[(GM_ST.indexOf(x.status)+1)%3];save();renderMain();if(x.status==='완료')toast('공문 처리 완료! 📮')}},
+  pkedit:()=>{e.stopPropagation();openPkPop(b,b.dataset.f,id)},pkfolder:()=>{const f=file(b.dataset.f);if(!f)return;const fo=pkFolder(f,true);fo.open=true;let p=fPar(fo);while(p){const x=S.folders.find(y=>y.id===p);if(!x)break;x.open=true;p=fPar(x)}save();renderSide();if(innerWidth<=760)document.body.classList.add('sl');setTimeout(()=>{const el=document.querySelector(`.side [data-folder="${fo.id}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1500)}},50);renderMain()},kstep:()=>{const r=kOf(b.dataset.f);if(!r)return;const i=r.f.cols.indexOf(r.c),nx=r.f.cols[(i+1)%r.f.cols.length];r.c.cards.splice(r.c.cards.indexOf(r.k),1);nx.cards.push(r.k);touch(r.f);renderMain();toast(`「${nx.name}」(으)로 옮겼어요 ${colEmo(nx.name)}`)},
   gmdel:()=>{S.gm=(S.gm||[]).filter(g=>g.id!==id);save();renderMain()},gmedit:()=>{e.stopPropagation();openGmPop(b,id)},
   kkdone:()=>{const x=(S.kk||[]).find(g=>g.id===id);if(x){x.done=!x.done;save();renderMain()}},kkdel:()=>{S.kk=(S.kk||[]).filter(g=>g.id!==id);save();renderMain()},
   kktask:()=>{const x=(S.kk||[]).find(g=>g.id===id);if(x){x.sent=true;save();addTask(x.text,x.due||TODAY).then(()=>{renderMain();toast('할 일로 보냈어요 ✅')})}},kkparse:kkParse,
