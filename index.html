@@ -563,6 +563,7 @@ body.sl .dim,body.sr .dim{display:block;z-index:25}
   <p class="hint">키는 이 기기의 브라우저에만 저장되고, Anthropic으로만 보내져요.</p></section>
  <section><b>백업</b>
   <div class="r2"><button class="btn2" data-act="bexport">백업 파일 받기</button><label class="btn2" style="margin:0;color:inherit">백업 가져오기<input type="file" id="sImp" accept=".json,.txt,application/json,text/plain" hidden></label></div>
+  <p class="hint" id="sUse"></p>
   <p class="hint">Claude 버전에서 쓰던 노트는 구글 드라이브 「모아 노트」 폴더의 moa-sync.txt를 받아서 여기로 가져오면 돼요.</p></section>
  <button class="btn" data-act="closemodal" style="width:100%">닫기</button></div></div>
 <div class="toast" id="toast"></div>
@@ -607,11 +608,32 @@ function extras(){
   {id:'o1',type:'outline',folder:'f2',title:'출시 로드맵',updated:now-4*h,items},
   {id:'m1',type:'mind',folder:'f2',title:'모아 노트 브레인스토밍',updated:now-7*h,nodes}];
 }
+/* ---------- 저장소: 기기(IndexedDB) + 문서별 드라이브 파일 ---------- */
+const CK={doc:['body'],sheet:['tabs','cells'],outline:['items'],mind:['nodes'],kanban:['cols']};
+const hasC=f=>(CK[f.type]||[]).some(k=>f[k]!==undefined);
+const cOf=f=>{const o={};(CK[f.type]||[]).forEach(k=>{if(f[k]!==undefined)o[k]=f[k]});return o};
+const lightOf=st=>Object.assign({},st,{files:st.files.map(f=>{const o=Object.assign({},f);(CK[f.type]||[]).forEach(k=>delete o[k]);return o})});
+function cDefault(f){if(f.type==='doc')f.body='';else if(f.type==='sheet')f.cells={};else if(f.type==='outline')f.items=[{id:uid(),text:'',d:0,done:false}];else if(f.type==='mind')f.nodes=[{id:uid(),text:f.title||'중심 주제',p:null}];else if(f.type==='kanban')f.cols=[];f.lz=1}
+let idbOK=typeof indexedDB!=='undefined',idbP=null;const lastU={};
+function idb(){return idbP||(idbP=new Promise((res,rej)=>{const r=indexedDB.open('moa-note',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function idbAll(){const db=await idb();return new Promise((res,rej)=>{const out={},tx=db.transaction('c'),cur=tx.objectStore('c').openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};cur.onerror=()=>rej(cur.error)})}
+async function idbWrite(puts,dels){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction('c','readwrite'),st=tx.objectStore('c');puts.forEach(([k,v])=>st.put(v,k));dels.forEach(k=>st.delete(k));tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+function flushLocal(){
+ if(!idbOK){try{localStorage.setItem('moa-v1',JSON.stringify(S))}catch(e){}return}
+ const puts=[],dels=[],cid=S.cur&&S.cur.id;
+ S.files.forEach(f=>{if(!CK[f.type]||f.lz)return;if(lastU[f.id]!==f.updated||f.id===cid){puts.push([f.id,cOf(f)]);lastU[f.id]=f.updated}});
+ Object.keys(lastU).forEach(id=>{if(!file(id)){dels.push(id);delete lastU[id]}});
+ const light=JSON.stringify(lightOf(S));
+ (puts.length||dels.length?idbWrite(puts,dels):Promise.resolve()).then(()=>{try{localStorage.setItem('moa-v1',light)}catch(e){}}).catch(()=>{idbOK=false;try{localStorage.setItem('moa-v1',JSON.stringify(S))}catch(e){}})}
+let booted=false;
 let S;try{S=JSON.parse(localStorage.getItem('moa-v1'))}catch(e){}
-if(!S||!S.files)S=seed();
+if(!S||!S.files){S=seed();S.seeded=Date.now()}
 if(!S.v2){S.files.push(...extras());S.v2=true;S.cur={kind:'file',id:'k1'};S.folders.forEach(f=>{if(f.id!=='f3')f.open=true})}
 let sel=TODAY,mo=0,palK=0,palItems=[],timer;
-const save=()=>{S.savedAt=Date.now();if(typeof syncDirty==='function')syncDirty();clearTimeout(timer);timer=setTimeout(()=>{try{localStorage.setItem('moa-v1',JSON.stringify(S))}catch(e){}},250)};
+const bootP=(idbOK?idbAll().catch(()=>{idbOK=false;return{}}):Promise.resolve({})).then(m=>{let mig=false;S.files.forEach(f=>{if(!CK[f.type])return;if(!hasC(f)&&m[f.id])Object.assign(f,m[f.id]);if(!hasC(f))cDefault(f);else if(m[f.id])lastU[f.id]=f.updated;else mig=true});booted=true;if(mig)flushLocal()});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+addEventListener('pagehide',()=>{if(booted){clearTimeout(timer);flushLocal()}});
+const save=()=>{S.savedAt=Date.now();if(typeof syncDirty==='function')syncDirty();clearTimeout(timer);timer=setTimeout(()=>{if(booted)flushLocal()},250)};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1600)};
 const file=id=>S.files.find(f=>f.id===id);
 const ftext=f=>f.type==='doc'?(f.body||'').replace(/<[^>]+>/g,' '):f.type==='sheet'?(f.tabs?f.tabs.map(t=>Object.values(t.cells||{}).join(' ')).join(' '):Object.values(f.cells||{}).join(' ')):f.type==='link'?(f.url||''):f.type==='outline'?f.items.map(o=>o.text).join(' '):f.type==='mind'?f.nodes.map(n=>n.text).join(' '):f.cols.map(c=>c.name+' '+c.cards.map(k=>k.text).join(' ')).join(' ');
@@ -672,7 +694,7 @@ function bodyKanban(f){
 /* ---------- left ---------- */
 function fileRow(f){const on=S.cur.kind==='file'&&S.cur.id===f.id;
  return`<button class="row file${on?' on':''}" draggable="true" data-act="open" data-id="${esc(f.id)}">${ic(f.type==='doc'?'note':f.type==='sheet'?'tbl':f.type==='link'?(f.kind==='sheet'?'sheet':f.kind==='doc'?'doc':'lnk'):f.type)}${f.type==='link'?'<span class="n">🔗</span>':''}<span class="t">${esc(f.title||'제목 없음')}</span></button>`}
-function renderSide(){
+function renderSide(){if(!booted)return;
  const loose=S.files.filter(f=>!S.folders.some(x=>x.id===f.folder)),rootG=gItems(drv.folder);
  $('#side').innerHTML=`
  <div class="brand"><span class="logo">${ic('bolt')}</span>모아 노트<button class="ib gear" data-act="settings" aria-label="설정">${ic('gear')}</button></div>
@@ -707,7 +729,7 @@ function cval(cells,k,seen=new Set()){
 const fmt=v=>v!==''&&!isNaN(v)&&String(v).trim()!==''?Number(v).toLocaleString('ko-KR'):v;
 
 /* ---------- main ---------- */
-function renderMain(){
+function renderMain(){if(!booted)return;
  const m=$('#main');
  updCtx();const same=m.dataset.fid===S.cur.id,sv={p:$('.page')?.scrollTop,k:$('.kb')?.scrollLeft,ml:$('#mm')?.scrollLeft,mt:$('#mm')?.scrollTop};m.dataset.fid='';
  if(S.cur.kind==='gfile'){renderGFile(m);return}
@@ -746,10 +768,10 @@ function renderMain(){
  if(same){const pg=$('.page');if(pg)pg.scrollTop=sv.p||0;if($('.kb'))$('.kb').scrollLeft=sv.k||0;if($('#mm')){$('#mm').scrollLeft=sv.ml||0;$('#mm').scrollTop=sv.mt||0}}
  m.dataset.fid=f.id;
 }
-function touch(f){f.updated=Date.now();const s=$('#saved');if(s)s.textContent='방금 저장됨';save()}
+function touch(f){delete f.lz;f.updated=Date.now();const s=$('#saved');if(s)s.textContent='방금 저장됨';save()}
 
 /* ---------- right ---------- */
-function renderRight(){
+function renderRight(){if(!booted)return;
  const now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+mo,1);
  const start=new Date(base);start.setDate(1-base.getDay());
  const EV=evList(),evDays=new Set(EV.map(e=>e.date));
@@ -824,8 +846,9 @@ function dUpdate(id,body,type){return gfetch(`${UAPI}/files/${encodeURIComponent
 async function dFind(q){const r=await gfetch(`${DAPI}/files?pageSize=10&orderBy=${encodeURIComponent('modifiedTime desc')}&fields=${encodeURIComponent('files(id,name,webViewLink,modifiedTime,version)')}&q=${encodeURIComponent(q+' and trashed=false')}`);return(r&&r.files)||[]}
 let syncT=null;
 const drv={folder:null,folderUrl:'',syncId:null,ver:null,sub:{},state:'off',msg:'',at:0,dirty:false,busy:false,n:0};
+drv.idxId=null;drv.idxVer=null;drv.migr=false;
 try{Object.assign(drv,JSON.parse(localStorage.getItem('moa-drive2')||'{}'),{state:'off',busy:false,dirty:false})}catch(e){}
-const saveDrv=()=>{try{localStorage.setItem('moa-drive2',JSON.stringify({folder:drv.folder,folderUrl:drv.folderUrl,syncId:drv.syncId,ver:drv.ver,sub:drv.sub}))}catch(e){}};
+const saveDrv=()=>{try{localStorage.setItem('moa-drive2',JSON.stringify({folder:drv.folder,folderUrl:drv.folderUrl,syncId:drv.syncId,ver:drv.ver,sub:drv.sub,idxId:drv.idxId,idxVer:drv.idxVer,migr:drv.migr}))}catch(e){}};
 function syncHTML(){let t,cls=drv.state;
  if(!clientId()){t='설정에서 Google 연결하기';cls='off'}
  else if(!gReady()){t=SET.gEver?'Google 다시 연결하기':'Google 연결하기';cls='off'}
@@ -841,24 +864,63 @@ async function ensureFolder0(){if(drv.folder)return drv.folder;
  if(!f)f=await dCreate({name:'모아 노트',mimeType:FOLDER_MT});drv.folder=f.id;drv.folderUrl=f.webViewLink||'';saveDrv();return f.id}
 async function findSync(){if(drv.syncId)return drv.syncId;const f=(await dFind(`name=${dq(SYNC)} and ${dq(drv.folder)} in parents`))[0];if(f){drv.syncId=f.id;saveDrv()}return drv.syncId}
 function applyRemote(rem){if(!rem||!rem.data||!rem.data.files)return false;const cur=S.cur;S=rem.data;S.savedAt=rem.savedAt;
- S.cur=(cur&&cur.kind==='ideas')||file(cur&&cur.id)?cur:S.cur;try{localStorage.setItem('moa-v1',JSON.stringify(S))}catch(e){}render();if(rtab==='ai'&&!busy)renderChat();return true}
+ S.cur=(cur&&cur.kind==='ideas')||file(cur&&cur.id)?cur:S.cur;Object.keys(lastU).forEach(k=>delete lastU[k]);flushLocal();render();if(rtab==='ai'&&!busy)renderChat();return true}
+/* 문서별 드라이브 파일 */
+const IDX='moa-index.json';
+const fName=f=>String(f.title||'제목 없음').replace(/[\\/:*?"<>|\n]/g,' ').trim().slice(0,80)+(f.type==='doc'?'.html':'.moa.json');
+const docHTML=f=>`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="moa-id" content="${esc(f.id)}"><title>${esc(f.title||'제목 없음')}</title><style>body{font-family:'IBM Plex Sans KR',sans-serif;max-width:820px;margin:40px auto;padding:0 20px;line-height:1.7}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px 8px}</style></head><body>\n${f.body||''}\n</body></html>`;
+function parseC(f,raw){if(f.type==='doc'){const t=String(raw||''),i=t.indexOf('<body>'),j=t.lastIndexOf('</body>');return{body:i>=0&&j>i?t.slice(i+6,j).replace(/^\n/,'').replace(/\n$/,''):t}}
+ const o=typeof raw==='string'?JSON.parse(raw):raw;return(o&&o.data)||{}}
+const pendF=f=>CK[f.type]&&!f.lz&&(!f.xid||(f.updated||0)>(f.cu||0));
+async function upFile(f){const fo=f.folder&&S.folders.find(x=>x.id===f.folder),par=(fo&&fo.did)||(f.folder?f.xp||drv.folder:drv.folder),name=fName(f),startU=f.updated||0,isDoc=f.type==='doc';
+ const body=isDoc?docHTML(f):JSON.stringify({moa:1,type:f.type,title:f.title,data:cOf(f)}),mt=isDoc?'text/html':'application/json';
+ if(f.xid){try{if(f.xn!==name||(f.xp&&f.xp!==par)){const mv=f.xp&&f.xp!==par?`&addParents=${encodeURIComponent(par)}&removeParents=${encodeURIComponent(f.xp)}`:'';await gfetch(`${DAPI}/files/${encodeURIComponent(f.xid)}?fields=id${mv}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})})}
+   await dUpdate(f.xid,body,mt)}catch(e){if(e.status===404)f.xid=null;else throw e}}
+ if(!f.xid){const r=await dCreate({name,parents:[par],mimeType:mt,appProperties:{moaId:f.id}},body,mt);f.xid=r.id}
+ f.xp=par;f.xn=name;f.cu=startU}
+async function findIdx(){if(drv.idxId)return drv.idxId;const f=(await dFind(`name=${dq(IDX)} and ${dq(drv.folder)} in parents`))[0];if(f){drv.idxId=f.id;saveDrv()}return drv.idxId}
+async function mergeRemote(rem){const L=rem&&rem.light;if(!L||!Array.isArray(L.files))return true;
+ const fresh0=!!S.seeded&&!drv.idxVer,loc0=new Map(S.files.map(f=>[f.id,f])),need=L.files.filter(rf=>CK[rf.type]&&rf.xid&&(()=>{const lf=loc0.get(rf.id);return!lf||lf.lz||fresh0||(rf.cu!==lf.cu&&(rf.updated||0)!==(lf.updated||0))})());
+ const got={};let ok=true;
+ for(let i=0;i<need.length;i+=6)await Promise.all(need.slice(i,i+6).map(async rf=>{try{got[rf.id]=parseC(rf,await gfetch(`${DAPI}/files/${encodeURIComponent(rf.xid)}?alt=media`))}catch(e){ok=false}}));
+ const loc=new Map(S.files.map(f=>[f.id,f])),out=[],copies=[];
+ for(const rf of L.files){const lf=loc.get(rf.id);loc.delete(rf.id);
+  if(!CK[rf.type]){if(lf&&!fresh0&&(lf.updated||0)>=(rf.updated||0))out.push(lf);else{rf.sy=1;out.push(rf)}continue}
+  if(!lf){if(got[rf.id]){rf.sy=1;out.push(Object.assign(rf,got[rf.id]));delete lastU[rf.id]}continue}
+  if(!got[rf.id]){if(!lf.xid&&rf.xid&&(rf.updated||0)<=(lf.updated||0)){lf.xid=rf.xid;lf.xp=rf.xp;lf.xn=rf.xn}out.push(lf);continue}
+  if(!fresh0&&!lf.lz&&(!lf.xid||(lf.updated||0)>(lf.cu||0))&&String(JSON.stringify(cOf(lf)))!==String(JSON.stringify(got[rf.id])))copies.push(Object.assign({},lf,{id:uid(),title:(lf.title||'제목 없음')+' (충돌 사본)',xid:null,xp:null,xn:null,cu:0,updated:Date.now()}));
+  delete rf.lz;rf.sy=1;out.push(Object.assign(rf,got[rf.id]));delete lastU[rf.id]}
+ const fresh=[...loc.values()].filter(lf=>fresh0?(lf.updated||0)>S.seeded:(!lf.sy||(CK[lf.type]&&(!lf.xid||(lf.updated||0)>(lf.cu||0)))));out.unshift(...fresh);
+ out.push(...copies);
+ const remNewer=fresh0||(rem.savedAt||0)>(S.savedAt||0),base=remNewer?L:S,cur=S.cur;
+ const changed=out.length!==S.files.length||out.some((f,i)=>f!==S.files[i]);
+ if(remNewer||changed){S=Object.assign({},base,{files:out});delete S.seeded;S.savedAt=Math.max(rem.savedAt||0,base.savedAt||0);S.cur=(cur&&cur.kind!=='file')||file(cur&&cur.id)?cur:S.cur;
+  flushLocal();if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#main')&&S.cur.kind==='file'&&!changed))render();if(rtab==='ai'&&!busy)renderChat();
+  if(changed)toast(copies.length?'다른 기기와 동시에 고친 문서가 있어서 「충돌 사본」으로 둘 다 남겼어요 📄':'다른 기기의 최신 내용을 불러왔어요 ☁️')}
+ if(!remNewer||copies.length||S.files.some(pendF))drv.dirty=true;
+ return ok}
+async function syncIdx(){await findIdx();
+ if(drv.idxId){const meta=await gfetch(`${DAPI}/files/${encodeURIComponent(drv.idxId)}?fields=version,trashed`).catch(e=>{if(e.status===404){drv.idxId=null;return null}throw e});
+  if(meta&&meta.trashed){drv.idxId=null;drv.dirty=true}
+  else if(meta&&meta.version!==drv.idxVer){const rem=await gfetch(`${DAPI}/files/${encodeURIComponent(drv.idxId)}?alt=media`);const data=typeof rem==='string'?JSON.parse(rem):rem;
+   if(await mergeRemote(data)){drv.idxVer=meta.version;saveDrv()}}
+  else if(!meta)drv.dirty=true;return}
+ if(!drv.migr){await findSync();if(drv.syncId){try{const rem=await gfetch(`${DAPI}/files/${encodeURIComponent(drv.syncId)}?alt=media`);const data=typeof rem==='string'?JSON.parse(rem):rem;
+    if(data&&data.data&&data.data.files&&(data.savedAt||0)>(S.savedAt||0))applyRemote(data);
+    await gfetch(`${DAPI}/files/${encodeURIComponent(drv.syncId)}/copy?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:`moa-data 백업 ${TODAY}.json`,parents:[drv.folder]})}).catch(()=>{})}catch(e){if(e.code==='auth')throw e}}
+  drv.migr=true;saveDrv();toast('문서를 하나씩 드라이브 파일로 옮기는 중이에요 📁')}
+ drv.dirty=true}
 async function pull(){if(!gReady()||drv.busy)return;drv.busy=true;syncUI('busy');
- try{await ensureFolder().catch(async e=>{if(e.status===404){drv.folder=null;return ensureFolder()}throw e});await findSync();
-  if(drv.syncId){const meta=await gfetch(`${DAPI}/files/${encodeURIComponent(drv.syncId)}?fields=version,trashed`).catch(e=>{if(e.status===404){drv.syncId=null;return null}throw e});
-   if(meta&&meta.trashed){drv.syncId=null;drv.dirty=true}
-   else if(meta&&meta.version!==drv.ver){const rem=await gfetch(`${DAPI}/files/${encodeURIComponent(drv.syncId)}?alt=media`);const data=typeof rem==='string'?JSON.parse(rem):rem;
-    if(data&&(data.savedAt||0)>(S.savedAt||0)&&!drv.dirty){applyRemote(data);toast('다른 기기의 최신 내용을 불러왔어요 ☁️')}
-    else if(!data||(data.savedAt||0)<(S.savedAt||0))drv.dirty=true;
-    drv.ver=meta.version;saveDrv()}
-   else if(!meta)drv.dirty=true}
-  else drv.dirty=true;
-  drv.at=Date.now();syncUI('ok','')}
+ try{await ensureFolder().catch(async e=>{if(e.status===404){drv.folder=null;return ensureFolder()}throw e});await syncIdx();drv.at=Date.now();syncUI('ok','')}
  catch(e){syncErr(e)}finally{drv.busy=false;if(drv.dirty&&drv.state!=='err')schedulePush(800)}}
 async function push(){if(!gReady()||drv.busy||!drv.dirty)return;drv.busy=true;syncUI('busy');const n=drv.n;
- try{await ensureFolder();const body=JSON.stringify({v:2,savedAt:S.savedAt||Date.now(),data:S});let r=null;
-  if(drv.syncId)r=await dUpdate(drv.syncId,body,'application/json').catch(e=>{if(e.status===404){drv.syncId=null;return null}throw e});
-  if(!r){r=await dCreate({name:SYNC,parents:[drv.folder],mimeType:'application/json'},body,'application/json');drv.syncId=r.id}
-  drv.ver=r.version;saveDrv();if(drv.n===n)drv.dirty=false;drv.at=Date.now();syncUI('ok','')}
+ try{await ensureFolder();await syncIdx();await ensureFolderMap();
+  for(const x of (S.gone||[]).slice()){try{await gfetch(`${DAPI}/files/${encodeURIComponent(x)}?fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){if(e.status!==404&&e.status!==403)throw e}S.gone=(S.gone||[]).filter(y=>y!==x)}
+  const pend=S.files.filter(pendF);for(let i=0;i<pend.length;i+=3)await Promise.all(pend.slice(i,i+3).map(upFile));
+  const body=JSON.stringify({v:3,savedAt:S.savedAt||Date.now(),light:lightOf(S)});let r=null;
+  if(drv.idxId)r=await dUpdate(drv.idxId,body,'application/json').catch(e=>{if(e.status===404){drv.idxId=null;return null}throw e});
+  if(!r){r=await dCreate({name:IDX,parents:[drv.folder],mimeType:'application/json'},body,'application/json');drv.idxId=r.id}
+  drv.idxVer=r.version;delete S.seeded;S.files.forEach(f=>{f.sy=1});saveDrv();flushLocal();if(drv.n===n&&!S.files.some(pendF))drv.dirty=false;drv.at=Date.now();syncUI('ok','')}
  catch(e){syncErr(e)}finally{drv.busy=false;if(drv.dirty&&drv.state!=='err')schedulePush(1200)}}
 function schedulePush(ms){clearTimeout(syncT);if(gReady())syncT=setTimeout(push,ms)}
 function syncDirty(){drv.dirty=true;drv.n++;schedulePush(1200)}
@@ -1561,7 +1623,7 @@ function oFocused(f){return olF&&oIdx(f,olF)>=0?olF:''}
 /* ---------- connection lifecycle ---------- */
 let polling=false;
 let firstPull=null;
-function afterConnect(){syncUI();renderRight();firstPull=firstPull||pull();firstPull.then(()=>{loadGFiles();schAuto()});loadCal();loadTasks();if(S.cur.kind==='gfile')renderMain();if(polling)return;polling=true;
+function afterConnect(){if(!booted){bootP.then(afterConnect);return}syncUI();renderRight();firstPull=firstPull||pull();firstPull.then(()=>{loadGFiles();schAuto()});loadCal();loadTasks();if(S.cur.kind==='gfile')renderMain();if(polling)return;polling=true;
  setInterval(()=>{if(document.visibilityState==='visible'&&gReady()&&!drv.dirty)pull()},20000);
  setInterval(()=>{if(document.visibilityState==='visible'&&gReady()){loadCal();loadTasks();loadGFiles();schAuto()}},60000);
  document.addEventListener('visibilitychange',()=>{if(!gReady())return;if(document.visibilityState==='hidden'){if(drv.dirty){clearTimeout(syncT);push()}}else{if(!drv.dirty)pull();loadCal();loadTasks()}});
@@ -1579,6 +1641,7 @@ function deskHTML(){if(isStandalone())return'';
 function appBadge(){try{const n=taskList().filter(t=>!t.done&&t.due&&t.due<=TODAY).length;if(navigator.setAppBadge)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
 function openSettings(){closeModal();$('#sCid').value=clientId();$('#sKey').value=apiKey();$('#sModel').value=SET.model||'';
  $('#gst').textContent=gReady()?'연결됨 · 드라이브, 캘린더, Tasks를 쓰고 있어요':clientId()?'아직 연결 안 됨 · 아래 버튼을 눌러 로그인해요':'Client ID를 넣고 연결해요 (README 참고)';
+ const su=$('#sUse');su.textContent=`문서 ${S.files.filter(f=>CK[f.type]).length}개 · 드라이브 「모아 노트」 폴더에 문서마다 파일 하나씩 저장돼요`;try{navigator.storage.estimate().then(e=>{su.textContent+=` · 이 기기 사용량 ${(e.usage/1048576).toFixed(1)}MB / ${Math.round(e.quota/1048576).toLocaleString()}MB`})}catch(e){}
  $('#mscrim').classList.add('show');$('#setm').classList.add('show')}
 function importBackup(txt){let data=null;txt=String(txt||'').trim();
  try{const m=txt.match(/MOA1:([A-Za-z0-9+\/=\s]+):END/);const o=m?JSON.parse(b64d(m[1].replace(/[^A-Za-z0-9+\/=]/g,''))):JSON.parse(txt);data=o.data&&o.data.files?o.data:o.files?o:null}catch(e){}
@@ -1817,7 +1880,7 @@ document.addEventListener('click',e=>{
   i2task:()=>{const i=S.ideas.find(x=>x.id===id);addTask(i.text.split('\n')[0],TODAY);S.ideas=S.ideas.filter(x=>x!==i);save();render();toast('할 일에 추가했어요')},
   idel:()=>{S.ideas=S.ideas.filter(x=>x.id!==id);save();renderSide();renderMain()},
   delfile:()=>{const f=file(S.cur.id);if(!b.dataset.sure){b.dataset.sure=1;b.style.color='var(--acc)';toast('한 번 더 누르면 삭제돼요');setTimeout(()=>{delete b.dataset.sure;b.style.color=''},2500);return}
-   S.files=S.files.filter(x=>x!==f);S.cur={kind:'file',id:(S.files[0]||{}).id};save();render();toast('삭제했어요')},
+   if(f.xid)(S.gone=S.gone||[]).push(f.xid);S.files=S.files.filter(x=>x!==f);S.cur={kind:'file',id:(S.files[0]||{}).id};save();render();toast('삭제했어요 · 드라이브 휴지통에서 되살릴 수 있어요')},
   sel:()=>{sel=b.dataset.d;renderRight()},mo:()=>{mo+=+b.dataset.v;renderRight();if(gReady())loadCal()},
   calallow:()=>{gcal.state='off';connectNow()},
   tdone:()=>toggleTask(id),
@@ -1997,7 +2060,7 @@ document.addEventListener('keydown',e=>{
 });
 let lw=innerWidth;addEventListener('resize',()=>{if((lw>760)!==(innerWidth>760)){lw=innerWidth;renderMain()}});
 S.cur={kind:'home'};
-render();
+bootP.then(render);
 bindVoice();
 if(gReady())afterConnect();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
