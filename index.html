@@ -828,7 +828,9 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
  <h3>설정</h3>
  <section><b>Google 연결 (드라이브 · 캘린더 · Tasks)</b><p id="gst"></p>
   <label>OAuth 클라이언트 ID<input id="sCid" placeholder="0000-xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" inputmode="url"></label>
-  <div class="r2"><button class="btn" data-act="gconnect">Google 연결하기</button><button class="btn2" data-act="gdisc">연결 해제</button></div></section>
+  <div class="r2"><button class="btn2" data-act="cidcopy">📋 ID 복사</button><button class="btn2" data-act="cidpaste">📥 붙여넣기</button><button class="btn2" data-act="cidreset">기본값</button></div>
+  <p class="hint" id="cidNow"></p>
+  <div class="r2"><button class="btn" data-act="gconnect">Google 연결하기</button><button class="btn2" data-act="gdisc">연결 해제</button></div><p class="hint" id="appVer"></p></section>
  <section><b>AI 비서</b>
   <div class="aiseg" role="radiogroup" aria-label="AI 고르기"><button data-act="aiprov" data-v="gemini" id="apG">Gemini <small>무료</small></button><button data-act="aiprov" data-v="claude" id="apC">Claude <small>API 충전</small></button></div>
   <div id="gemBox"><label>Gemini API 키<input id="sGem" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false"></label>
@@ -2370,7 +2372,9 @@ function deskHTML(){if(isStandalone())return'';
  return''}
 function appBadge(){try{const n=taskList().filter(t=>!t.done&&t.due&&t.due<=TODAY).length;if(navigator.setAppBadge)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
 function aiSegUI(){const g=aiProv()==='gemini';$('#apG').classList.toggle('on',g);$('#apC').classList.toggle('on',!g);$('#gemBox').hidden=!g;$('#claBox').hidden=g}
-function openSettings(){closeModal();$('#sCid').value=clientId();$('#sKey').value=apiKey();$('#sModel').value=SET.model||'';$('#sGem').value=gemKey();$('#sGModel').value=SET.gModel||'';aiSegUI();
+const APP_VER='v22';
+function cidShow(){const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
+function openSettings(){closeModal();setTimeout(cidShow,0);$('#sCid').value=clientId();$('#sKey').value=apiKey();$('#sModel').value=SET.model||'';$('#sGem').value=gemKey();$('#sGModel').value=SET.gModel||'';aiSegUI();
  $('#gst').textContent=gReady()?'연결됨 · 드라이브, 캘린더, Tasks를 쓰고 있어요':clientId()?'아직 연결 안 됨 · 아래 버튼을 눌러 로그인해요':'Client ID를 넣고 연결해요 (README 참고)';
  const su=$('#sUse');su.textContent=`문서 ${S.files.filter(f=>CK[f.type]).length}개 · 드라이브 「모아 노트」 폴더에 문서마다 파일 하나씩 저장돼요`;try{navigator.storage.estimate().then(e=>{su.textContent+=` · 이 기기 사용량 ${(e.usage/1048576).toFixed(1)}MB / ${Math.round(e.quota/1048576).toLocaleString()}MB`})}catch(e){}
  $('#mscrim').classList.add('show');$('#setm').classList.add('show')}
@@ -2643,6 +2647,9 @@ document.addEventListener('click',e=>{
   dmsel:()=>{const g=e.target.closest('[data-n]');dmSel={f:(blkBy(b.dataset.b)||{}).fid,n:g.dataset.n};renderMain();setTimeout(()=>document.querySelector('.dmf input')?.focus({preventScroll:true}),0)},
   dmnew:()=>{const bl=blkBy(b.dataset.b);const nf={id:uid(),type:'mind',folder:'',title:'새 마인드맵',updated:Date.now(),nodes:[{id:uid(),text:'중심 주제',p:null}]};S.files.unshift(nf);if(bl)bl.fid=nf.id;dmSel={f:nf.id,n:nf.nodes[0].id};touch(nf);render();setTimeout(()=>dmRename(nf.id,nf.nodes[0].id),0)},
   dmren:()=>dmRename(b.dataset.f,b.dataset.n),dmdel:()=>{const f=file(b.dataset.f);if(!f)return;const n=f.nodes.find(x=>x.id===b.dataset.n);if(!n||!n.p)return;const kill=new Set([n.id]);let ch=true;while(ch){ch=false;f.nodes.forEach(x=>{if(x.p&&kill.has(x.p)&&!kill.has(x.id)){kill.add(x.id);ch=true}})}f.nodes=f.nodes.filter(x=>!kill.has(x.id));dmSel={f:f.id,n:n.p};touch(f);renderMain();toast('가지를 지웠어요')},
+  cidcopy:()=>{const c=clientId();if(!c){toast('ID가 비어 있어요');return}(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast('ID를 복사했어요! 카톡 「나에게 보내기」로 아이폰에 보내세요 📋')).catch(()=>{const i=$('#sCid');i.value=c;i.select();toast('ID를 골라뒀어요 · 길게 눌러 복사하세요')})},
+  cidpaste:()=>{(navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(t=>{const m=String(t||'').replace(/[\s\u200b]+/g,'').replace(/[\u2010-\u2015\u2212]/g,'-').toLowerCase().match(/\d+-[a-z0-9_]+\.apps\.googleusercontent\.com/);if(!m){toast('복사한 내용에 클라이언트 ID가 없어요');return}SET.clientId=m[0];saveSet();$('#sCid').value=m[0];G.client=null;cidShow();toast('ID를 넣었어요! 이제 「Google 연결하기」를 눌러요 ✅')}).catch(()=>{$('#sCid').focus();toast('칸을 길게 눌러 「붙여넣기」 해주세요')})},
+  cidreset:()=>{SET.clientId='';saveSet();$('#sCid').value=clientId();G.client=null;cidShow();toast('기본 ID로 바꿨어요')},
   gmdel:()=>{S.gm=(S.gm||[]).filter(g=>g.id!==id);save();renderMain()},gmedit:()=>{e.stopPropagation();openGmPop(b,id)},
   kkdone:()=>{const x=(S.kk||[]).find(g=>g.id===id);if(x){x.done=!x.done;save();renderMain()}},kkdel:()=>{S.kk=(S.kk||[]).filter(g=>g.id!==id);save();renderMain()},
   kktask:()=>{const x=(S.kk||[]).find(g=>g.id===id);if(x){x.sent=true;save();addTask(x.text,x.due||TODAY).then(()=>{renderMain();toast('할 일로 보냈어요 ✅')})}},kkparse:kkParse,
@@ -2753,7 +2760,7 @@ document.addEventListener('input',e=>{
  if(t.id==='sModel'){SET.model=t.value.trim();saveSet();return}
  if(t.id==='sGem'){SET.geminiKey=t.value.trim();gemModels=null;saveSet();return}
  if(t.id==='sGModel'){SET.gModel=t.value.trim();saveSet();return}
- if(t.id==='sCid'){SET.clientId=t.value.trim();saveSet();return}
+ if(t.id==='sCid'){SET.clientId=t.value.trim();saveSet();G.client=null;cidShow();return}
  if(t.id==='aiNm'){S.ai.name=t.value.trim()||'모아';save();const i=$('#askIn');if(i)i.placeholder=aiName()+'에게 말하기…';const hb=$('#helloT');if(hb)hb.textContent=`「${aiName()}」 부르면 달려가요!`;return}
  if(t.id==='askIn'){t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px';return}
  if(!f)return;
