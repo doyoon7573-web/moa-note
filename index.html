@@ -314,10 +314,12 @@ kbd{margin-left:auto;font:12px "IBM Plex Sans KR";color:var(--mute);border:1px s
 .dimg{width:100%;border-radius:16px;display:block}.dimgpick{display:flex;align-items:center;justify-content:center;gap:8px;min-height:120px;border:2px dashed var(--line);border-radius:16px;color:var(--mute);cursor:pointer}
 .dhr{border:0;border-top:1.5px solid var(--line);margin:4px 0}
 .dhint{margin-left:auto;font-size:12px;color:var(--mute)}
-.mcal .dc{cursor:pointer}.mcal .dc.ed{min-height:118px;border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.mcal .dc{cursor:text}.mcal .dc:focus-within{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--card)}
 .chipt{cursor:pointer}.chipt:hover{filter:brightness(.92)}
-.cin{width:100%;border:0;border-top:1px dashed var(--line);background:none;outline:none;font-size:12.5px;padding:4px 2px 0;margin-top:auto}
-@media(max-width:760px){.blks{grid-template-columns:minmax(0,1fr)}.dhint{display:none}.mcal .dc.ed{min-height:48px}.cin{display:none}}
+@media(min-width:761px){.chipt,.chipe{white-space:normal;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+.cin{width:100%;border:0;background:none;outline:none;font-size:12.5px;padding:3px 2px 0;margin-top:auto;color:var(--ink);min-height:22px}
+.cin::placeholder{color:transparent}.dc:hover .cin::placeholder,.cin:focus::placeholder{color:var(--mute)}.cin:focus{border-top:1px dashed var(--acc)}
+@media(max-width:760px){.blks{grid-template-columns:minmax(0,1fr)}.dhint{display:none}.cin{display:none}}
 .seg{display:inline-flex;background:var(--hover);border-radius:9px;padding:3px;gap:2px;margin-left:auto}
 .seg button{padding:5px 11px;border-radius:7px;font-size:13px;color:var(--mute);font-weight:600}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0000001a}
 .gembed{width:100%;height:max(480px,calc(100dvh - 230px));border:1px solid var(--line);border-radius:12px;background:#fff;display:block}
@@ -1042,13 +1044,13 @@ const B_={
   <div class="stat"><b>${(D.evDay[TODAY]||[]).length}</b><span>오늘 일정</span></div><div class="stat"><b>${(D.byDay[TODAY]||[]).filter(t=>!t.done).length}</b><span>오늘 할 일</span></div>
   <div class="stat${late?' warn':''}"><b>${late}</b><span>지난 할 일</span></div><div class="stat"><b>${D.pct}<small>%</small></b><span>${D.base.getMonth()+1}월 달성률</span><i class="bar"><i style="width:${D.pct}%"></i></i></div></div>`},
  calendar:(D)=>{const base=D.base,start=new Date(base);start.setDate(1-base.getDay());let cells='';
-  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(i>=35&&d.getMonth()!==base.getMonth())break;const k=iso(d),ts=(D.byDay[k]||[]).slice().sort((a,b)=>a.done-b.done),es=D.evDay[k]||[],ed=k===dEdit;
-   const list=[...ts.map(t=>({t})),...es.map(e=>({e}))],shown=ed?Math.max(6,ts.length+1):3,more=list.length-shown;
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(i>=35&&d.getMonth()!==base.getMonth())break;const k=iso(d),ts=(D.byDay[k]||[]).slice().sort((a,b)=>a.done-b.done),es=D.evDay[k]||[],ed=false;
+   const list=[...ts.map(t=>({t})),...es.map(e=>({e}))],shown=4,more=list.length-shown;
    cells+=`<div class="dc${d.getMonth()!==base.getMonth()?' o':''}${k===TODAY?' t':''}${k===dsel?' s':''}${ed?' ed':''}" data-act="dcell" data-d="${k}" role="button" tabindex="0" aria-label="${d.getMonth()+1}월 ${d.getDate()}일, 할 일 ${ts.length}개"><span class="dn">${d.getDate()}</span>
     ${list.slice(0,shown).map(x=>x.e?`<span class="chipe">${esc(x.e.time==='종일'?'':x.e.time+' ')}${esc(x.e.title)}</span>`:`<span class="chipt${x.t.done?' done':''}" data-act="tdone" data-id="${esc(x.t.id)}" title="눌러서 완료">${x.t.done?'✓ ':'○ '}${esc(x.t.text)}</span>`).join('')}
-    ${more>0?`<span class="more">+${more}</span>`:''}${ed?`<input class="cin" data-cin="${k}" placeholder="할 일 쓰고 Enter" autocomplete="off" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 할 일">`:''}
+    ${more>0?`<span class="more">+${more}</span>`:''}<input class="cin" data-cin="${k}" placeholder="+ 할 일" autocomplete="off" enterkeyhint="done" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 할 일 쓰기">
     ${ts.length||es.length?`<span class="dots">${ts.length?'<i></i>':''}${es.length?'<i class="e"></i>':''}</span>`:''}</div>`}
-  return`<div class="dch"><button class="ib" data-act="dmo" data-v="-1" aria-label="이전 달">${ic('arl')}</button><h2>${base.getFullYear()}년 ${base.getMonth()+1}월</h2><button class="ib" data-act="dmo" data-v="1" aria-label="다음 달">${ic('arr')}</button>${dmo?'<button class="btn2" data-act="dmo" data-v="0">오늘</button>':''}<span class="dhint">날짜 칸을 누르고 바로 할 일을 써요</span></div>
+  return`<div class="dch"><button class="ib" data-act="dmo" data-v="-1" aria-label="이전 달">${ic('arl')}</button><h2>${base.getFullYear()}년 ${base.getMonth()+1}월</h2><button class="ib" data-act="dmo" data-v="1" aria-label="다음 달">${ic('arr')}</button>${dmo?'<button class="btn2" data-act="dmo" data-v="0">오늘</button>':''}<span class="dhint">날짜 칸에 바로 쓰고 Enter</span></div>
    <div class="mcal">${[...W7].map((w,i)=>`<div class="w${i===0?' sun':''}">${w}</div>`).join('')}${cells}</div>`},
  day:(D)=>{const sd=new Date(dsel+'T00:00'),ts=(D.byDay[dsel]||[]).slice().sort((a,b)=>a.done-b.done),es=(D.evDay[dsel]||[]).slice().sort((a,b)=>(a.time==='종일'?'00':a.time).localeCompare(b.time==='종일'?'00':b.time));
   return`<h3>${sd.getMonth()+1}월 ${sd.getDate()}일 (${W7[sd.getDay()]})${dsel===TODAY?' · 오늘':''}</h3>${es.map(evLi).join('')}${ts.map(taskLi).join('')||(es.length?'':'<div class="none">이날은 비어 있어요</div>')}<form class="add" id="dayf"><input id="dayIn" placeholder="+ 이날 할 일 추가" autocomplete="off"></form>`},
@@ -1083,7 +1085,7 @@ function renderHome(m){const ds=dashState(),D=homeData(),now=new Date(),hr=now.g
   <div class="blks${dDesign?' design':''}">${ds.blocks.map((b,i)=>`<section class="blk ${b.w==='full'?'full':'half'}${card(b)?' dcard':''}${b.type==='calendar'?' cal2':''}" data-bid="${esc(b.id)}"${dDesign?' draggable="true"':''}>${ctl(b,i)}${(B_[b.type]||(()=>''))(D,b)}</section>`).join('')}</div>
   ${ds.blocks.length?'':'<div class="empty"><b>빈 대시보드예요</b>「꾸미기」에서 블록을 추가해 보세요</div>'}
  </div></div>`;
- if(dEdit){const c=document.querySelector(`[data-cin="${dEdit}"]`);if(c)c.focus({preventScroll:true})}}
+}
 let dRange=null,dRangeEl=null;
 document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.rangeCount)return;const n=s.anchorNode,el=n&&(n.nodeType===1?n:n.parentElement);const t=el&&el.closest&&el.closest('.dtext');if(t){dRange=s.getRangeAt(0).cloneRange();dRangeEl=t}});
 function dashSaveText(el){const x=blkBy(el.dataset.btext);if(x){x.html=el.innerHTML;save()}}
@@ -1093,6 +1095,11 @@ function dashCmd(btn,val){const el=btn.closest('.blk')&&btn.closest('.blk').quer
  if(c==='h1'||c==='h2')x('formatBlock',c);else if(c==='ul')x('insertUnorderedList');else if(c==='quote')x('formatBlock','blockquote');
  else if(c==='check'){const t=getSelection().toString();x('insertHTML',`<ul class="check"><li>${esc(t)||'<br>'}</li></ul>`)}
  else if(c==='foreColor'||c==='hiliteColor'){x('styleWithCSS',true);x(c,val)}else x(c);dashSaveText(el)}
+function daySelect(k,focusIt){if(dsel!==k){dsel=k;document.querySelectorAll('.mcal .dc.s').forEach(x=>x.classList.remove('s'));const c=document.querySelector(`.mcal .dc[data-d="${k}"]`);if(c)c.classList.add('s');
+  const sec=[...document.querySelectorAll('.blk')].find(s=>(blkBy(s.dataset.bid)||{}).type==='day');if(sec){const bl=blkBy(sec.dataset.bid);const ctl=sec.querySelector('.bctl');sec.innerHTML=(ctl?ctl.outerHTML:'')+B_.day(homeData(),bl)}}
+ if(!focusIt)return;
+ if(innerWidth>760){const i=document.querySelector(`[data-cin="${k}"]`);if(i)i.focus({preventScroll:true})}
+ else{const i=$('#dayIn');if(i){i.focus({preventScroll:true});i.scrollIntoView({block:'center',behavior:'smooth'})}}}
 function homeRefresh(){if(S.cur.kind!=='home')return;const a=document.activeElement;if(a&&a.closest&&a.closest('#main')&&(a.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return;renderMain()}
 function blkBy(id){return dashState().blocks.find(b=>b.id===id)}
 function resizeImg(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1200/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};img.onerror=rej;img.src=u})}
@@ -1325,7 +1332,7 @@ document.addEventListener('click',e=>{
   new:()=>{const t=b.dataset.type;if(t==='gdoc'||t==='gsheet')gNew(t);else newFile(t)},
   gopen:()=>openG(b.dataset.gid,b.dataset.did),greload:()=>{S.cur.mime===SHEET_MT?loadSheet(true):loadDoc();loadGFiles()},gtrash:()=>gTrash(b),gappend:gAppend,
   gtab:()=>{gs.tab=b.dataset.t;loadSheet(false)},gimport:openPick,home:()=>go('home'),sfmt:()=>sFmt(b.dataset.k),
-  dcell:()=>{if(e.target.closest('.cin'))return;dsel=b.dataset.d;dEdit=innerWidth>760?b.dataset.d:null;renderMain();if(innerWidth<=760)$('#dayIn')?.scrollIntoView({block:'center',behavior:'smooth'})},
+  dcell:()=>daySelect(b.dataset.d,!e.target.closest('.cin')),
   ddesign:()=>{dDesign=!dDesign;dEdit=null;renderMain()},
   bmove:()=>{const bl=dashState().blocks,i=bl.findIndex(x=>x.id===id),j=i+ +b.dataset.v;if(i<0||j<0||j>=bl.length)return;[bl[i],bl[j]]=[bl[j],bl[i]];save();renderMain()},
   bwide:()=>{const x=blkBy(id);if(x){x.w=x.w==='full'?'half':'full';save();renderMain()}},
@@ -1413,7 +1420,7 @@ document.addEventListener('mousedown',e=>{if(e.target.closest('.tools button,.st
  const g=e.target.closest&&e.target.closest('[data-gc]');if(g&&e.shiftKey){e.preventDefault();const [i,j]=g.dataset.gc.split(',').map(Number);gs.sel.r2=i;gs.sel.c2=j;markSel()}});
 document.addEventListener('focusout',e=>{const cid=e.target.dataset?.col;if(!cid)return;const f=file(S.cur.id),c=f&&f.cols.find(x=>x.id===cid);
  if(c&&!c.name.trim()){if(!c.cards.length){f.cols=f.cols.filter(x=>x!==c);toast('열을 삭제했어요')}else c.name='제목 없음';touch(f);setTimeout(renderMain,0)}});
-document.addEventListener('focusin',e=>{const gc=e.target.dataset?.gc;if(gc){const [i,j]=gc.split(',').map(Number);e.target.value=String((gs.forms[i]||[])[j]??'');gs.sel={r:i,c:j,r2:i,c2:j};markSel();fbarShow(e.target);return}const k=e.target.dataset?.k;if(k){const f=file(S.cur.id);e.target.value=f.cells[k]??''}});
+document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.cin){daySelect(e.target.dataset.cin,false);return}const gc=e.target.dataset?.gc;if(gc){const [i,j]=gc.split(',').map(Number);e.target.value=String((gs.forms[i]||[])[j]??'');gs.sel={r:i,c:j,r2:i,c2:j};markSel();fbarShow(e.target);return}const k=e.target.dataset?.k;if(k){const f=file(S.cur.id);e.target.value=f.cells[k]??''}});
 document.addEventListener('focusout',e=>{const gc=e.target.dataset?.gc;if(gc){const [i,j]=gc.split(',').map(Number);if(e.target.value===String((gs.forms[i]||[])[j]??''))e.target.value=String((gs.vals[i]||[])[j]??'');return}if(e.target.dataset?.k){const f=file(S.cur.id);
  document.querySelectorAll('.grid input').forEach(i=>{if(i===document.activeElement&&i!==e.target)return;const v=cval(f.cells,i.dataset.k);i.value=fmt(v);i.className=v!==''&&!isNaN(v)?'num':''})}});
 document.addEventListener('submit',e=>{e.preventDefault();
@@ -1473,7 +1480,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&!comp(e)){e.preventDefault();mSib(cf,n)}
   else if(e.key==='Backspace'&&el.value===''&&n.p){e.preventDefault();mDel(cf,n.id)}
   return}
- if(e.target.dataset?.cin&&!comp(e)){if(e.key==='Enter'){e.preventDefault();const d=e.target.dataset.cin,v=e.target.value.trim();if(!v)return;e.target.value='';addTask(v,d).then(()=>{dEdit=d;renderMain()});return}if(e.key==='Escape'){dEdit=null;renderMain();return}}
+ if(e.target.dataset?.cin&&!comp(e)){if(e.key==='Enter'){e.preventDefault();const d=e.target.dataset.cin,v=e.target.value.trim();if(!v)return;e.target.value='';addTask(v,d).then(()=>{dsel=d;renderMain();const i=document.querySelector(`[data-cin="${d}"]`);if(i)i.focus({preventScroll:true})});return}if(e.key==='Escape'){e.target.value='';e.target.blur();return}}
  if(e.target.dataset&&e.target.dataset.dtitle!==undefined&&e.key==='Enter'){e.preventDefault();e.target.blur();return}
  if(e.target.dataset?.gc&&mod&&(k==='b'||k==='i')){e.preventDefault();sFmt(k);return}
  if(e.target.dataset?.gc&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&!comp(e)){e.preventDefault();const [i,j]=e.target.dataset.gc.split(',').map(Number);document.querySelector(`[data-gc="${i+(e.key==='ArrowUp'?-1:1)},${j}"]`)?.focus();return}
