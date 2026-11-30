@@ -1,5 +1,5 @@
 // 오프라인에서도 앱이 열리도록 앱 파일만 저장해요 (구글·Claude 데이터는 저장하지 않아요)
-const CACHE = 'moa-v4';
+const CACHE = 'moa-v5';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
