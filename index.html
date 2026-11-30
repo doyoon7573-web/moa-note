@@ -659,6 +659,25 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 .mcpop{position:fixed;z-index:90;display:grid;grid-template-columns:repeat(6,26px);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 8px 24px #0003}
 .mcpop button{width:26px;height:26px;border-radius:50%;border:1px solid #0002}
 @media (hover:none){.memo .mft button,.mpin,.mx{opacity:.6}}
+
+/* v18 images */
+.oimgb{opacity:0;width:28px;height:28px;border-radius:7px;font-size:14px;flex:none}
+.oi:hover .oimgb,.oi:focus-within .oimgb{opacity:.7}.oimgb:hover{opacity:1!important;background:var(--hover)}
+.oiw{padding-left:calc(var(--d)*24px + 28px);margin:2px 0 6px}
+.roi+.oiw,#rNote .oiw{padding-left:calc(var(--d)*18px + 20px)}
+.oimgs{display:flex;flex-wrap:wrap;gap:6px}
+.oimg{position:relative;display:inline-block}
+.oimg img{max-width:220px;max-height:160px;border-radius:8px;border:1px solid var(--line);display:block;cursor:zoom-in;background:#fff}
+.memo .oimg img,#rNote .oimg img{max-width:100%;max-height:200px}
+.memo .oimgs{margin:2px 0}
+.oimg button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#000a;color:#fff;font-size:14px;line-height:1;opacity:0}
+.oimg:hover button{opacity:1}
+.oi.drop,.roi.drop,.memo.drop,.mnew.drop{outline:2px dashed var(--acc);outline-offset:2px;border-radius:8px}
+.lbox{position:fixed;inset:0;z-index:120;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+.lbox img{max-width:94vw;max-height:80vh;border-radius:8px;background:#fff}
+.lbb{display:flex;gap:8px}
+.lbb button{height:38px;padding:0 16px;border-radius:99px;background:#fff;color:#1d1c22;font-weight:700;font-size:14px}
+@media (hover:none){.oimgb,.oimg button{opacity:.7}}
 </style>
 </head>
 <body>
@@ -704,7 +723,7 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 <div class="app">
  <aside class="side" id="side"></aside>
  <main class="main" id="main"></main>
- <aside class="right" id="rpanel"><div class="tabs" role="tablist"><button class="on" data-act="rtab" data-v="today" role="tab"><svg class="i"><use href="#cal"/></svg>일정</button><button data-act="rtab" data-v="ai" role="tab"><svg class="i spk"><use href="#spark"/></svg>AI</button><button data-act="rtab" data-v="note" role="tab">📌 노트</button><button data-act="rtab" data-v="memo" role="tab">💡 메모</button></div><div id="rToday"></div><div id="rAI" hidden></div><div id="rNote" hidden></div><div id="rMemo" hidden></div></aside><input type="file" id="keepIn" accept=".zip,.json,application/zip,application/json" multiple hidden>
+ <aside class="right" id="rpanel"><div class="tabs" role="tablist"><button class="on" data-act="rtab" data-v="today" role="tab"><svg class="i"><use href="#cal"/></svg>일정</button><button data-act="rtab" data-v="ai" role="tab"><svg class="i spk"><use href="#spark"/></svg>AI</button><button data-act="rtab" data-v="note" role="tab">📌 노트</button><button data-act="rtab" data-v="memo" role="tab">💡 메모</button></div><div id="rToday"></div><div id="rAI" hidden></div><div id="rNote" hidden></div><div id="rMemo" hidden></div></aside><input type="file" id="imgPick" accept="image/*" multiple hidden><input type="file" id="keepIn" accept=".zip,.json,application/zip,application/json" multiple hidden>
 </div>
 
 <nav class="nav" id="nav">
@@ -1691,7 +1710,7 @@ document.addEventListener('mousedown',e=>{const td=e.target.closest&&e.target.cl
 function oMove(f,id,dir){const it=f.items,i=oIdx(f,id);if(i<0)return;const d=it[i].d,e=oEnd(it,i),blk=it.slice(i,e);
  if(dir<0){let j=i-1;while(j>=0&&it[j].d>d)j--;if(j<0||it[j].d!==d)return;it.splice(i,blk.length);it.splice(j,0,...blk)}
  else{if(!it[e]||it[e].d!==d)return;const e2=oEnd(it,e);it.splice(i,blk.length);it.splice(e2-blk.length,0,...blk)}oRefresh(f,id)}
-function outlineToDoc(f){const it=f.items;let html='',stack=[];it.forEach(o=>{while(stack.length>o.d+1){html+='</ul>';stack.pop()}while(stack.length<o.d+1){html+='<ul>';stack.push(1)}html+=`<li>${o.done?'✓ ':''}${esc(o.text)}</li>`});while(stack.length){html+='</ul>';stack.pop()}
+function outlineToDoc(f){const it=f.items;let html='',stack=[];it.forEach(o=>{while(stack.length>o.d+1){html+='</ul>';stack.pop()}while(stack.length<o.d+1){html+='<ul>';stack.push(1)}html+=`<li>${o.done?'✓ ':''}${esc(o.text)}${(o.imgs||[]).map(u=>`<br><img src="${u}">`).join('')}</li>`});while(stack.length){html+='</ul>';stack.pop()}
  newFile('doc',(f.title||'아웃라인')+' (문서)',`<h1>${esc(f.title||'아웃라인')}</h1>`+html);toast('아웃라인을 문서로 만들었어요 📝')}
 
 /* ---------- 학교·아꿈선 일정 분석 ---------- */
@@ -1809,13 +1828,13 @@ function bodyOutline(f){const it=f.items;let z=f.zoom?oIdx(f,f.zoom):-1;if(z<0&&
   if(hide>=0&&d>hide)continue;hide=-1;
   if(f.hideDone&&o.done){hide=d;continue}
   const has=it[i+1]&&it[i+1].d>d;if(has&&o.col)hide=d;shown++;
-  h+=`<div class="oi${o.done?' done':''}${d===base?' d0':''}" style="--d:${d-base}"><button class="bul${has?' has':''}${has&&o.col?' col':''}" data-act="ocol" data-id="${esc(o.id)}" aria-label="접기/펼치기" title="누르면 접기 · 더블클릭하면 집중"></button><input data-o="${esc(o.id)}" value="${esc(o.text)}" placeholder="${i===from?(z>=0?'하위 항목을 적어보세요':'첫 항목을 적어보세요'):''}"></div>`}
+  h+=`<div class="oi${o.done?' done':''}${d===base?' d0':''}" style="--d:${d-base}"><button class="bul${has?' has':''}${has&&o.col?' col':''}" data-act="ocol" data-id="${esc(o.id)}" aria-label="접기/펼치기" title="누르면 접기 · 더블클릭하면 집중"></button><input data-o="${esc(o.id)}" value="${esc(o.text)}" placeholder="${i===from?(z>=0?'하위 항목을 적어보세요':'첫 항목을 적어보세요'):''}"><button class="oimgb" data-act="oimgadd" data-id="${esc(o.id)}" title="이미지 붙이기" aria-label="이미지 붙이기">🖼</button></div>${o.imgs&&o.imgs.length?`<div class="oiw" style="--d:${d-base}">${imgsHTML(o.imgs,'oimg',o.id)}</div>`:''}`}
  let crumb='';if(z>=0){const chain=[];let d=it[z].d;for(let j=z;j>=0&&d>=0;j--){if(it[j].d===d){chain.unshift(it[j]);d--}}
   crumb=`<div class="ocrumb"><button data-act="ozoom" data-id="">🏠 ${esc(f.title||'전체')}</button>${chain.map((o,k)=>`<span>›</span>${k<chain.length-1?`<button data-act="ozoom" data-id="${esc(o.id)}">${esc(o.text||'(빈 항목)')}</button>`:`<b>${esc(o.text||'(빈 항목)')}</b>`}`).join('')}</div>`}
  const B=(a,l,t,on)=>`<button data-act="${a}"${t?` title="${t}"`:''}${on?' class="on"':''}>${l}</button>`;
- return`<div class="tools">${B('oout','← 내어쓰기','Shift+Tab')}${B('oin','→ 들여쓰기','Tab')}${B('oup','↑ 위로','Alt+Shift+↑')}${B('odown','↓ 아래로','Alt+Shift+↓')}${B('odone','✓ 완료','⌘Enter')}${B('oadd','+ 항목')}<i class="sp"></i>
+ return`<div class="tools">${B('oout','← 내어쓰기','Shift+Tab')}${B('oin','→ 들여쓰기','Tab')}${B('oup','↑ 위로','Alt+Shift+↑')}${B('odown','↓ 아래로','Alt+Shift+↓')}${B('odone','✓ 완료','⌘Enter')}${B('oadd','+ 항목')}${B('oimgtool','🖼 이미지','고른 항목에 이미지 붙이기')}<i class="sp"></i>
   ${B('ozoomin','🔍 집중','고른 항목만 크게 보기 (⌘.)')}${B('ocolall','모두 접기')}${B('oexpall','모두 펼치기')}${B('ohide',f.hideDone?'완료 보이기':'완료 숨기기','',f.hideDone)}${B('o2doc','📝 문서로','이 아웃라인을 문서로 만들기')}</div>
-  ${crumb}<div class="ol">${h||`<div class="none">${f.hideDone&&to>from?'완료한 항목만 있어요 · 「완료 보이기」를 눌러보세요':'<button class="btn2" data-act="oadd">+ 항목 추가</button>'}</div>`}</div><p class="hint">Enter 새 항목 · Tab 들여쓰기 · Shift+Tab 내어쓰기 · Alt+Shift+↑↓ 이동 · ⌘Enter 완료 · ⌘. 집중 · 점을 누르면 접기, 더블클릭하면 집중</p>`}
+  ${crumb}<div class="ol">${h||`<div class="none">${f.hideDone&&to>from?'완료한 항목만 있어요 · 「완료 보이기」를 눌러보세요':'<button class="btn2" data-act="oadd">+ 항목 추가</button>'}</div>`}</div><p class="hint">Enter 새 항목 · Tab 들여쓰기 · Shift+Tab 내어쓰기 · Alt+Shift+↑↓ 이동 · ⌘Enter 완료 · ⌘. 집중 · 🖼 또는 ⌘V·끌어다 놓기로 이미지 붙이기</p>`}
 function oZoom(f,id){f.zoom=id||'';touch(f);renderMain();setTimeout(()=>{const el=document.querySelector('[data-o]');if(el)el.focus()},0)}
 function oFocused(f){return olF&&oIdx(f,olF)>=0?olF:''}
 
@@ -1945,7 +1964,7 @@ function renderRNote(){const box=$('#rNote');if(!box||rtab!=='note')return;const
  let body='';
  if(f.type==='doc')body=`<div class="tools rntools"><button data-rcmd="bold"><b>B</b></button><button data-rcmd="insertUnorderedList">•</button><button data-rcmd="check">☑</button><button data-rcmd="h3">제목</button></div><div class="ed rned" contenteditable="true" spellcheck="false" data-rdoc="${esc(id)}">${f.body||''}</div>`;
  else if(f.type==='outline'){const it=f.items||[];let hide=-1,h='';it.forEach((o,i)=>{const d=+o.d|0;if(hide>=0&&d>hide)return;hide=-1;const has=it[i+1]&&it[i+1].d>d;if(has&&o.col)hide=d;
-   h+=`<div class="roi${o.done?' done':''}" style="--d:${d}"><button class="bul${has?' has':''}${has&&o.col?' col':''}" data-act="rocol" data-id="${esc(o.id)}" aria-label="접기/펼치기"></button><input data-ro="${esc(o.id)}" value="${esc(o.text)}" placeholder="${i===0?'첫 항목':''}"><button class="rodn" data-act="rodone" data-id="${esc(o.id)}" aria-label="완료">${o.done?'✓':'○'}</button></div>`});
+   h+=`<div class="roi${o.done?' done':''}" style="--d:${d}"><button class="bul${has?' has':''}${has&&o.col?' col':''}" data-act="rocol" data-id="${esc(o.id)}" aria-label="접기/펼치기"></button><input data-ro="${esc(o.id)}" value="${esc(o.text)}" placeholder="${i===0?'첫 항목':''}"><button class="rodn" data-act="rodone" data-id="${esc(o.id)}" aria-label="완료">${o.done?'✓':'○'}</button></div>${o.imgs&&o.imgs.length?`<div class="oiw" style="--d:${d}">${imgsHTML(o.imgs,'roimg',o.id)}</div>`:''}`});
   body=`<div class="rol">${h||'<button class="btn2" data-act="roadd">+ 항목</button>'}</div><p class="hint">Enter 새 항목 · Tab 들여쓰기 · Shift+Tab 내어쓰기 · ⌘Enter 완료</p>`}
  else if(f.type==='kanban')body=`<div class="rnk">${B_.pkanban(null,{id:'rnote',fid:id}).replace(/^<h3>[\s\S]*?<\/h3>/,'')}</div>`;
  else if(f.type==='annot')body=f.img?`<img class="rnimg" src="${f.img}" alt="주석 이미지"><p class="hint">주석은 가운데에서 열어 그려요 (⤢)</p>`:'<p class="hint">아직 이미지가 없어요</p>';
@@ -2088,16 +2107,18 @@ function memoCard(m){const tags=mTags(m),col=MC[m.color]?m.color:'def';
  return`<div class="memo c-${col}${m.pin?' pinned':''}" data-mid="${esc(m.id)}" style="--mc:${MC[col][1]}">
   <div class="mtop"><input class="mttl" data-mttl="${esc(m.id)}" value="${esc(m.title||'')}" placeholder="제목"><button class="mpin${m.pin?' on':''}" data-act="mpin" data-id="${esc(m.id)}" title="${m.pin?'고정 풀기':'고정'}" aria-label="고정">📌</button></div>
   ${items}
+  ${imgsHTML(m.imgs,'mimg',m.id)}
   ${tags.length?`<div class="mtags">${tags.map(t=>`<button class="mtag" data-act="mtagf" data-t="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
   <div class="mft"><span class="mtime">${esc(ago(m.at||m.created||Date.now()))}</span><span class="sp"></span>
-   <button data-act="mcolor" data-id="${esc(m.id)}" title="색">🎨</button><button data-act="mmode" data-id="${esc(m.id)}" title="${m.items?'글 메모로':'체크리스트로'}">${m.items?'📝':'☑'}</button><button data-act="m2task" data-id="${esc(m.id)}" title="할 일로 보내기">✓</button><button data-act="m2doc" data-id="${esc(m.id)}" title="문서로 만들기">📄</button><button data-act="memdel" data-id="${esc(m.id)}" title="삭제">🗑</button></div></div>`}
+   <button data-act="mcolor" data-id="${esc(m.id)}" title="색">🎨</button><button data-act="mimgadd" data-id="${esc(m.id)}" title="이미지 붙이기">🖼</button><button data-act="mmode" data-id="${esc(m.id)}" title="${m.items?'글 메모로':'체크리스트로'}">${m.items?'📝':'☑'}</button><button data-act="m2task" data-id="${esc(m.id)}" title="할 일로 보내기">✓</button><button data-act="m2doc" data-id="${esc(m.id)}" title="문서로 만들기">📄</button><button data-act="memdel" data-id="${esc(m.id)}" title="삭제">🗑</button></div></div>`}
 function renderMemos(soft){const box=$('#rMemo');if(!box||rtab!=='memo')return;const a=document.activeElement;if(soft&&a&&box.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)&&!a.classList.contains('mq'))return;
  const q=mQ.toLowerCase(),L=memos().filter(m=>(!q||(m.title+' '+m.body+' '+(m.items||[]).map(i=>i.t).join(' ')+' '+mTags(m).join(' ')).toLowerCase().includes(q))&&(!mTag||mTags(m).includes(mTag)))
   .sort((x,y)=>(y.at||0)-(x.at||0)),P=L.filter(m=>m.pin),O=L.filter(m=>!m.pin),allT=[...new Set(memos().flatMap(mTags))].slice(0,30);
  box.innerHTML=`<div class="mhead"><input class="mq" id="mQ" value="${esc(mQ)}" placeholder="🔍 메모 검색" autocomplete="off"><button class="ib" data-act="mimport" title="구글 킵에서 가져오기" aria-label="킵 가져오기">📥</button><a class="ib" href="https://keep.google.com" target="_blank" rel="noopener" title="구글 킵 열기" aria-label="구글 킵 열기">K</a></div>
   ${allT.length?`<div class="mtagbar">${mTag?`<button class="mtag on" data-act="mtagf" data-t="">✕ #${esc(mTag)}</button>`:''}${allT.filter(t=>t!==mTag).map(t=>`<button class="mtag" data-act="mtagf" data-t="${esc(t)}">#${esc(t)}</button>`).join('')}</div>`:''}
   <div class="mnew${mNew?' open':''}">${mNew?`<input class="mttl" id="mnT" placeholder="제목" value="${esc(mNew.title)}">${mNew.items?`<div class="mlist" id="mnL">${mNew.items.map((it,i)=>`<div class="mli"><span class="mcb">☐</span><input data-mnitem="${i}" value="${esc(it)}" placeholder="항목"></div>`).join('')}</div>`:`<textarea class="mbody" id="mnB" rows="3" placeholder="메모 작성…">${esc(mNew.body)}</textarea>`}
-   <div class="mft"><button data-act="mnmode">${mNew.items?'📝 글':'☑ 체크리스트'}</button><span class="sp"></span><button data-act="mncancel">취소</button><button class="btn" data-act="mnsave">저장</button></div>`
+   ${mNew.imgs&&mNew.imgs.length?`<div class="oimgs">${mNew.imgs.map((u,j)=>`<span class="oimg"><img src="${u}" alt=""><button data-act="mnimgdel" data-j="${j}" aria-label="빼기">×</button></span>`).join('')}</div>`:''}
+   <div class="mft"><button data-act="mnmode">${mNew.items?'📝 글':'☑ 체크리스트'}</button><button data-act="mnimg" title="이미지 붙이기">🖼</button><span class="sp"></span><button data-act="mncancel">취소</button><button class="btn" data-act="mnsave">저장</button></div>`
    :`<button class="mopen" data-act="mnopen">메모 작성…</button><button class="ib" data-act="mnopen" data-l="1" title="새 체크리스트" aria-label="새 체크리스트">☑</button>`}</div>
   ${P.length?`<div class="msec">📌 고정됨</div><div class="mgrid">${P.map(memoCard).join('')}</div>`:''}
   ${P.length&&O.length?'<div class="msec">기타</div>':''}<div class="mgrid">${O.map(memoCard).join('')}</div>
@@ -2105,8 +2126,8 @@ function renderMemos(soft){const box=$('#rMemo');if(!box||rtab!=='memo')return;c
  box.querySelectorAll('textarea.mbody').forEach(mGrow);if(mNew){const t=$('#mnB')||box.querySelector('[data-mnitem]');if(t&&!mNew._f){mNew._f=1;t.focus()}}}
 function mGrow(t){t.style.height='auto';t.style.height=Math.min(400,t.scrollHeight+2)+'px'}
 function mSaveNew(){if(!mNew)return;const title=($('#mnT')||{}).value||'',body=($('#mnB')||{}).value||'',items=mNew.items?[...document.querySelectorAll('[data-mnitem]')].map(x=>x.value.trim()).filter(Boolean):null;
- if(!title.trim()&&!body.trim()&&!(items&&items.length)){mNew=null;renderMemos();return}
- memos().unshift({id:uid(),title:title.trim(),body:body,items:items?items.map(t=>({t,done:false})):null,color:'def',pin:false,created:Date.now(),at:Date.now()});mNew=null;save();renderMemos();toast('메모 저장! 💡')}
+ if(!title.trim()&&!body.trim()&&!(items&&items.length)&&!(mNew.imgs&&mNew.imgs.length)){mNew=null;renderMemos();return}
+ memos().unshift({id:uid(),title:title.trim(),body:body,items:items?items.map(t=>({t,done:false})):null,imgs:mNew.imgs||[],color:'def',pin:false,created:Date.now(),at:Date.now()});mNew=null;save();renderMemos();toast('메모 저장! 💡')}
 function mFind(id){return memos().find(m=>m.id===id)}
 function mDelete(id){const m=mFind(id);if(!m)return;S.memos=memos().filter(x=>x!==m);(S.memoDel=S.memoDel||[]).push(id);if(S.memoDel.length>500)S.memoDel=S.memoDel.slice(-500);save();renderMemos();toast('메모를 지웠어요')}
 function mColorPop(btn,id){const old=$('#mcpop');if(old)old.remove();const r=btn.getBoundingClientRect(),p=document.createElement('div');p.id='mcpop';p.className='mcpop';
@@ -2139,6 +2160,30 @@ async function keepImport(files){let texts=[];for(const f of files){if(/\.zip$/i
   memos().push({id:uid(),kid,title:String(o.title||''),body:String(o.textContent||''),items:Array.isArray(o.listContent)?o.listContent.map(x=>({t:String(x.text||''),done:!!x.isChecked})):null,color:KC[o.color]||'def',pin:!!o.isPinned,tags:(o.labels||[]).map(l=>String(l.name||'')).filter(Boolean).concat(o.isArchived?['보관됨']:[]),created:Math.round((+o.createdTimestampUsec||at*1000)/1000),at});have.add(kid);n++});
  save();renderMemos();toast(n?`킵 메모 ${n}개를 가져왔어요! 📥${skip?` (이미 있는 ${skip}개는 건너뜀)`:''}`:skip?`이미 가져온 메모예요 (${skip}개)`:'가져올 메모를 찾지 못했어요 · Keep 폴더가 든 zip이나 json 파일을 골라주세요')}
 function mergeMemos(R,Lc,del){const gone=new Set(del),map=new Map();(R||[]).concat(Lc||[]).forEach(m=>{if(!m||gone.has(m.id))return;const o=map.get(m.id);if(!o||(m.at||0)>(o.at||0))map.set(m.id,m)});return[...map.values()]}
+/* ---------- v18: 아웃라인·메모 이미지 첨부 ---------- */
+function imgShrink(file,max=1400){return new Promise((res,rej)=>{if(!file||!/^image\//.test(file.type)){rej(new Error('이미지가 아니에요'));return}const rd=new FileReader();rd.onerror=rej;rd.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(im,0,0,cv.width,cv.height);
+ let u=cv.toDataURL('image/jpeg',.85);const p=cv.toDataURL('image/png');if(p.length<u.length*1.2)u=p;res(u)};im.src=rd.result};rd.readAsDataURL(file)})}
+const imgsHTML=(L,act,id)=>L&&L.length?`<div class="oimgs">${L.map((u,j)=>/^data:image\/(png|jpeg|webp|gif);base64,/.test(u)?`<span class="oimg"><img src="${u}" alt="첨부 이미지 ${j+1}" data-act="${act}view" data-id="${esc(id)}" data-j="${j}"><button data-act="${act}del" data-id="${esc(id)}" data-j="${j}" aria-label="이미지 빼기">×</button></span>`:'').join('')}</div>`:'';
+async function attachTo(kind,id,files){const L=[...files].filter(f=>/^image\//.test(f.type));if(!L.length)return false;let urls=[];try{urls=await Promise.all(L.map(f=>imgShrink(f)))}catch(e){toast('이미지를 읽지 못했어요 🥲');return true}
+ if(kind==='o'||kind==='ro'){const f=kind==='o'?file(S.cur.id):rnF(),o=f&&f.items.find(x=>x.id===id);if(!o)return true;o.imgs=(o.imgs||[]).concat(urls);if(kind==='o')oRefresh(f,id);else roRefresh(f,id)}
+ else if(kind==='m'){const m=mFind(id);if(!m)return true;m.imgs=(m.imgs||[]).concat(urls);mTouch(m);renderMemos()}
+ else if(kind==='mn'){if(!mNew)return true;mNew.title=($('#mnT')||{}).value||mNew.title;const b=$('#mnB');if(b)mNew.body=b.value;mNew.imgs=(mNew.imgs||[]).concat(urls);renderMemos()}
+ toast(`이미지 ${urls.length}장을 붙였어요 🖼`);return true}
+function attachTarget(el){if(!el||!el.closest)return null;const d=el.dataset||{};
+ if(d.o)return['o',d.o];if(d.ro)return['ro',d.ro];const oi=el.closest('.oi');if(oi){const i=oi.querySelector('[data-o]');if(i)return['o',i.dataset.o]}const roi=el.closest('.roi');if(roi){const i=roi.querySelector('[data-ro]');if(i)return['ro',i.dataset.ro]}
+ const mn=el.closest('.mnew.open');if(mn)return['mn',''];const mc=el.closest('.memo');if(mc)return['m',mc.dataset.mid];return null}
+document.addEventListener('paste',e=>{const t=attachTarget(document.activeElement);if(!t)return;const fs=[...((e.clipboardData||{}).items||[])].filter(x=>/^image\//.test(x.type)).map(x=>x.getAsFile()).filter(Boolean);if(!fs.length)return;e.preventDefault();attachTo(t[0],t[1],fs)});
+document.addEventListener('dragover',e=>{if(!(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')))return;const z=e.target.closest&&e.target.closest('.oi,.roi,.memo,.mnew.open');if(z){e.preventDefault();z.classList.add('drop')}});
+document.addEventListener('dragleave',e=>{e.target.closest&&e.target.closest('.oi,.roi,.memo,.mnew')?.classList.remove('drop')});
+document.addEventListener('drop',e=>{const fs=e.dataTransfer&&e.dataTransfer.files;if(!fs||!fs.length)return;const t=attachTarget(e.target);if(!t)return;e.preventDefault();e.stopPropagation();document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));attachTo(t[0],t[1],fs)},true);
+let attachPend=null;function pickImg(kind,id){attachPend=[kind,id];const i=$('#imgPick');i.value='';i.click()}
+document.addEventListener('change',e=>{if(e.target.id!=='imgPick'||!attachPend)return;const fs=[...(e.target.files||[])];const t=attachPend;attachPend=null;if(fs.length)attachTo(t[0],t[1],fs)});
+function lightbox(u,annotFrom){const old=$('#lbox');if(old)old.remove();const d=document.createElement('div');d.id='lbox';d.className='lbox';
+ d.innerHTML=`<img src="${u}" alt="이미지 크게 보기"><div class="lbb"><button data-lb="annot">✏️ 주석 달기</button><button data-lb="dl">⬇ 받기</button><button data-lb="x">닫기</button></div>`;document.body.appendChild(d);
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b){if(e.target===d)d.remove();return}e.stopPropagation();const k=b.dataset.lb;
+  if(k==='x')d.remove();else if(k==='dl'){const a=document.createElement('a');a.href=u;a.download='이미지.'+(u.startsWith('data:image/png')?'png':'jpg');document.body.appendChild(a);a.click();a.remove()}
+  else{d.remove();const fo=(curFile()||{}).folder||'';newFile('annot',annotFrom||'이미지 주석');const nf=file(S.cur.id);if(!nf)return;nf.folder=fo;nf.img=u;nf.shapes=[];an.src='';touch(nf);render()}});
+ const esc2=e=>{if(e.key==='Escape'){d.remove();removeEventListener('keydown',esc2,true)}};addEventListener('keydown',esc2,true)}
 /* ---------- connection lifecycle ---------- */
 let polling=false;
 let firstPull=null;
@@ -2453,6 +2498,10 @@ document.addEventListener('click',e=>{
   sel:()=>{sel=b.dataset.d;renderRight()},mo:()=>{mo+=+b.dataset.v;renderRight();if(gReady())loadCal()},
   calallow:()=>{gcal.state='off';connectNow()},
   tdone:()=>toggleTask(id),
+  oimgadd:()=>pickImg('o',id),oimgtool:()=>{const f=file(S.cur.id),x=oFocused(f)||(f.items.at(-1)||{}).id;if(x)pickImg('o',x);else toast('항목을 먼저 만들어주세요')},oimgview:()=>{const f=file(S.cur.id),o=f&&f.items.find(x=>x.id===id);if(o)lightbox(o.imgs[+b.dataset.j],o.text||f.title)},oimgdel:()=>{const f=file(S.cur.id),o=f&&f.items.find(x=>x.id===id);if(o){o.imgs.splice(+b.dataset.j,1);oRefresh(f,id)}},
+  roimgview:()=>{const f=rnF(),o=f&&f.items.find(x=>x.id===id);if(o)lightbox(o.imgs[+b.dataset.j],o.text||f.title)},roimgdel:()=>{const f=rnF(),o=f&&f.items.find(x=>x.id===id);if(o){o.imgs.splice(+b.dataset.j,1);roRefresh(f,id)}},
+  mimgadd:()=>pickImg('m',id),mimgview:()=>{const m=mFind(id);if(m)lightbox(m.imgs[+b.dataset.j],m.title)},mimgdel:()=>{const m=mFind(id);if(m){m.imgs.splice(+b.dataset.j,1);mTouch(m);renderMemos()}},
+  mnimg:()=>{mNew.title=($('#mnT')||{}).value||mNew.title;const bb=$('#mnB');if(bb)mNew.body=bb.value;pickImg('mn','')},mnimgdel:()=>{mNew.imgs.splice(+b.dataset.j,1);renderMemos()},
   antool:()=>{an.tool=b.dataset.t;an.sel=-1;renderMain();if(an.tool==='crop')toast('남길 부분을 끌어서 고르세요 ✂️')},ancol:()=>{an.c=b.dataset.c;const f=anF();if(f&&an.sel>=0&&f.shapes[an.sel]){anSnap(f);f.shapes[an.sel].c=an.c;touch(f)}renderMain()},anwid:()=>{an.w=+b.dataset.w;const f=anF();if(f&&an.sel>=0&&f.shapes[an.sel]){anSnap(f);f.shapes[an.sel].w=an.w;touch(f)}renderMain()},
   anundo:()=>anUR('undo'),anredo:()=>anUR('redo'),andel:()=>{const f=anF();if(f&&an.sel>=0){anSnap(f);f.shapes.splice(an.sel,1);an.sel=-1;anCommit(f)}else toast('선택 도구(↖)로 지울 것을 먼저 눌러주세요')},ancopy:anCopy,anpng:anPng,anback:anBack,
   mnopen:()=>{mNew={title:'',body:'',items:b.dataset.l?['']:null};renderMemos()},mnmode:()=>{mNew.title=($('#mnT')||{}).value||'';if(mNew.items){mNew.body=mNew.items.filter(Boolean).join('\n');mNew.items=null}else{mNew.items=(($('#mnB')||{}).value||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!mNew.items.length)mNew.items=['']}mNew._f=0;renderMemos()},
@@ -2461,7 +2510,7 @@ document.addEventListener('click',e=>{
   mcolor:()=>{e.stopPropagation();mColorPop(b,id)},mcset:()=>{const m=mFind(id);if(m){m.color=b.dataset.c;mTouch(m);renderMemos()}const p=$('#mcpop');if(p)p.remove()},
   mmode:()=>{const m=mFind(id);if(!m)return;if(m.items){m.body=m.items.map(i=>(i.done?'✓ ':'')+i.t).join('\n');m.items=null}else{m.items=String(m.body||'').split('\n').map(t=>t.trim()).filter(Boolean).map(t=>({t,done:false}));if(!m.items.length)m.items=[{t:'',done:false}];m.body=''}mTouch(m);renderMemos()},
   m2task:()=>{const m=mFind(id);if(!m)return;const L=m.items?m.items.filter(i=>!i.done&&i.t.trim()).map(i=>i.t):[(m.title||String(m.body||'').split('\n')[0]||'').trim()].filter(Boolean);if(!L.length){toast('보낼 내용이 없어요');return}L.reduce((p,t)=>p.then(()=>addTask(t,'')),Promise.resolve()).then(()=>{renderRight();toast(`할 일 ${L.length}개를 보냈어요 ✅`)})},
-  m2doc:()=>{const m=mFind(id);if(!m)return;const html=(m.items?'<ul class="check">'+m.items.map(i=>`<li${i.done?' class="done"':''}>${esc(i.t)}</li>`).join('')+'</ul>':String(m.body||'').split('\n').map(l=>`<p>${esc(l)||'<br>'}</p>`).join(''));newFile('doc',m.title||'메모에서 만든 문서',html);toast('메모를 문서로 만들었어요 📄')},
+  m2doc:()=>{const m=mFind(id);if(!m)return;const html=(m.items?'<ul class="check">'+m.items.map(i=>`<li${i.done?' class="done"':''}>${esc(i.t)}</li>`).join('')+'</ul>':String(m.body||'').split('\n').map(l=>`<p>${esc(l)||'<br>'}</p>`).join(''));newFile('doc',m.title||'메모에서 만든 문서',html+(m.imgs||[]).map(u=>`<p><img src="${u}"></p>`).join(''));toast('메모를 문서로 만들었어요 📄')},
   memdel:()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='삭제?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='🗑'}},2500);return}mDelete(id)},
   mtagf:()=>{mTag=b.dataset.t;renderMemos()},mimport:()=>{$('#keepIn').click();toast('구글 테이크아웃에서 받은 Keep zip(또는 json)을 골라주세요')},ropen:()=>openRight(S.cur.id),rnsel:()=>{SET.rnote=id;saveSet();delete $('#rNote').dataset.fid;renderRNote()},rnpick:rnPick,rnback:()=>{delete $('#rNote').dataset.fid;renderRNote()},rnpin:()=>rPinToggle(id),
   rnclose:()=>{SET.rnote='';saveSet();delete $('#rNote').dataset.fid;renderRNote()},rnwide:()=>{document.body.classList.toggle('rwide');SET.rwide=document.body.classList.contains('rwide');saveSet();delete $('#rNote').dataset.fid;renderRNote()},
