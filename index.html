@@ -433,6 +433,11 @@ body.sl .dim,body.sr .dim{display:block;z-index:25}
 .ocrumb b{font-size:15px}
 .tools button.on{background:var(--accs);color:var(--acc)}
 .schlinks{display:grid;gap:6px}
+.aiseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
+.aiseg button{height:40px;border:1.5px solid var(--line);border-radius:11px;font-weight:700;font-size:14px;background:var(--card);color:var(--ink)}
+.aiseg button small{font-weight:500;color:var(--mute);font-size:11.5px;margin-left:3px}
+.aiseg button.on{border-color:var(--acc);background:var(--accs);color:var(--acc)}
+#gemBox[hidden],#claBox[hidden]{display:none}
 .schbtn{display:flex;gap:2px}
 .schbtn .ib{width:30px;height:30px}
 .schbtn .ib svg{width:16px;height:16px}
@@ -519,7 +524,7 @@ body.sl .dim,body.sr .dim{display:block;z-index:25}
 <div class="app">
  <aside class="side" id="side"></aside>
  <main class="main" id="main"></main>
- <aside class="right" id="rpanel"><div class="tabs" role="tablist"><button class="on" data-act="rtab" data-v="today" role="tab"><svg class="i"><use href="#cal"/></svg>일정</button><button data-act="rtab" data-v="ai" role="tab"><svg class="i spk"><use href="#spark"/></svg>Claude</button></div><div id="rToday"></div><div id="rAI" hidden></div></aside>
+ <aside class="right" id="rpanel"><div class="tabs" role="tablist"><button class="on" data-act="rtab" data-v="today" role="tab"><svg class="i"><use href="#cal"/></svg>일정</button><button data-act="rtab" data-v="ai" role="tab"><svg class="i spk"><use href="#spark"/></svg>AI 비서</button></div><div id="rToday"></div><div id="rAI" hidden></div></aside>
 </div>
 
 <nav class="nav" id="nav">
@@ -527,7 +532,7 @@ body.sl .dim,body.sr .dim{display:block;z-index:25}
  <button data-act="ideas"><svg class="i"><use href="#bulb"/></svg>아이디어</button>
  <button class="plus" data-act="quick" aria-label="빠른 메모"><span><svg class="i"><use href="#bolt"/></svg></span></button>
  <button data-act="openright"><svg class="i"><use href="#cal"/></svg>일정</button>
- <button data-act="openai"><svg class="i spk"><use href="#spark"/></svg>Claude</button>
+ <button data-act="openai"><svg class="i spk"><use href="#spark"/></svg>AI 비서</button>
 </nav>
 
 <div class="scrim dim" data-act="closeall"></div>
@@ -557,10 +562,14 @@ body.sl .dim,body.sr .dim{display:block;z-index:25}
  <section><b>Google 연결 (드라이브 · 캘린더 · Tasks)</b><p id="gst"></p>
   <label>OAuth 클라이언트 ID<input id="sCid" placeholder="0000-xxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
   <div class="r2"><button class="btn" data-act="gconnect">Google 연결하기</button><button class="btn2" data-act="gdisc">연결 해제</button></div></section>
- <section><b>Claude 비서</b>
-  <label>Anthropic API 키<input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false"></label>
+ <section><b>AI 비서</b>
+  <div class="aiseg" role="radiogroup" aria-label="AI 고르기"><button data-act="aiprov" data-v="gemini" id="apG">Gemini <small>무료</small></button><button data-act="aiprov" data-v="claude" id="apC">Claude <small>API 충전</small></button></div>
+  <div id="gemBox"><label>Gemini API 키<input id="sGem" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false"></label>
+  <p class="hint">① <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에 구글 계정으로 들어가서 ② 「API 키 만들기」 → ③ 복사해서 여기에 붙여넣기. 무료 등급은 하루·분당 사용 한도가 있고, 구글이 내용을 제품 개선에 쓸 수 있어서 학생 개인정보는 넣지 마세요.</p>
+  <label>모델 (비워두면 자동으로 가장 좋은 무료 Flash 모델)<input id="sGModel" placeholder="자동" autocomplete="off" spellcheck="false"></label></div>
+  <div id="claBox"><label>Anthropic API 키<input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false"></label>
   <label>모델 (비워두면 기본값)<input id="sModel" placeholder="claude-sonnet-5-5" autocomplete="off" spellcheck="false"></label>
-  <p class="hint">키는 이 기기의 브라우저에만 저장되고, Anthropic으로만 보내져요.</p></section>
+  </div><p class="hint">키는 이 기기의 브라우저에만 저장되고, 고른 AI 회사로만 보내져요.</p></section>
  <section><b>백업</b>
   <div class="r2"><button class="btn2" data-act="bexport">백업 파일 받기</button><label class="btn2" style="margin:0;color:inherit">백업 가져오기<input type="file" id="sImp" accept=".json,.txt,application/json,text/plain" hidden></label></div>
   <p class="hint" id="sUse"></p>
@@ -1390,7 +1399,7 @@ B_.kakao=()=>{const L=(S.kk=S.kk||[]),open=L.filter(x=>!x.done),done=L.filter(x=
   ${x.sent?'<span class="sent">할 일에 있음</span>':`<button class="btn2 kks" data-act="kktask" data-id="${esc(x.id)}" title="할 일 목록으로 보내기">→ 할 일</button>`}<button class="x" data-act="kkdel" data-id="${esc(x.id)}" aria-label="삭제">${ic('x','i')}</button></div>`;
  return`<h3>💬 카톡 할 일 정리 <span>${open.length}개 남음</span></h3>
   <div class="kkbox"><textarea id="kkIn" rows="3" placeholder="카톡 대화를 복사해서 붙여넣으세요. 해야 할 일만 골라 정리해 드려요"></textarea>
-   <div class="bar"><span>${apiKey()?'Claude가 대화를 읽고 정리해요':'Claude 키가 없으면 "부탁·제출·까지" 같은 말로 골라요'}</span><button class="btn" data-act="kkparse" id="kkBtn">정리하기</button></div></div>
+   <div class="bar"><span>${aiOn()?aiLabel()+'가 대화를 읽고 정리해요':'AI 키가 없으면 "부탁·제출·까지" 같은 말로 골라요'}</span><button class="btn" data-act="kkparse" id="kkBtn">정리하기</button></div></div>
   ${open.map(row).join('')}${done.map(row).join('')}`};
 function kkHeur(txt){const out=[],KW=/(까지|제출|부탁|해\s?주세요|해\s?주시|해\s?줘|확인|마감|준비|보내|올려|작성|회신|참석|공유|요청|챙겨|해야|잊지|체크|신청)/;
  String(txt).split(/\n/).forEach(line=>{let l=line.trim(),who='';if(!l)return;let m;
@@ -1401,8 +1410,8 @@ function kkHeur(txt){const out=[],KW=/(까지|제출|부탁|해\s?주세요|해\
   out.push({text:l.slice(0,120),who:who.trim(),due})});return out}
 async function kkParse(){const t=$('#kkIn'),txt=t&&t.value.trim();if(!txt){toast('카톡 대화를 먼저 붙여넣어 주세요');return}const btn=$('#kkBtn');if(btn){btn.disabled=true;btn.textContent='정리 중…'}
  let items=[];
- if(apiKey()){try{const r=await claudeCall([{role:'user',content:txt.slice(0,12000)}],{system:`너는 카카오톡 대화에서 "내가 해야 할 일"만 뽑는 비서야. 오늘은 ${TODAY}. JSON 배열만 출력해. 형식: [{"text":"할 일(짧고 분명하게)","who":"요청한 사람(모르면 빈칸)","due":"YYYY-MM-DD 또는 빈칸"}]. 잡담·인사·이미 끝난 일은 빼.`,tools:[]});
-  const m=String(r).match(/\[[\s\S]*\]/);items=m?JSON.parse(m[0]):[]}catch(e){toast('Claude 정리가 안 돼서 규칙으로 골랐어요');items=kkHeur(txt)}}else items=kkHeur(txt);
+ if(aiOn()){try{const r=await claudeCall([{role:'user',content:txt.slice(0,12000)}],{system:`너는 카카오톡 대화에서 "내가 해야 할 일"만 뽑는 비서야. 오늘은 ${TODAY}. JSON 배열만 출력해. 형식: [{"text":"할 일(짧고 분명하게)","who":"요청한 사람(모르면 빈칸)","due":"YYYY-MM-DD 또는 빈칸"}]. 잡담·인사·이미 끝난 일은 빼.`,tools:[]});
+  const m=String(r).match(/\[[\s\S]*\]/);items=m?JSON.parse(m[0]):[]}catch(e){toast(aiLabel()+' 정리가 안 돼서 규칙으로 골랐어요');items=kkHeur(txt)}}else items=kkHeur(txt);
  items=(items||[]).filter(x=>x&&x.text).slice(0,30);S.kk=S.kk||[];items.forEach(x=>S.kk.push({id:uid(),text:String(x.text).slice(0,160),who:String(x.who||'').slice(0,20),due:okDate(x.due)?x.due:'',done:false}));
  save();renderMain();toast(items.length?`할 일 ${items.length}개를 찾았어요! 💬`:'해야 할 일을 찾지 못했어요')}
 const TT_DEF=()=>({periods:[['1교시','09:00','09:45'],['2교시','09:55','10:40'],['3교시','10:50','11:35'],['4교시','11:45','12:30'],['점심','12:30','13:20'],['5교시','13:20','14:05'],['6교시','14:15','15:00'],['7교시','15:10','15:55']].map(([n,s,e])=>({n,s,e})),days:{1:[],2:[],3:[],4:[],5:[]}});
@@ -1527,9 +1536,9 @@ async function schAnalyze(src,manual){const st=schSt(src),M=SCH_META[src];if(sch
  schRun[src]=true;st.err='';homeRefresh();const win=weekRange(),srcs=[],errs=[];
  for(const u of st.links){try{srcs.push(await schRead(u))}catch(e){errs.push(e.status===404||e.status===403?'볼 권한이 없는 링크가 있어요':e.message||'읽기 실패')}}
  let items=[],by='규칙';
- if(srcs.length&&apiKey()){try{const W='일월화수목금토';const text=srcs.map(srcText).join('\n\n').slice(0,60000);
+ if(srcs.length&&aiOn()){try{const W='일월화수목금토';const text=srcs.map(srcText).join('\n\n').slice(0,60000);
    const r=await claudeCall([{role:'user',content:text}],{system:`너는 교사의 업무 비서야. 오늘은 ${TODAY}(${W[new Date().getDay()]}). 분석 기간: ${win.mon}(월) ~ ${win.end}(이번 주 + 다음 주).\n아래 ${M.hint}에서 ${M.focus}와 관련해 사용자가 해야 하거나 챙겨야 할 일을 빠짐없이 뽑아. 날짜가 분석 기간 안인 것만.\nJSON 배열만 출력: [{"date":"YYYY-MM-DD","time":"HH:MM 또는 빈칸","title":"짧고 분명한 할 일/일정","type":"행사|회의|마감|제출|수업|연수|모임|공지|기타","who":"담당·대상(있으면)","note":"준비물·장소 등 짧게","imp":true/false}]. 마감·제출·중요 행사는 imp:true.`,tools:[]});
-   const m=String(r).match(/\[[\s\S]*\]/);items=m?JSON.parse(m[0]):[];by='Claude';items=items.concat(srcs.filter(s=>s.kind==='cal').flatMap(s=>s.items))}catch(e){errs.push('Claude 분석 실패: 규칙으로 정리했어요');items=schHeur(srcs,win)}}
+   const m=String(r).match(/\[[\s\S]*\]/);items=m?JSON.parse(m[0]):[];by=aiLabel();items=items.concat(srcs.filter(s=>s.kind==='cal').flatMap(s=>s.items))}catch(e){errs.push(aiLabel()+' 분석 실패: 규칙으로 정리했어요');items=schHeur(srcs,win)}}
  else items=schHeur(srcs,win);
  const seen=new Set();st.items=(items||[]).filter(x=>x&&okDate(x.date)&&x.title&&x.date>=win.mon&&x.date<=win.end).map(x=>{if(!x.time){const tm=String(x.title).match(/(?:^|\s)(\d{1,2}:\d{2})(?:\s|$)/);if(tm){x.time=tm[1];x.title=String(x.title).replace(tm[0],' ').trim()}}return x}).map(x=>({date:x.date,time:/^\d{1,2}:\d{2}$/.test(x.time||'')?x.time.padStart(5,'0'):'',title:String(x.title).slice(0,160),type:String(x.type||'').slice(0,8),who:String(x.who||'').slice(0,30),note:String(x.note||'').slice(0,80),imp:!!x.imp||/마감|제출|까지|필수/.test(x.title)}))
   .filter(x=>{const k=x.date+x.title;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
@@ -1550,7 +1559,7 @@ function schBlock(src){const st=schSt(src),M=SCH_META[src],win=weekRange(),W='�
    ${days[d].map(x=>{const k=schKey(src,x),dn=!!done[k];return`<div class="schi${dn?' done':''}${x.imp?' imp':''}${!dn&&d<TODAY?' late':''}"><button class="cb" data-act="schdone" data-skey="${esc(k)}" aria-label="완료">${dn?ic('check','i'):''}</button>
     <div class="tt">${x.imp?'<b class="star">★</b> ':''}${x.time?`<time>${esc(x.time)}</time> `:''}${esc(x.title)}${x.type?`<span class="sty2">${esc(x.type)}</span>`:''}${x.who||x.note?`<small>${esc([x.who,x.note].filter(Boolean).join(' · '))}</small>`:''}</div>
     ${dn?'':`<button class="btn2 kks" data-act="schtask" data-skey="${esc(k)}" data-src="${src}" title="할 일 목록으로">→ 할 일</button>`}</div>`}).join('')}</div>`}).join('')||(schRun[src]?'':'<div class="none">이번 주·다음 주에 찾은 일정이 없어요</div>')}</div>
-  <p class="hint" style="margin:6px 0 0">${st.at?`${ago(st.at)} 분석 · ${st.by==='Claude'?'Claude가 정리':'날짜 규칙으로 정리 (Claude 키를 넣으면 더 정확해요)'} · 링크 ${st.links.length}개`:''}</p>`}
+  <p class="hint" style="margin:6px 0 0">${st.at?`${ago(st.at)} 분석 · ${st.by&&st.by!=='규칙'?st.by+'가 정리':'날짜 규칙으로 정리 (AI 키를 넣으면 더 정확해요)'} · 링크 ${st.links.length}개`:''}</p>`}
 B_.school=()=>schBlock('school');B_.akkum=()=>schBlock('akkum');
 function schAuto(){['school','akkum'].forEach(src=>{const st=S.sch&&S.sch[src];if(!st||!st.links.length||schRun[src]||!gReady())return;if(st.week!==weekRange().mon||Date.now()-st.at>6*3600e3)schAnalyze(src)})}
 
@@ -1639,7 +1648,8 @@ function deskHTML(){if(isStandalone())return'';
  if(/iPhone|iPad|iPod/.test(navigator.userAgent))return'<div class="deskh">공유 → 홈 화면에 추가로 설치해요</div>';
  return''}
 function appBadge(){try{const n=taskList().filter(t=>!t.done&&t.due&&t.due<=TODAY).length;if(navigator.setAppBadge)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
-function openSettings(){closeModal();$('#sCid').value=clientId();$('#sKey').value=apiKey();$('#sModel').value=SET.model||'';
+function aiSegUI(){const g=aiProv()==='gemini';$('#apG').classList.toggle('on',g);$('#apC').classList.toggle('on',!g);$('#gemBox').hidden=!g;$('#claBox').hidden=g}
+function openSettings(){closeModal();$('#sCid').value=clientId();$('#sKey').value=apiKey();$('#sModel').value=SET.model||'';$('#sGem').value=gemKey();$('#sGModel').value=SET.gModel||'';aiSegUI();
  $('#gst').textContent=gReady()?'연결됨 · 드라이브, 캘린더, Tasks를 쓰고 있어요':clientId()?'아직 연결 안 됨 · 아래 버튼을 눌러 로그인해요':'Client ID를 넣고 연결해요 (README 참고)';
  const su=$('#sUse');su.textContent=`문서 ${S.files.filter(f=>CK[f.type]).length}개 · 드라이브 「모아 노트」 폴더에 문서마다 파일 하나씩 저장돼요`;try{navigator.storage.estimate().then(e=>{su.textContent+=` · 이 기기 사용량 ${(e.usage/1048576).toFixed(1)}MB / ${Math.round(e.quota/1048576).toLocaleString()}MB`})}catch(e){}
  $('#mscrim').classList.add('show');$('#setm').classList.add('show')}
@@ -1667,7 +1677,47 @@ function makeTTS(){if(!('speechSynthesis' in window))return null;let St=()=>{};
    u.onstart=()=>St({state:'speaking'});u.onend=()=>{St({state:'idle'});res()};u.onerror=e=>{St({state:'idle'});rej(e)};speechSynthesis.speak(u)}catch(e){rej(e)}})}}}
 
 /* ---------- Claude API (direct, your own key) ---------- */
-async function claudeCall(messages,{system,tools,onText,signal}){const msgs=messages.slice();let full='';
+/* ---------- Gemini (무료 키) ---------- */
+const GAPI='https://generativelanguage.googleapis.com/v1beta';
+const aiProv=()=>(SET.ai||(apiKey()?'claude':'gemini'))==='gemini'?'gemini':'claude';
+const gemKey=()=>String(SET.geminiKey||'').trim();
+const aiOn=()=>aiProv()==='gemini'?!!gemKey():!!apiKey();
+const aiLabel=()=>aiProv()==='gemini'?'Gemini':'Claude';
+let gemModels=null;
+async function gemPick(){if(SET.gModel)return[String(SET.gModel).trim()];if(gemModels)return gemModels;
+ try{const r=await fetch(`${GAPI}/models?pageSize=200`,{headers:{'x-goog-api-key':gemKey()}});const d=await r.json();
+  const ok=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name).replace(/^models\//,'')).filter(n=>/^gemini-[\d.]+-flash(-lite)?$/.test(n)||n==='gemini-flash-latest'||n==='gemini-flash-lite-latest');
+  const ver=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[0,0])[1])||0;
+  ok.sort((a,b)=>(/lite/.test(a)-/lite/.test(b))||(/latest/.test(b)-/latest/.test(a))||ver(b)-ver(a));gemModels=ok.length?ok.slice(0,4):['gemini-flash-latest','gemini-flash-lite-latest']}
+ catch(e){gemModels=['gemini-flash-latest','gemini-flash-lite-latest']}return gemModels}
+function gemContents(messages){const out=[];messages.forEach(m=>{const role=m.role==='assistant'?'model':'user';let parts;
+  if(typeof m.content==='string')parts=[{text:m.content||' '}];else parts=(m.content||[]).map(b=>b.type==='text'?{text:b.text}:null).filter(Boolean);
+  if(!parts.length)parts=[{text:' '}];const last=out[out.length-1];if(last&&last.role===role)last.parts.push(...parts);else out.push({role,parts})});
+ while(out.length&&out[0].role!=='user')out.shift();return out}
+async function geminiCall(messages,{system,tools=[],onText,signal}){const contents=gemContents(messages);let full='';
+ const decl=tools.map(t=>({name:t.name,description:t.description,parametersJsonSchema:t.inputSchema||{type:'object',properties:{}}}));
+ const models=await gemPick();let mi=0;
+ for(let step=0;step<8;step++){let res;
+  for(;;){res=await fetch(`${GAPI}/models/${encodeURIComponent(models[mi])}:streamGenerateContent?alt=sse`,{method:'POST',signal,headers:{'content-type':'application/json','x-goog-api-key':gemKey()},
+    body:JSON.stringify(Object.assign({contents},system?{systemInstruction:{parts:[{text:system}]}}:{},decl.length?{tools:[{functionDeclarations:decl}]}:{}))});
+   if(res.ok)break;let m='';try{m=(await res.json()).error.message}catch(e){}
+   if((res.status===404||res.status===429)&&!SET.gModel&&mi<models.length-1){mi++;continue}
+   throw Object.assign(new Error(m||('HTTP '+res.status)),{status:res.status===400&&/API key/i.test(m)?401:res.status})}
+  const parts=[];let buf='';const rd=res.body.getReader(),dec=new TextDecoder();
+  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true}).replace(/\r/g,'');let k;
+   while((k=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,k);buf=buf.slice(k+2);const line=chunk.split('\n').find(l=>l.startsWith('data:'));if(!line)continue;let ev;try{ev=JSON.parse(line.slice(5))}catch(e){continue}
+    if(ev.error)throw new Error(ev.error.message||'stream error');
+    const ps=(((ev.candidates||[])[0]||{}).content||{}).parts||[];
+    ps.forEach(p=>{if(p.functionCall){parts.push(p);return}if(typeof p.text==='string'&&!p.thought){const lt=parts[parts.length-1];if(lt&&lt.text!==undefined&&!lt.functionCall&&!p.thoughtSignature)lt.text+=p.text;else parts.push(Object.assign({},p));full+=p.text;onText&&onText(full)}else if(p.thoughtSignature)parts.push(p)})}}
+  const calls=parts.filter(p=>p.functionCall);if(!calls.length)return full;
+  contents.push({role:'model',parts});const resp=[];
+  for(const p of calls){const fc=p.functionCall,t=tools.find(x=>x.name===fc.name);let out;
+   try{out=t?await t.execute(fc.args||{}):{error:'unknown tool'}}catch(e){out={error:String((e&&e.message)||e)}}
+   resp.push({functionResponse:{name:fc.name,response:{result:(()=>{const j=JSON.stringify(out===undefined?{ok:true}:out);return j.length<20000?JSON.parse(j):j.slice(0,20000)})()}}})}
+  contents.push({role:'user',parts:resp});if(full&&!/\n$/.test(full))full+='\n\n'}
+ return full}
+async function claudeCall(messages,opt){if(aiProv()==='gemini')return geminiCall(messages,opt);return claudeCall0(messages,opt)}
+async function claudeCall0(messages,{system,tools=[],onText,signal}){const msgs=messages.slice();let full='';
  const defs=tools.map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema}));
  for(let step=0;step<8;step++){
   const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':apiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
@@ -1762,7 +1812,7 @@ function aiTools(am){const note=s=>{am.notes.push(s);toast(aiName()+': '+s)};
    if(type==='sheet')type='doc';
    const f=makeNote(type,title,content);note(`${T[f.type].n} 만듦 · ${f.title}`);return{ok:true,title:f.title}}}]}
 function sysPrompt(){const W='일월화수목금토',f=curFile();
- return`너는 "모아 노트" 앱의 오른쪽 패널에 들어 있는 개인 비서야. 이름은 "${aiName()}"이고, 사용자가 이 이름으로 불러. (바탕 모델은 Claude)
+ return`너는 "모아 노트" 앱의 오른쪽 패널에 들어 있는 개인 비서야. 이름은 "${aiName()}"이고, 사용자가 이 이름으로 불러. (바탕 모델은 ${aiLabel()})
 - 음성으로 듣는 경우가 많으니 첫 문장에 결론을 말하고, 3~4문장 안으로 짧게 답해. 사용자의 노트(문서·시트·아웃라인·마인드맵·칸반), 캘린더, 할 일을 함께 다뤄.
 - 한국어로, 밝고 다정하게, 짧고 핵심만 답해. 마크다운(## 제목, - 목록, **굵게**)을 써도 돼.
 - 노트 얘기가 나오면 먼저 get_current_note 또는 search_notes로 내용을 확인해. 지어내지 마.
@@ -1785,7 +1835,7 @@ function updCtx(){const t=$('#ctxT');if(t)t.textContent=ctxName()}
 function setTab(v){rtab=v;$('#rToday').hidden=v!=='today';$('#rAI').hidden=v!=='ai';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  if(v==='ai'){renderChat();if(innerWidth>760)$('#askIn')?.focus()}}
 async function ask(q){q=stripName(String(q||'').trim());if(!q||busy)return;
- if(!apiKey()){openSettings();toast('설정에서 Claude API 키를 넣어주세요 🔑');return}
+ if(!aiOn()){openSettings();toast(aiProv()==='gemini'?'설정에서 Gemini 키를 넣어주세요 🔑':'설정에서 AI 키를 넣어주세요 🔑 (Gemini는 무료!)');return}
  chat.push({role:'user',content:q});const am={role:'assistant',content:'',notes:[]};chat.push(am);busy=true;renderChat();
  const hist=chat.slice(0,-1).slice(-16).map(m=>({role:m.role,content:m.content||'(도구만 사용함)'}));
  while(hist.length&&hist[0].role!=='user')hist.shift();
@@ -1852,7 +1902,7 @@ document.addEventListener('click',e=>{
   toggle:()=>{const fo=S.folders.find(x=>x.id===id);fo.open=!fo.open;save();renderSide()},
   new:()=>{const t=b.dataset.type;if(t==='gdoc'||t==='gsheet')gNew(t);else if(t==='link')openLinkBox();else newFile(t)},
   gopen:()=>openG(b.dataset.gid,b.dataset.did),greload:()=>{S.cur.mime===SHEET_MT?loadSheet(true):loadDoc();loadGFiles()},gtrash:()=>gTrash(b),gappend:gAppend,
-  gtab:()=>{gs.tab=b.dataset.t;loadSheet(false)},gimport:openPick,lkadd:()=>{const v=$('#lkIn').value,to=$('#lkTo').value;closeModal();addLink(v,to)},femopick:()=>setFemo(b.dataset.e),femoset:()=>setFemo($('#femoIn').value),
+  gtab:()=>{gs.tab=b.dataset.t;loadSheet(false)},gimport:openPick,lkadd:()=>{const v=$('#lkIn').value,to=$('#lkTo').value;closeModal();addLink(v,to)},femopick:()=>setFemo(b.dataset.e),aiprov:()=>{SET.ai=b.dataset.v;saveSet();aiSegUI();if(S.cur.kind==='home')renderMain();toast((SET.ai==='gemini'?'Gemini':'Claude')+'로 바꿨어요 ✨')},femoset:()=>setFemo($('#femoIn').value),
   pklink:()=>{const did=$('#pkTo').value,fo=S.folders.find(x=>x.did===did);const v=$('#pkIn').value;closeModal();addLink(v,fo?fo.id:'')},
   lfmt:()=>lFmt(b.dataset.k),ltab:()=>{const f=curFile();f.tab=+b.dataset.i;ls.sel={r:0,c:0,r2:0,c2:0};touch(f);renderMain()},
   laddtab:()=>{const f=curFile();lsTab(f);f.tabs.push({name:'시트'+(f.tabs.length+1),cells:{},fmt:{}});f.tab=f.tabs.length-1;touch(f);renderMain()},
@@ -1948,6 +1998,8 @@ document.addEventListener('input',e=>{
  if(t.id==='pkIn'){clearTimeout(pickT);pickT=setTimeout(pickSearch,300);return}
  if(t.id==='sKey'){SET.anthropicKey=t.value.trim();saveSet();return}
  if(t.id==='sModel'){SET.model=t.value.trim();saveSet();return}
+ if(t.id==='sGem'){SET.geminiKey=t.value.trim();gemModels=null;saveSet();return}
+ if(t.id==='sGModel'){SET.gModel=t.value.trim();saveSet();return}
  if(t.id==='sCid'){SET.clientId=t.value.trim();saveSet();return}
  if(t.id==='aiNm'){S.ai.name=t.value.trim()||'모아';save();const i=$('#askIn');if(i)i.placeholder=aiName()+'에게 말하기…';const hb=$('#helloT');if(hb)hb.textContent=`「${aiName()}」 부르면 달려가요!`;return}
  if(t.id==='askIn'){t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px';return}

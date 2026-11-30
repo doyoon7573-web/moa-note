@@ -58,12 +58,30 @@
 
 ---
 
-## 3단계. Claude 키 만들기 (선택)
+## 3단계. AI 비서 키 만들기 (선택)
 
-1. https://console.anthropic.com 에 가입하고 결제 수단(크레딧)을 등록해요
-2. **API Keys → Create Key**로 키(`sk-ant-…`)를 만들어 복사해요
+**무료: Gemini (추천)**
+1. https://aistudio.google.com/apikey 에 구글 계정으로 들어가요
+2. 「API 키 만들기」를 눌러 키(`AIza…`)를 복사해요
+3. 모아 노트 설정 › AI 비서에서 **Gemini**를 고르고 키를 붙여넣어요
 
-Claude 비서는 쓴 만큼 요금이 나가요. 혼자 쓰면 부담이 크지 않아요. 키가 없어도 나머지 기능은 다 돼요.
+- 무료 등급은 하루·분당 사용 한도가 있어요.
+- 구글이 내용을 제품 개선에 쓸 수 있어서 학생 개인정보는 넣지 마세요.
+- 모델은 비워두면 쓸 수 있는 Flash 모델을 자동으로 골라요. 한도에 걸리면 다른 Flash 모델로 넘어가요.
+
+**유료: Claude**
+1. https://console.anthropic.com 에서 크레딧을 충전해요
+2. API Keys → Create Key로 키(`sk-ant-…`)를 만들어요
+3. 설정에서 **Claude**를 고르고 키를 넣어요
+
+- Claude Pro 구독에는 API가 포함되지 않아요.
+- Max·Ultra·Team 구독은 매달 API 크레딧이 들어 있어요.
+
+**ChatGPT 구독(Plus)은?**
+- OpenAI의 「ChatGPT로 로그인」으로 구독을 쓰는 방법은 지금은 내 컴퓨터에서 직접 돌리는(로컬) 오픈소스 앱만 쓸 수 있어요.
+- 인터넷에 올린 웹앱은 OpenAI 승인이 필요해서 아직 못 붙여요.
+
+키가 없어도 나머지 기능은 다 돼요.
 
 ---
 
