@@ -676,14 +676,17 @@ function flushLocal(){
  const light=JSON.stringify(lightOf(S));
  (puts.length||dels.length?idbWrite(puts,dels):Promise.resolve()).then(()=>{try{localStorage.setItem('moa-v1',light)}catch(e){}}).catch(()=>{idbOK=false;try{localStorage.setItem('moa-v1',JSON.stringify(S))}catch(e){}})}
 let booted=false;
+const SK=k=>!['files','cur','savedAt','kt','seeded','v2'].includes(k);const kSnap={};
+function snapKeys(){Object.keys(S).filter(SK).forEach(k=>{kSnap[k]=JSON.stringify(S[k])})}
+function stampKeys(){if(!S)return;Object.keys(S).filter(SK).forEach(k=>{const j=JSON.stringify(S[k]);if(kSnap[k]!==undefined&&kSnap[k]!==j){S.kt=S.kt||{};S.kt[k]=Date.now()}kSnap[k]=j})}
 let S;try{S=JSON.parse(localStorage.getItem('moa-v1'))}catch(e){}
 if(!S||!S.files){S=seed();S.seeded=Date.now()}
 if(!S.v2){S.files.push(...extras());S.v2=true;S.cur={kind:'file',id:'k1'};S.folders.forEach(f=>{if(f.id!=='f3')f.open=true})}
 let sel=TODAY,mo=0,palK=0,palItems=[],timer;
-const bootP=(idbOK?idbAll().catch(()=>{idbOK=false;return{}}):Promise.resolve({})).then(m=>{let mig=false;S.files.forEach(f=>{if(!CK[f.type])return;if(!hasC(f)&&m[f.id])Object.assign(f,m[f.id]);if(!hasC(f))cDefault(f);else if(m[f.id])lastU[f.id]=f.updated;else mig=true});booted=true;if(mig)flushLocal()});
+const bootP=(idbOK?idbAll().catch(()=>{idbOK=false;return{}}):Promise.resolve({})).then(m=>{let mig=false;S.files.forEach(f=>{if(!CK[f.type])return;if(!hasC(f)&&m[f.id])Object.assign(f,m[f.id]);if(!hasC(f))cDefault(f);else if(m[f.id])lastU[f.id]=f.updated;else mig=true});snapKeys();booted=true;if(mig)flushLocal()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 addEventListener('pagehide',()=>{if(booted){clearTimeout(timer);flushLocal()}});
-const save=()=>{S.savedAt=Date.now();if(typeof syncDirty==='function')syncDirty();clearTimeout(timer);timer=setTimeout(()=>{if(booted)flushLocal()},250)};
+const save=()=>{S.savedAt=Date.now();if(typeof syncDirty==='function')syncDirty();clearTimeout(timer);timer=setTimeout(()=>{if(booted){stampKeys();flushLocal()}},250)};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1600)};
 const file=id=>S.files.find(f=>f.id===id);
 const ftext=f=>f.type==='doc'?(f.body||'').replace(/<[^>]+>/g,' '):f.type==='sheet'?(f.tabs?f.tabs.map(t=>Object.values(t.cells||{}).join(' ')).join(' '):Object.values(f.cells||{}).join(' ')):f.type==='link'?(f.url||''):f.type==='outline'?f.items.map(o=>o.text).join(' '):f.type==='mind'?f.nodes.map(n=>n.text).join(' '):f.cols.map(c=>c.name+' '+c.cards.map(k=>k.text).join(' ')).join(' ');
@@ -943,12 +946,15 @@ async function mergeRemote(rem){const L=rem&&rem.light;if(!L||!Array.isArray(L.f
   delete rf.lz;rf.sy=1;out.push(Object.assign(rf,got[rf.id]));delete lastU[rf.id]}
  const fresh=[...loc.values()].filter(lf=>fresh0?(lf.updated||0)>S.seeded:(!lf.sy||(CK[lf.type]&&(!lf.xid||(lf.updated||0)>(lf.cu||0)))));out.unshift(...fresh);
  out.push(...copies);
- const remNewer=fresh0||(rem.savedAt||0)>(S.savedAt||0),base=remNewer?L:S,cur=S.cur;
+ stampKeys();const remNewer=fresh0||(rem.savedAt||0)>(S.savedAt||0),cur=S.cur,rk=L.kt||{},lk=S.kt||{},nk=Object.assign({},lk);let took=[],ahead=false;
+ const keys=new Set([...Object.keys(L),...Object.keys(S)].filter(SK)),M=Object.assign({},S);
+ keys.forEach(k=>{const rt=rk[k]||0,lt=lk[k]||0;let useR;if(fresh0)useR=k in L;else if(rt||lt)useR=rt>lt&&(k in L);else useR=remNewer&&(k in L);
+  if(useR){if(JSON.stringify(L[k])!==JSON.stringify(S[k]))took.push(k);M[k]=L[k];nk[k]=Math.max(rt,lt)}else if(lt>rt||(!rt&&!lt&&!remNewer))ahead=true});
  const changed=out.length!==S.files.length||out.some((f,i)=>f!==S.files[i]);
- if(remNewer||changed){S=Object.assign({},base,{files:out});delete S.seeded;S.savedAt=Math.max(rem.savedAt||0,base.savedAt||0);S.cur=(cur&&cur.kind!=='file')||file(cur&&cur.id)?cur:S.cur;
-  flushLocal();if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#main')&&S.cur.kind==='file'&&!changed))render();if(rtab==='ai'&&!busy)renderChat();
-  if(changed)toast(copies.length?'다른 기기와 동시에 고친 문서가 있어서 「충돌 사본」으로 둘 다 남겼어요 📄':'다른 기기의 최신 내용을 불러왔어요 ☁️')}
- if(!remNewer||copies.length||S.files.some(pendF))drv.dirty=true;
+ if(took.length||changed){S=Object.assign(M,{files:out,kt:nk});delete S.seeded;S.savedAt=Math.max(rem.savedAt||0,S.savedAt||0);S.cur=(cur&&cur.kind!=='file')||file(cur&&cur.id)?cur:S.cur;snapKeys();
+  flushLocal();const ae=document.activeElement,typing=ae&&ae.closest&&ae.closest('#main')&&(ae.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(ae.tagName));if(!(typing&&!changed&&S.cur.kind!=='home'))renderSide(),renderRight();const curCh=S.cur.kind==='file'&&out.some(f=>f.id===S.cur.id&&!loc0.has(f.id)||f.id===S.cur.id&&loc0.get(f.id)!==f);if(S.cur.kind==='home'||curCh||S.cur.kind!=='file'){if(!typing)renderMain();else ae.addEventListener('blur',()=>setTimeout(()=>{const a2=document.activeElement;if(!(a2&&a2.closest&&a2.closest('#main')&&/INPUT|TEXTAREA|SELECT/.test(a2.tagName)))renderMain()},50),{once:true})}if(rtab==='ai'&&!busy)renderChat();
+  if(changed||took.length)toast(copies.length?'다른 기기와 동시에 고친 문서가 있어서 「충돌 사본」으로 둘 다 남겼어요 📄':took.some(k=>['dash','tt','gm','kk','sch','schDone','monthly'].includes(k))?'다른 기기에서 바꾼 대시보드를 불러왔어요 ☁️':'다른 기기의 최신 내용을 불러왔어요 ☁️')}
+ if(ahead||copies.length||S.files.some(pendF))drv.dirty=true;
  return ok}
 async function syncIdx(){await findIdx();
  if(drv.idxId){const meta=await gfetch(`${DAPI}/files/${encodeURIComponent(drv.idxId)}?fields=version,trashed`).catch(e=>{if(e.status===404){drv.idxId=null;return null}throw e});
@@ -965,7 +971,7 @@ async function pull(){if(!gReady()||drv.busy)return;drv.busy=true;syncUI('busy')
  try{await ensureFolder().catch(async e=>{if(e.status===404){drv.folder=null;return ensureFolder()}throw e});await syncIdx();drv.at=Date.now();syncUI('ok','')}
  catch(e){syncErr(e)}finally{drv.busy=false;if(drv.dirty&&drv.state!=='err')schedulePush(800)}}
 async function push(){if(!gReady()||drv.busy||!drv.dirty)return;drv.busy=true;syncUI('busy');const n=drv.n;
- try{await ensureFolder();await syncIdx();await ensureFolderMap();
+ try{stampKeys();await ensureFolder();await syncIdx();await ensureFolderMap();
   for(const x of (S.gone||[]).slice()){try{await gfetch(`${DAPI}/files/${encodeURIComponent(x)}?fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){if(e.status!==404&&e.status!==403)throw e}S.gone=(S.gone||[]).filter(y=>y!==x)}
   const pend=S.files.filter(pendF);for(let i=0;i<pend.length;i+=3)await Promise.all(pend.slice(i,i+3).map(upFile));
   const body=JSON.stringify({v:3,savedAt:S.savedAt||Date.now(),light:lightOf(S)});let r=null;
