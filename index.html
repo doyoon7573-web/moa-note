@@ -678,6 +678,21 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 .lbb{display:flex;gap:8px}
 .lbb button{height:38px;padding:0 16px;border-radius:99px;background:#fff;color:#1d1c22;font-weight:700;font-size:14px}
 @media (hover:none){.oimgb,.oimg button{opacity:.7}}
+
+/* v19 gongmun */
+.gmr .tt[data-act]{cursor:pointer}
+.gmdc{display:inline-flex;align-items:center;gap:4px;max-width:100%;height:24px;margin-top:3px;padding:0 8px;border-radius:7px;background:color-mix(in srgb,var(--doc) 10%,transparent);color:var(--doc);font-size:12px;flex:none}
+.gmdc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gmdc svg{width:14px;height:14px;flex:none}
+.gmdc.add{background:none;color:var(--mute);opacity:0}.gmr:hover .gmdc.add{opacity:1}
+.gmst{display:flex;gap:6px}.gmst .gst{flex:1;height:30px;border-radius:8px;opacity:.5}.gmst .gst.on{opacity:1;box-shadow:inset 0 0 0 1.5px currentColor}
+.gmmemo{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;background:var(--card);color:var(--ink);resize:vertical}
+.gmdoc{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.gmdoc .btn2{height:32px;font-size:12.5px;padding:0 10px}
+.gmdl{flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:8px;background:color-mix(in srgb,var(--doc) 10%,transparent);color:var(--doc);font-size:13px}
+.gmdl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gmlist{max-height:260px;overflow:auto;display:flex;flex-direction:column}.gmlist .row[hidden]{display:none}
+.gmchip{height:30px;padding:0 10px;border-radius:99px;background:color-mix(in srgb,var(--idea) 18%,transparent);color:#a86a00;font-size:12.5px;font-weight:700;white-space:nowrap}
+@media (hover:none){.gmdc.add{opacity:.7}}
 </style>
 </head>
 <body>
@@ -970,6 +985,7 @@ function renderMain(){if(!booted)return;
   <span class="saved" id="saved">${esc(ago(f.updated))} 저장됨</span>
   ${/^https:\/\/docs\.google\.com\//.test(f.gurl||'')?`<a class="glink" href="${esc(f.gurl)}" target="_blank" rel="noopener">Google에서 열기</a>`:''}
   ${f.type==='link'||f.type==='annot'?'':`<button class="ib" data-act="gexport" aria-label="Google ${f.type==='sheet'?'시트':'문서'}로 내보내기" title="Google ${f.type==='sheet'?'시트':'문서'}로 내보내기">${ic('cloud')}</button>`}
+  ${(()=>{const g=gmOf(f.id);return g?`<button class="gmchip" data-act="gmstat" data-id="${esc(g.id)}" title="공문 상태 (눌러서 바꾸기)">📮 ${esc(g.status)}${g.due?' · '+esc(dday(g.due)):''}</button>`:''})()}
   <button class="ib" data-act="ropen" title="오른쪽 패널에 열기" aria-label="오른쪽에 열기">⇥</button>${favBtn()}<button class="ib" data-act="delfile" aria-label="삭제">${ic('trash')}</button>${topR}</div>
   <div class="page"><div class="wrap${['kanban','mind','sheet','link','annot'].includes(f.type)?' wide':''}">
    <input class="ttl" id="ttl" value="${esc(f.title)}" placeholder="제목 없음">
@@ -1599,7 +1615,7 @@ const dday=d=>{if(!d)return'';const n=Math.round((new Date(d+'T00:00')-new Date(
 B_.gongmun=()=>{const L=(S.gm=S.gm||[]);const open=L.filter(x=>x.status!=='완료').sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),done=L.filter(x=>x.status==='완료').slice(-3).reverse();
  const cnt=s=>L.filter(x=>x.status===s).length,late=open.filter(x=>x.due&&x.due<TODAY).length;
  const row=x=>`<div class="gmr${x.status==='완료'?' done':''}${x.due&&x.due<TODAY&&x.status!=='완료'?' late':''}"><button class="gst s${GM_ST.indexOf(x.status)}" data-act="gmstat" data-id="${esc(x.id)}" title="눌러서 상태 바꾸기">${esc(x.status)}</button>
-  <div class="tt">${esc(x.title)}${x.no?`<small>${esc(x.no)}</small>`:''}</div>${x.due?`<span class="gdue">${esc(dday(x.due))}</span>`:''}<button class="x" data-act="gmdel" data-id="${esc(x.id)}" aria-label="삭제">${ic('x','i')}</button></div>`;
+  <div class="tt" data-act="gmedit" data-id="${esc(x.id)}" title="눌러서 고치기">${esc(x.title)}${x.no||x.memo?`<small>${esc([x.no,x.memo].filter(Boolean).join(' · '))}</small>`:''}${(()=>{const di=gmDocInfo(x);return di?`<button class="gmdc" ${di.act} title="${esc(di.name)}">${ic(di.icon)}<span>${esc(di.name)}</span></button>`:''})()}</div>${x.due?`<span class="gdue">${esc(dday(x.due))}</span>`:''}<button class="x" data-act="gmdel" data-id="${esc(x.id)}" aria-label="삭제">${ic('x','i')}</button></div>`;
  return`<h3>📮 공문 처리 현황</h3><div class="gmsum"><span class="s0">접수 <b>${cnt('접수')}</b></span><span class="s1">진행 <b>${cnt('진행')}</b></span><span class="s2">완료 <b>${cnt('완료')}</b></span>${late?`<span class="late">기한 지남 <b>${late}</b></span>`:''}</div>
   ${open.map(row).join('')||'<div class="none">처리할 공문이 없어요 🎉</div>'}${done.map(row).join('')}
   <form class="gmadd" id="gmf"><input id="gmT" placeholder="공문 제목" autocomplete="off" aria-label="공문 제목"><input id="gmN" placeholder="문서번호(선택)" autocomplete="off" aria-label="문서번호"><input id="gmD" type="date" aria-label="처리 기한"><button class="btn">추가</button></form>`};
@@ -2184,6 +2200,39 @@ function lightbox(u,annotFrom){const old=$('#lbox');if(old)old.remove();const d=
   if(k==='x')d.remove();else if(k==='dl'){const a=document.createElement('a');a.href=u;a.download='이미지.'+(u.startsWith('data:image/png')?'png':'jpg');document.body.appendChild(a);a.click();a.remove()}
   else{d.remove();const fo=(curFile()||{}).folder||'';newFile('annot',annotFrom||'이미지 주석');const nf=file(S.cur.id);if(!nf)return;nf.folder=fo;nf.img=u;nf.shapes=[];an.src='';touch(nf);render()}});
  const esc2=e=>{if(e.key==='Escape'){d.remove();removeEventListener('keydown',esc2,true)}};addEventListener('keydown',esc2,true)}
+/* ---------- v19: 공문 고치기 · 문서 연결 ---------- */
+function gmDocInfo(x){const d=x.doc;if(!d)return null;if(d.kind==='file'){const f=file(d.id);return f?{name:f.title||'제목 없음',act:`data-act="open" data-id="${esc(f.id)}"`,icon:f.type==='sheet'?'tbl':'note'}:null}
+ const h=gFind(d.id);return{name:(h&&h.item.name)||d.name||'구글 문서',act:`data-act="gopen" data-gid="${esc(d.id)}" data-did="${esc((h&&h.did)||d.did||'')}"`,icon:d.mime===SHEET_MT?'sheet':'doc'}}
+function closeGmPop(){const p=$('#gmpop');if(p)p.remove()}
+function openGmPop(anchor,id,mode){closeGmPop();const x=(S.gm||[]).find(g=>g.id===id);if(!x)return;const r=anchor.getBoundingClientRect(),p=document.createElement('div');p.className='evpop gmpop';p.id='gmpop';const di=gmDocInfo(x);
+ if(mode==='link'){const L=S.files.filter(f=>f.type==='doc'||f.type==='sheet'||f.type==='outline').map(f=>({k:'file',id:f.id,name:f.title||'제목 없음',icon:f.type==='sheet'?'tbl':f.type==='outline'?'outline':'note',t:f.updated||0}));
+  for(const d in gf.files)gf.files[d].forEach(it=>L.push({k:'g',id:it.id,did:d,name:it.name,mime:it.mime,icon:it.mime===SHEET_MT?'sheet':'doc',t:Date.parse(it.mod)||0}));L.sort((a,b)=>b.t-a.t);
+  p.innerHTML=`<b>🔗 연결할 문서 고르기</b><input class="ept" id="gmQ" placeholder="제목으로 찾기" autocomplete="off"><div class="gmlist">${L.map((o,i)=>`<button class="row" data-gl="${i}" data-q="${esc(o.name.toLowerCase())}">${ic(o.icon)}<span class="t">${esc(o.name)}</span></button>`).join('')||'<div class="none">문서가 없어요</div>'}</div><div class="epb"><button class="btn2" data-gp="back">뒤로</button></div>`;
+  document.body.appendChild(p);gmPlace(p,r);const q=p.querySelector('#gmQ');q.focus();q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();p.querySelectorAll('[data-gl]').forEach(b=>b.hidden=!!v&&!b.dataset.q.includes(v))});
+  p.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-gl]');if(b){const o=L[+b.dataset.gl];x.doc=o.k==='file'?{kind:'file',id:o.id}:{kind:'g',id:o.id,did:o.did,name:o.name,mime:o.mime};x.at=Date.now();save();closeGmPop();renderMain();toast('공문에 문서를 연결했어요 🔗');return}if(e.target.closest('[data-gp="back"]'))openGmPop(anchor,id)});
+  p.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')closeGmPop()});return}
+ p.innerHTML=`<b>📮 공문 고치기</b><input class="ept" id="gmeT" value="${esc(x.title)}" placeholder="공문 제목" aria-label="공문 제목">
+  <div class="epr"><input id="gmeN" value="${esc(x.no||'')}" placeholder="문서번호" aria-label="문서번호" style="flex:1;min-width:0;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit;font-size:13px;background:var(--card);color:var(--ink)"><input type="date" id="gmeD" value="${esc(x.due||'')}" aria-label="처리 기한"></div>
+  <div class="gmst">${GM_ST.map((s2,i)=>`<button data-gs="${s2}" class="gst s${i}${x.status===s2?' on':''}">${s2}</button>`).join('')}</div>
+  <textarea id="gmeM" rows="2" placeholder="메모 (담당자, 회신 방법 등)" class="gmmemo">${esc(x.memo||'')}</textarea>
+  <div class="gmdoc">${di?`<button class="gmdl" ${di.act}>${ic(di.icon)}<span>${esc(di.name)}</span></button><button class="btn2" data-gp="unlink" title="연결 끊기">✕</button>`:`<button class="btn2" data-gp="new">📝 처리 문서 만들기</button><button class="btn2" data-gp="link">🔗 기존 문서 연결</button>`}</div>
+  <div class="epb"><button class="btn" data-gp="save">저장</button><button class="btn2 del" data-gp="del">삭제</button></div>`;
+ document.body.appendChild(p);gmPlace(p,r);const t=p.querySelector('#gmeT');t.focus();let st=x.status;
+ const collect=()=>{const v=t.value.trim();if(!v){toast('제목을 적어주세요');return false}x.title=v;x.no=p.querySelector('#gmeN').value.trim();x.due=p.querySelector('#gmeD').value;x.memo=p.querySelector('#gmeM').value.trim();x.status=st;x.at=Date.now();return true};
+ p.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')closeGmPop();if(e.key==='Enter'&&!e.isComposing&&e.target.tagName!=='TEXTAREA'){e.preventDefault();p.querySelector('[data-gp="save"]').click()}});
+ p.addEventListener('click',e=>{const gs=e.target.closest('[data-gs]');if(gs){e.stopPropagation();st=gs.dataset.gs;p.querySelectorAll('[data-gs]').forEach(b=>b.classList.toggle('on',b===gs));return}
+  const dl=e.target.closest('.gmdl');if(dl){if(collect())save();closeGmPop();return}
+  const b=e.target.closest('[data-gp]');if(!b)return;e.stopPropagation();const k=b.dataset.gp;
+  if(k==='save'){if(!collect())return;save();closeGmPop();renderMain();toast(x.status==='완료'?'공문 처리 완료! 📮':'공문을 고쳤어요 ✏️');return}
+  if(k==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 삭제';return}S.gm=(S.gm||[]).filter(g=>g!==x);save();closeGmPop();renderMain();toast('공문을 지웠어요');return}
+  if(k==='unlink'){collect();delete x.doc;save();openGmPop(anchor,id);return}
+  if(k==='link'){collect();save();openGmPop(anchor,id,'link');return}
+  if(k==='new'){if(!collect())return;closeGmPop();gmNewDoc(x)}})}
+function gmPlace(p,r){const W=p.offsetWidth,H=p.offsetHeight;p.style.left=Math.max(8,Math.min(innerWidth-W-8,r.left))+'px';p.style.top=(r.bottom+H+8>innerHeight?Math.max(8,r.top-H-6):r.bottom+6)+'px'}
+function gmNewDoc(x){let fo=S.folders.find(f=>f.name==='공문'&&!fPar(f));if(!fo){fo={id:uid(),name:'공문',emoji:'📮',open:true,parent:''};S.folders.push(fo)}
+ const html=`<h1>${esc(x.title)}</h1><p><b>문서번호</b> ${esc(x.no||'-')} · <b>처리 기한</b> ${esc(x.due||'-')} · <b>접수일</b> ${esc(TODAY)}</p>${x.memo?`<p>${esc(x.memo)}</p>`:''}<h2>공문 요지</h2><p><br></p><h2>처리할 일</h2><ul class="check"><li><br></li></ul><h2>결과 · 회신</h2><p><br></p>`;
+ newFile('doc',x.title,html);const f=file(S.cur.id);if(!f)return;f.folder=fo.id;fo.open=true;x.doc={kind:'file',id:f.id};if(x.status==='접수')x.status='진행';x.at=Date.now();touch(f);render();toast('「공문」 폴더에 처리 문서를 만들고 연결했어요 📝')}
+const gmOf=fid=>(S.gm||[]).find(g=>g.doc&&g.doc.id===fid);
 /* ---------- connection lifecycle ---------- */
 let polling=false;
 let firstPull=null;
@@ -2451,6 +2500,7 @@ document.addEventListener('click',e=>{
  const li=e.target.closest('.ed ul.check li');if(li&&e.offsetX<24&&e.target===li){li.classList.toggle('done');const f=file(S.cur.id);f.body=$('#ed').innerHTML;touch(f);return}
  if(!e.target.closest('#fmenu'))closeFMenu();
  if(!e.target.closest('#evpop'))closeEvPop();
+ if(!e.target.closest('#gmpop'))closeGmPop();
  if(!e.target.closest('#mcpop')){const p=$('#mcpop');if(p)p.remove()}
  const b=e.target.closest('[data-act]');if(!b)return;
  const a=b.dataset.act,id=b.dataset.id;
@@ -2471,7 +2521,7 @@ document.addEventListener('click',e=>{
   lfmt:()=>lFmt(b.dataset.k),ltab:()=>{const f=curFile();f.tab=+b.dataset.i;ls.sel={r:0,c:0,r2:0,c2:0};touch(f);renderMain()},
   laddtab:()=>{const f=curFile();lsTab(f);f.tabs.push({name:'시트'+(f.tabs.length+1),cells:{},fmt:{}});f.tab=f.tabs.length-1;touch(f);renderMain()},
   gmstat:()=>{const x=(S.gm||[]).find(g=>g.id===id);if(x){x.status=GM_ST[(GM_ST.indexOf(x.status)+1)%3];save();renderMain();if(x.status==='완료')toast('공문 처리 완료! 📮')}},
-  gmdel:()=>{S.gm=(S.gm||[]).filter(g=>g.id!==id);save();renderMain()},
+  gmdel:()=>{S.gm=(S.gm||[]).filter(g=>g.id!==id);save();renderMain()},gmedit:()=>{e.stopPropagation();openGmPop(b,id)},
   kkdone:()=>{const x=(S.kk||[]).find(g=>g.id===id);if(x){x.done=!x.done;save();renderMain()}},kkdel:()=>{S.kk=(S.kk||[]).filter(g=>g.id!==id);save();renderMain()},
   kktask:()=>{const x=(S.kk||[]).find(g=>g.id===id);if(x){x.sent=true;save();addTask(x.text,x.due||TODAY).then(()=>{renderMain();toast('할 일로 보냈어요 ✅')})}},kkparse:kkParse,
   ttedit:()=>{ttEdit=!ttEdit;renderMain()},ttrow:()=>{const tt=S.tt;if(+b.dataset.v>0){const l=tt.periods[tt.periods.length-1]||{e:'15:00'};tt.periods.push({n:(tt.periods.filter(p=>p.n!=='점심').length+1)+'교시',s:l.e,e:l.e})}else tt.periods.pop();save();renderMain()},home:()=>go('home'),sfmt:()=>sFmt(b.dataset.k),
