@@ -2510,6 +2510,11 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.t
   if(!document.querySelector('#ttm .ttwk small'))return;const sm=document.querySelector('#ttm .ttwk small');if(sm)sm.remove();const yw=document.querySelector(`#ttm [data-ttgo="${mon}"].ttyw`);if(yw)yw.classList.add('has')}});
 document.addEventListener('keydown',e=>{const t=e.target;if(!t.closest||!t.closest('#ttm .ttgrid')||t.tagName!=='INPUT')return;if(e.key==='Escape'){closeTT();return}
  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const td=t.closest('td,th'),tr=td.parentElement,idx=[...tr.children].indexOf(td),nx=tr.nextElementSibling;const n=nx&&nx.children[idx]&&nx.children[idx].querySelector('input');if(n){n.focus();n.select()}}});
+/* ---------- v29: 다시 그려도 스크롤 위치 유지 ---------- */
+function scrollSnap(){const m=$('#main');if(!m)return null;const out=[];m.querySelectorAll('*').forEach(el=>{if(el.scrollTop>0||el.scrollLeft>0){const b=el.closest('[data-bid]');out.push({k:(b?b.dataset.bid:'')+'|'+el.className+'|'+(el.id||''),t:el.scrollTop,l:el.scrollLeft,top:!b})}});return{kind:S.cur.kind,id:S.cur.id,out}}
+function scrollRestore(sn){if(!sn||sn.kind!==S.cur.kind||sn.id!==S.cur.id)return;const m=$('#main');if(!m)return;const map=new Map(sn.out.map(o=>[o.k,o]));
+ m.querySelectorAll('*').forEach(el=>{const b=el.closest('[data-bid]'),o=map.get((b?b.dataset.bid:'')+'|'+el.className+'|'+(el.id||''));if(o){el.scrollTop=o.t;el.scrollLeft=o.l;map.delete(o.k)}})}
+{const _rm=renderMain;let last='';renderMain=function(){const key=S.cur.kind+'|'+(S.cur.id||''),sn=last===key?scrollSnap():null;_rm.apply(this,arguments);last=key;scrollRestore(sn)}}
 /* ---------- connection lifecycle ---------- */
 let polling=false;
 let firstPull=null;
@@ -2537,7 +2542,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v28';
+const APP_VER='v29';
 function cidShow(){const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
 function openSettings(){closeModal();setTimeout(cidShow,0);$('#sCid').value=clientId();$('#sKey').value=apiKey();$('#sModel').value=SET.model||'';$('#sGem').value=gemKey();$('#sGModel').value=SET.gModel||'';aiSegUI();
  $('#gst').textContent=gReady()?'연결됨 · 드라이브, 캘린더, Tasks를 쓰고 있어요':clientId()?'아직 연결 안 됨 · 아래 버튼을 눌러 로그인해요':'Client ID를 넣고 연결해요 (README 참고)';
