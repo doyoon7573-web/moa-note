@@ -1815,6 +1815,11 @@ const SCH_META={school:{icon:'🏫',title:'이번 주 학교 할 일',hint:'학�
  akkum:{icon:'🌱',title:'아꿈선 운영 체크',hint:'아꿈선 주간·월간 일정',focus:'아꿈선 운영(모임·연수·강의·콘텐츠 제작·공지·신청/모집·회의·정산·마감)'}};
 const schSt=src=>{S.sch=S.sch||{};return S.sch[src]||(S.sch[src]={links:[],items:[],at:0,week:'',err:'',by:''})};
 const schRun={};let schSetup={};
+/* '12월 1주' 같은 탭 이름으로 이번 주·다음 주 탭 고르기 (그 주 목요일이 속한 달 기준) */
+function weekLabel(mon){const th=new Date(mon);th.setDate(th.getDate()+3);return{y:th.getFullYear(),m:th.getMonth()+1,n:Math.ceil(th.getDate()/7)}}
+function schWeekTabs(all){const w=weekRange(),out=[];[0,7].forEach(off=>{const mon=new Date(w.mon+'T00:00');mon.setDate(mon.getDate()+off);const L=weekLabel(mon),fri=new Date(mon);fri.setDate(fri.getDate()+4);
+  const cand=all.filter(t=>{const m=String(t).replace(/\s+/g,'').match(/^(?:(\d{2,4})년)?(\d{1,2})월(\d)주/);if(!m)return false;const yy=m[1]?(m[1].length===2?2000+ +m[1]:+m[1]):null;return +m[2]===L.m&&+m[3]===L.n&&(!yy||yy===L.y)});
+  cand.sort((a,b)=>String(b).length-String(a).length);if(cand[0])out.push({t:cand[0],range:`${iso(mon)}(월)~${iso(fri)}(금)`})});return out}
 function weekRange(){const d=new Date(TODAY+'T00:00'),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));const end=new Date(mon);end.setDate(mon.getDate()+13);return{mon:iso(mon),end:iso(end),sun:iso(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6))}}
 function parseCalUrl(u){try{const x=new URL(u);if(!/calendar\.google\.com$/.test(x.hostname))return null;let id=x.searchParams.get('src');const cid=x.searchParams.get('cid');if(!id&&cid){try{id=atob(cid.replace(/-/g,'+').replace(/_/g,'/'))}catch(e){id=cid}}return id?{cal:id}:null}catch(e){return null}}
 function pDate(s,refY){s=String(s||'');let m;
@@ -1832,11 +1837,11 @@ function schHeur(srcs,win){const Y=new Date().getFullYear(),out=[];
 async function schRead(url){const c=parseCalUrl(url);if(c){const w=weekRange();const d=await gfetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(c.cal)}/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${encodeURIComponent(new Date(w.mon+'T00:00').toISOString())}&timeMax=${encodeURIComponent(new Date(w.end+'T23:59').toISOString())}`);
   return{kind:'cal',items:(d.items||[]).filter(e=>e.status!=='cancelled').map(e=>{const s=e.start||{},dt=s.date||(s.dateTime?iso(new Date(s.dateTime)):'');return{date:dt,time:s.dateTime?(()=>{const x=new Date(s.dateTime);return pad(x.getHours())+':'+pad(x.getMinutes())})():'',title:String(e.summary||'(제목 없음)'),note:String(e.location||'')}})}}
  const p=parseGUrl(url);if(!p)throw new Error('구글 시트·문서·캘린더 링크가 아니에요');
- if(p.kind==='sheet'){const meta=await gfetch(`${SAPI}${encodeURIComponent(p.id)}?fields=${encodeURIComponent('properties.title,sheets.properties.title')}`);const titles=((meta&&meta.sheets)||[]).map(s=>s.properties.title).slice(0,8);
-  const r=await gfetch(`${SAPI}${encodeURIComponent(p.id)}/values:batchGet?${titles.map(t=>'ranges='+encodeURIComponent(sq(t)+'!A1:Z300')).join('&')}&valueRenderOption=FORMATTED_VALUE`);return{kind:'sheet',name:meta.properties&&meta.properties.title,tabs:((r&&r.valueRanges)||[]).map((v,i)=>({name:titles[i],rows:v.values||[]}))}}
+ if(p.kind==='sheet'){const meta=await gfetch(`${SAPI}${encodeURIComponent(p.id)}?fields=${encodeURIComponent('properties.title,sheets.properties.title')}`);const all=((meta&&meta.sheets)||[]).map(s=>s.properties.title),wk=schWeekTabs(all),titles=wk.length?wk.map(x=>x.t):all.slice(0,8);
+  const r=await gfetch(`${SAPI}${encodeURIComponent(p.id)}/values:batchGet?${titles.map(t=>'ranges='+encodeURIComponent(sq(t)+'!A1:Z300')).join('&')}&valueRenderOption=FORMATTED_VALUE`);return{kind:'sheet',name:meta.properties&&meta.properties.title,tabs:((r&&r.valueRanges)||[]).map((v,i)=>({name:titles[i],week:wk[i]&&wk[i].range,rows:v.values||[]}))}}
  if(p.kind==='doc'){const t=await gfetch(`${DAPI}/files/${encodeURIComponent(p.id)}/export?mimeType=text%2Fplain`);return{kind:'doc',text:String(t||'')}}
  throw new Error('시트·문서·캘린더만 읽을 수 있어요')}
-const srcText=s=>s.kind==='sheet'?`[시트: ${s.name||''}]\n`+s.tabs.map(t=>`## ${t.name}\n`+t.rows.map(r=>r.join('\t')).join('\n')).join('\n'):s.kind==='doc'?'[문서]\n'+s.text:'[캘린더]\n'+s.items.map(i=>`${i.date} ${i.time} ${i.title}`).join('\n');
+const srcText=s=>s.kind==='sheet'?`[시트: ${s.name||''}]\n`+s.tabs.map(t=>`## ${t.name}${t.week?` (이 탭은 ${t.week} 주간 계획)`:''}\n`+t.rows.map(r=>r.join('\t')).join('\n')).join('\n'):s.kind==='doc'?'[문서]\n'+s.text:'[캘린더]\n'+s.items.map(i=>`${i.date} ${i.time} ${i.title}`).join('\n');
 async function schAnalyze(src,manual){const st=schSt(src),M=SCH_META[src];if(schRun[src])return;if(!st.links.length){if(manual)toast('링크를 먼저 넣어주세요');return}
  if(!gReady()){st.err='Google 연결이 필요해요 (공유된 시트·문서를 읽어야 해요)';if(manual){toast(st.err);if(clientId())connectNow()}homeRefresh();return}
  schRun[src]=true;st.err='';homeRefresh();const win=weekRange(),srcs=[],errs=[];
@@ -1848,7 +1853,7 @@ async function schAnalyze(src,manual){const st=schSt(src),M=SCH_META[src];if(sch
  else items=schHeur(srcs,win);
  const seen=new Set();st.items=(items||[]).filter(x=>x&&okDate(x.date)&&x.title&&x.date>=win.mon&&x.date<=win.end).map(x=>{if(!x.time){const tm=String(x.title).match(/(?:^|\s)(\d{1,2}:\d{2})(?:\s|$)/);if(tm){x.time=tm[1];x.title=String(x.title).replace(tm[0],' ').trim()}}return x}).map(x=>({date:x.date,time:/^\d{1,2}:\d{2}$/.test(x.time||'')?x.time.padStart(5,'0'):'',title:String(x.title).slice(0,160),type:String(x.type||'').slice(0,8),who:String(x.who||'').slice(0,30),note:String(x.note||'').slice(0,80),imp:!!x.imp||/마감|제출|까지|필수/.test(x.title)}))
   .filter(x=>{const k=x.date+x.title;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
- st.at=Date.now();st.week=win.mon;st.by=by;st.err=errs.join(' · ');schRun[src]=false;save();homeRefresh();if(manual)toast(`${M.title}: ${st.items.length}건 정리했어요`)}
+ st.at=Date.now();st.week=win.mon;st.v=2;st.by=by;st.err=errs.join(' · ');schRun[src]=false;save();homeRefresh();if(manual)toast(`${M.title}: ${st.items.length}건 정리했어요`)}
 const schKey=(src,x)=>src+'|'+x.date+'|'+x.title;
 function schBlock(src){const st=schSt(src),M=SCH_META[src],win=weekRange(),W='일월화수목금토',done=S.schDone||{};
  if(schSetup[src]||!st.links.length)return`<h3>${M.icon} ${M.title}${st.links.length?`<button class="btn2" data-act="schsetup" data-src="${src}">닫기</button>`:''}</h3>
@@ -1867,7 +1872,7 @@ function schBlock(src){const st=schSt(src),M=SCH_META[src],win=weekRange(),W='�
     ${dn?'':`<button class="btn2 kks" data-act="schtask" data-skey="${esc(k)}" data-src="${src}" title="할 일 목록으로">→ 할 일</button>`}</div>`}).join('')}</div>`}).join('')||(schRun[src]?'':'<div class="none">이번 주·다음 주에 찾은 일정이 없어요</div>')}</div>
   <p class="hint" style="margin:6px 0 0">${st.at?`${ago(st.at)} 분석 · ${st.by&&st.by!=='규칙'?st.by+'가 정리':'날짜 규칙으로 정리 (AI 키를 넣으면 더 정확해요)'} · 링크 ${st.links.length}개`:''}</p>`}
 B_.school=()=>schBlock('school');B_.akkum=()=>schBlock('akkum');
-function schAuto(){['school','akkum'].forEach(src=>{const st=S.sch&&S.sch[src];if(!st||!st.links.length||schRun[src]||!gReady())return;if(st.week!==weekRange().mon||Date.now()-st.at>6*3600e3)schAnalyze(src)})}
+function schAuto(){['school','akkum'].forEach(src=>{const st=S.sch&&S.sch[src];if(!st||!st.links.length||schRun[src]||!gReady())return;if(st.week!==weekRange().mon||st.v!==2||Date.now()-st.at>6*3600e3)schAnalyze(src)})}
 
 /* ---------- 대시보드 칸반: 추진 중인 일 ---------- */
 function pkFile(b){let f=S.files.find(x=>x.id===b.fid&&x.type==='kanban');
@@ -2428,7 +2433,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v24';
+const APP_VER='v25';
 function cidShow(){const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
 function openSettings(){closeModal();setTimeout(cidShow,0);$('#sCid').value=clientId();$('#sKey').value=apiKey();$('#sModel').value=SET.model||'';$('#sGem').value=gemKey();$('#sGModel').value=SET.gModel||'';aiSegUI();
  $('#gst').textContent=gReady()?'연결됨 · 드라이브, 캘린더, Tasks를 쓰고 있어요':clientId()?'아직 연결 안 됨 · 아래 버튼을 눌러 로그인해요':'Client ID를 넣고 연결해요 (README 참고)';
