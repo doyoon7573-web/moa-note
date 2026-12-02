@@ -770,6 +770,8 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 .claudebtn:hover{filter:brightness(.97)}
 .claudebtn .clg{font-size:18px;color:#d97757}
 .claudebtn small{margin-left:auto;font-size:11.5px;font-weight:600;color:#b9775b}
+
+.schdbg{margin-top:6px;font-size:12px;color:var(--mute)}.schdbg summary{cursor:pointer}.schdbg pre{white-space:pre-wrap;max-height:240px;overflow:auto;background:var(--hover);padding:8px;border-radius:8px;font-size:11.5px}
 </style>
 </head>
 <body>
@@ -1846,14 +1848,14 @@ async function schAnalyze(src,manual){const st=schSt(src),M=SCH_META[src];if(sch
  if(!gReady()){st.err='Google 연결이 필요해요 (공유된 시트·문서를 읽어야 해요)';if(manual){toast(st.err);if(clientId())connectNow()}homeRefresh();return}
  schRun[src]=true;st.err='';homeRefresh();const win=weekRange(),srcs=[],errs=[];
  for(const u of st.links){try{srcs.push(await schRead(u))}catch(e){errs.push(e.status===404||e.status===403?'볼 권한이 없는 링크가 있어요':e.message||'읽기 실패')}}
- let items=[],by='규칙';
+ let items=[],by='규칙';st.dbg=srcs.map(x=>x.kind==='sheet'?`시트 「${x.name||''}」: ${x.tabs.map(t=>`${t.name} (${t.rows.reduce((a,r)=>a+r.filter(c=>String(c||'').trim()).length,0)}칸)`).join(', ')||'읽은 탭 없음'}`:x.kind==='doc'?`문서: ${String(x.text||'').length}자`:`캘린더: ${x.items.length}개`).join(' / ');st.raw=srcs.map(srcText).join('\n\n').slice(0,4000);
  if(srcs.length&&aiOn()){try{const W='일월화수목금토';const text=srcs.map(srcText).join('\n\n').slice(0,60000);
-   const r=await claudeCall([{role:'user',content:text}],{system:`너는 교사의 업무 비서야. 오늘은 ${TODAY}(${W[new Date().getDay()]}). 분석 기간: ${win.mon}(월) ~ ${win.end}(이번 주 + 다음 주).\n아래 ${M.hint}에서 ${M.focus}와 관련해 사용자가 해야 하거나 챙겨야 할 일을 빠짐없이 뽑아. 날짜가 분석 기간 안인 것만.\nJSON 배열만 출력: [{"date":"YYYY-MM-DD","time":"HH:MM 또는 빈칸","title":"짧고 분명한 할 일/일정","type":"행사|회의|마감|제출|수업|연수|모임|공지|기타","who":"담당·대상(있으면)","note":"준비물·장소 등 짧게","imp":true/false}]. 마감·제출·중요 행사는 imp:true.`,tools:[]});
-   const m=String(r).match(/\[[\s\S]*\]/);items=m?JSON.parse(m[0]):[];by=aiLabel();items=items.concat(srcs.filter(s=>s.kind==='cal').flatMap(s=>s.items))}catch(e){errs.push(aiLabel()+' 분석 실패: 규칙으로 정리했어요');items=schHeur(srcs,win)}}
+   const r=await claudeCall([{role:'user',content:text}],{system:`너는 교사의 업무 비서야. 오늘은 ${TODAY}(${W[new Date().getDay()]}). 분석 기간: ${win.mon}(월) ~ ${win.end}(이번 주 + 다음 주).\n표에는 연도가 없을 수 있어요. 연도는 ${new Date().getFullYear()}년으로 보고(1~2월은 다음 해일 수 있음), 탭 이름 옆에 적힌 주간 날짜를 기준으로 요일 칸을 날짜로 바꿔. 셀이 합쳐져 있거나 줄바꿈으로 여러 일이 적혀 있으면 하나씩 나눠.\n아래 ${M.hint}에서 ${M.focus}와 관련해 사용자가 해야 하거나 챙겨야 할 일을 빠짐없이 뽑아. 날짜가 분석 기간 안인 것만.\nJSON 배열만 출력: [{"date":"YYYY-MM-DD","time":"HH:MM 또는 빈칸","title":"짧고 분명한 할 일/일정","type":"행사|회의|마감|제출|수업|연수|모임|공지|기타","who":"담당·대상(있으면)","note":"준비물·장소 등 짧게","imp":true/false}]. 마감·제출·중요 행사는 imp:true.`,tools:[]});
+   const m=String(r).match(/\[[\s\S]*\]/);items=m?JSON.parse(m[0]):[];by=aiLabel();items=items.concat(srcs.filter(s=>s.kind==='cal').flatMap(s=>s.items));if(!items.filter(x=>x&&x.date>=win.mon&&x.date<=win.end).length){const h=schHeur(srcs,win);if(h.length){items=items.concat(h);by='규칙'}}}catch(e){errs.push(aiLabel()+' 분석 실패: 규칙으로 정리했어요');items=schHeur(srcs,win)}}
  else items=schHeur(srcs,win);
  const seen=new Set();st.items=(items||[]).filter(x=>x&&okDate(x.date)&&x.title&&x.date>=win.mon&&x.date<=win.end).map(x=>{if(!x.time){const tm=String(x.title).match(/(?:^|\s)(\d{1,2}:\d{2})(?:\s|$)/);if(tm){x.time=tm[1];x.title=String(x.title).replace(tm[0],' ').trim()}}return x}).map(x=>({date:x.date,time:/^\d{1,2}:\d{2}$/.test(x.time||'')?x.time.padStart(5,'0'):'',title:String(x.title).slice(0,160),type:String(x.type||'').slice(0,8),who:String(x.who||'').slice(0,30),note:String(x.note||'').slice(0,80),imp:!!x.imp||/마감|제출|까지|필수/.test(x.title)}))
   .filter(x=>{const k=x.date+x.title;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
- st.at=Date.now();st.week=win.mon;st.v=2;st.by=by;st.err=errs.join(' · ');schRun[src]=false;save();homeRefresh();if(manual)toast(`${M.title}: ${st.items.length}건 정리했어요`)}
+ st.at=Date.now();st.week=win.mon;st.v=3;st.by=by;st.err=errs.join(' · ');schRun[src]=false;save();homeRefresh();if(manual)toast(`${M.title}: ${st.items.length}건 정리했어요`)}
 const schKey=(src,x)=>src+'|'+x.date+'|'+x.title;
 function schBlock(src){const st=schSt(src),M=SCH_META[src],win=weekRange(),W='일월화수목금토',done=S.schDone||{};
  if(schSetup[src]||!st.links.length)return`<h3>${M.icon} ${M.title}${st.links.length?`<button class="btn2" data-act="schsetup" data-src="${src}">닫기</button>`:''}</h3>
@@ -1870,9 +1872,9 @@ function schBlock(src){const st=schSt(src),M=SCH_META[src],win=weekRange(),W='�
    ${days[d].map(x=>{const k=schKey(src,x),dn=!!done[k];return`<div class="schi${dn?' done':''}${x.imp?' imp':''}${!dn&&d<TODAY?' late':''}"><button class="cb" data-act="schdone" data-skey="${esc(k)}" aria-label="완료">${dn?ic('check','i'):''}</button>
     <div class="tt">${x.imp?'<b class="star">★</b> ':''}${x.time?`<time>${esc(x.time)}</time> `:''}${esc(x.title)}${x.type?`<span class="sty2">${esc(x.type)}</span>`:''}${x.who||x.note?`<small>${esc([x.who,x.note].filter(Boolean).join(' · '))}</small>`:''}</div>
     ${dn?'':`<button class="btn2 kks" data-act="schtask" data-skey="${esc(k)}" data-src="${src}" title="할 일 목록으로">→ 할 일</button>`}</div>`}).join('')}</div>`}).join('')||(schRun[src]?'':'<div class="none">이번 주·다음 주에 찾은 일정이 없어요</div>')}</div>
-  <p class="hint" style="margin:6px 0 0">${st.at?`${ago(st.at)} 분석 · ${st.by&&st.by!=='규칙'?st.by+'가 정리':'날짜 규칙으로 정리 (AI 키를 넣으면 더 정확해요)'} · 링크 ${st.links.length}개`:''}</p>`}
+  <p class="hint" style="margin:6px 0 0">${st.at?`${ago(st.at)} 분석 · ${st.by&&st.by!=='규칙'?st.by+'가 정리':'날짜 규칙으로 정리 (AI 키를 넣으면 더 정확해요)'} · 링크 ${st.links.length}개`:''}</p>${st.dbg?`<details class="schdbg"><summary>🔍 읽은 내용 보기</summary><p>${esc(st.dbg)}</p><pre>${esc(st.raw||'')}</pre></details>`:''}`}
 B_.school=()=>schBlock('school');B_.akkum=()=>schBlock('akkum');
-function schAuto(){['school','akkum'].forEach(src=>{const st=S.sch&&S.sch[src];if(!st||!st.links.length||schRun[src]||!gReady())return;if(st.week!==weekRange().mon||st.v!==2||Date.now()-st.at>6*3600e3)schAnalyze(src)})}
+function schAuto(){['school','akkum'].forEach(src=>{const st=S.sch&&S.sch[src];if(!st||!st.links.length||schRun[src]||!gReady())return;if(st.week!==weekRange().mon||st.v!==3||Date.now()-st.at>6*3600e3)schAnalyze(src)})}
 
 /* ---------- 대시보드 칸반: 추진 중인 일 ---------- */
 function pkFile(b){let f=S.files.find(x=>x.id===b.fid&&x.type==='kanban');
@@ -2433,7 +2435,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v25';
+const APP_VER='v26';
 function cidShow(){const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
 function openSettings(){closeModal();setTimeout(cidShow,0);$('#sCid').value=clientId();$('#sKey').value=apiKey();$('#sModel').value=SET.model||'';$('#sGem').value=gemKey();$('#sGModel').value=SET.gModel||'';aiSegUI();
  $('#gst').textContent=gReady()?'연결됨 · 드라이브, 캘린더, Tasks를 쓰고 있어요':clientId()?'아직 연결 안 됨 · 아래 버튼을 눌러 로그인해요':'Client ID를 넣고 연결해요 (README 참고)';
