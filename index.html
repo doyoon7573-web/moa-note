@@ -764,6 +764,12 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 .lbw img{max-width:94vw;max-height:80vh;cursor:zoom-in}
 .lbz{color:#fff;font-size:13px;font-weight:700;min-width:46px;text-align:center}
 .lbb{flex-wrap:wrap;justify-content:center;align-items:center}
+
+/* v24 claude button */
+.claudebtn{display:flex;align-items:center;gap:8px;width:100%;height:40px;margin:0 0 10px;padding:0 12px;border-radius:12px;background:linear-gradient(135deg,#fbeee6,#f6e4d8);color:#9a4b2c;font-weight:800;font-size:14px;border:1px solid #efd3c2;transition:filter .15s}
+.claudebtn:hover{filter:brightness(.97)}
+.claudebtn .clg{font-size:18px;color:#d97757}
+.claudebtn small{margin-left:auto;font-size:11.5px;font-weight:600;color:#b9775b}
 </style>
 </head>
 <body>
@@ -809,7 +815,7 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 <div class="app">
  <aside class="side" id="side"></aside>
  <main class="main" id="main"></main>
- <aside class="right" id="rpanel"><div class="tabs" role="tablist"><button class="on" data-act="rtab" data-v="today" role="tab"><svg class="i"><use href="#cal"/></svg>일정</button><button data-act="rtab" data-v="ai" role="tab"><svg class="i spk"><use href="#spark"/></svg>AI</button><button data-act="rtab" data-v="note" role="tab">📌 노트</button><button data-act="rtab" data-v="memo" role="tab">💡 메모</button></div><div id="rToday"></div><div id="rAI" hidden></div><div id="rNote" hidden></div><div id="rMemo" hidden></div></aside><input type="file" id="imgPick" accept="image/*" multiple hidden><input type="file" id="keepIn" accept=".zip,.json,application/zip,application/json" multiple hidden>
+ <aside class="right" id="rpanel"><button class="claudebtn" data-act="claudeopen" title="Claude를 옆 창으로 열기 (⌘⇧L)"><span class="clg">✳</span>Claude 열기<small>옆 창</small></button><div class="tabs" role="tablist"><button class="on" data-act="rtab" data-v="today" role="tab"><svg class="i"><use href="#cal"/></svg>일정</button><button data-act="rtab" data-v="ai" role="tab"><svg class="i spk"><use href="#spark"/></svg>AI</button><button data-act="rtab" data-v="note" role="tab">📌 노트</button><button data-act="rtab" data-v="memo" role="tab">💡 메모</button></div><div id="rToday"></div><div id="rAI" hidden></div><div id="rNote" hidden></div><div id="rMemo" hidden></div></aside><input type="file" id="imgPick" accept="image/*" multiple hidden><input type="file" id="keepIn" accept=".zip,.json,application/zip,application/json" multiple hidden>
 </div>
 
 <nav class="nav" id="nav">
@@ -2415,7 +2421,14 @@ function deskHTML(){if(isStandalone())return'';
  return''}
 function appBadge(){try{const n=taskList().filter(t=>!t.done&&t.due&&t.due<=TODAY).length;if(navigator.setAppBadge)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
 function aiSegUI(){const g=aiProv()==='gemini';$('#apG').classList.toggle('on',g);$('#apC').classList.toggle('on',!g);$('#gemBox').hidden=!g;$('#claBox').hidden=g}
-const APP_VER='v23';
+let claudeWin=null;
+function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<=820||/iPhone|iPad|Android/i.test(navigator.userAgent);
+ if(mobile){const w=window.open(url,'_blank');if(!w)location.href=url;return}
+ if(claudeWin&&!claudeWin.closed){try{claudeWin.focus();toast('Claude 창으로 돌아갔어요 ✳');return}catch(e){}}
+ const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
+ claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
+ if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
+const APP_VER='v24';
 function cidShow(){const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
 function openSettings(){closeModal();setTimeout(cidShow,0);$('#sCid').value=clientId();$('#sKey').value=apiKey();$('#sModel').value=SET.model||'';$('#sGem').value=gemKey();$('#sGModel').value=SET.gModel||'';aiSegUI();
  $('#gst').textContent=gReady()?'연결됨 · 드라이브, 캘린더, Tasks를 쓰고 있어요':clientId()?'아직 연결 안 됨 · 아래 버튼을 눌러 로그인해요':'Client ID를 넣고 연결해요 (README 참고)';
@@ -2632,7 +2645,7 @@ function openPal(){closeModal();$('#mscrim').classList.add('show');$('#pal').cla
 function openQuick(){closeModal();$('#mscrim').classList.add('show');$('#qmod').classList.add('show');$('#qIn').value='';$('#qIn').focus()}
 function palRender(){
  const q=$('#palIn').value.trim().toLowerCase();
- const acts=[...Object.keys(T).map(t=>({l:'새 '+T[t].n,ic:t,run:()=>newFile(t)})),{l:'새 폴더',ic:'folder',run:newFolder},{l:'아이디어 인박스',ic:'bulb',run:()=>go('ideas')}];
+ const acts=[...Object.keys(T).map(t=>({l:'새 '+T[t].n,ic:t,run:()=>newFile(t)})),{l:'Claude 열기 (옆 창)',ic:'spark',run:()=>openClaude()},{l:'새 폴더',ic:'folder',run:newFolder},{l:'아이디어 인박스',ic:'bulb',run:()=>go('ideas')}];
  const fs=S.files.filter(f=>!q||(f.title+' '+ftext(f)).toLowerCase().includes(q)).slice(0,8)
   .map(f=>({l:f.title||'제목 없음',ic:f.type,sub:(S.folders.find(x=>x.id===f.folder)||{}).name||'',run:()=>openFile(f.id)}));
  const gfs=[];for(const d in gf.files)gf.files[d].forEach(it=>{if((!q||it.name.toLowerCase().includes(q))&&gfs.length<8)gfs.push({l:it.name,ic:it.mime===SHEET_MT?'sheet':'doc',sub:'Google',run:()=>openG(it.id,d)})});
@@ -2693,6 +2706,7 @@ document.addEventListener('click',e=>{
   cidcopy:()=>{const c=clientId();if(!c){toast('ID가 비어 있어요');return}(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast('ID를 복사했어요! 카톡 「나에게 보내기」로 아이폰에 보내세요 📋')).catch(()=>{const i=$('#sCid');i.value=c;i.select();toast('ID를 골라뒀어요 · 길게 눌러 복사하세요')})},
   cidpaste:()=>{(navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(t=>{const m=String(t||'').replace(/[\s\u200b]+/g,'').replace(/[\u2010-\u2015\u2212]/g,'-').toLowerCase().match(/\d+-[a-z0-9_]+\.apps\.googleusercontent\.com/);if(!m){toast('복사한 내용에 클라이언트 ID가 없어요');return}SET.clientId=m[0];saveSet();$('#sCid').value=m[0];G.client=null;cidShow();toast('ID를 넣었어요! 이제 「Google 연결하기」를 눌러요 ✅')}).catch(()=>{$('#sCid').focus();toast('칸을 길게 눌러 「붙여넣기」 해주세요')})},
   cidreset:()=>{SET.clientId='';saveSet();$('#sCid').value=clientId();G.client=null;cidShow();toast('기본 ID로 바꿨어요')},
+  claudeopen:()=>openClaude(),
   gmdel:()=>{S.gm=(S.gm||[]).filter(g=>g.id!==id);save();renderMain()},gmedit:()=>{e.stopPropagation();openGmPop(b,id)},
   kkdone:()=>{const x=(S.kk||[]).find(g=>g.id===id);if(x){x.done=!x.done;save();renderMain()}},kkdel:()=>{S.kk=(S.kk||[]).filter(g=>g.id!==id);save();renderMain()},
   kktask:()=>{const x=(S.kk||[]).find(g=>g.id===id);if(x){x.sent=true;save();addTask(x.text,x.due||TODAY).then(()=>{renderMain();toast('할 일로 보냈어요 ✅')})}},kkparse:kkParse,
@@ -2888,6 +2902,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.id==='capIn'&&e.key==='Enter'&&mod){e.preventDefault();addIdea(e.target.value)}
  if(e.target.id==='askIn'&&e.key==='Enter'&&!e.shiftKey&&!comp(e)){e.preventDefault();ask(e.target.value);return}
  const cf=S.cur.kind==='file'&&file(S.cur.id);
+ if(mod&&e.shiftKey&&e.code==='KeyL'){e.preventDefault();openClaude();return}
  if(e.target.id==='ed'&&mod&&/^Digit[0-3]$/.test(e.code)){e.preventDefault();e.stopPropagation();applyPreset(+e.code.slice(5));return}
  if(cf&&e.target.dataset?.o){const el=e.target,id=el.dataset.o,it=cf.items,i=oIdx(cf,id),o=it[i];
   if(e.altKey&&e.shiftKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();oMove(cf,id,e.key==='ArrowUp'?-1:1);return}
