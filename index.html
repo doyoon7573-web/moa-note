@@ -851,6 +851,13 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 .fadd .fai{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--hover);font-size:15px;flex:none}
 .fadd b{display:block;font-size:13.5px;font-weight:700}.fadd small{display:block;font-size:11.5px;color:var(--mute)}
 .fasep{height:1px;background:var(--line);margin:4px 6px}
+
+/* v35 right collapse */
+.rtop{display:flex;gap:6px;margin:0 0 10px;flex:none}.rtop .claudebtn{flex:1;min-width:0;margin:0}
+.rcol{width:40px;height:40px;border-radius:12px;font-size:18px;font-weight:700;color:var(--mute);border:1px solid var(--line);background:var(--card)}
+@media(min-width:1101px){body.rc .right{display:none}body.rc .rt{display:grid}
+ body.rc .app,body.rc.rwide .app{grid-template-columns:264px minmax(0,1fr)}
+ body.rc.sc .app,body.rc.sc.rwide .app{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -896,7 +903,7 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 <div class="app">
  <aside class="side" id="side"></aside>
  <main class="main" id="main"></main>
- <aside class="right" id="rpanel"><button class="claudebtn" data-act="claudeopen" title="Claude를 옆 창으로 열기 (⌘⇧L)"><span class="clg">✳</span>Claude 열기<small>옆 창</small></button><div class="tabs" role="tablist"><button class="on" data-act="rtab" data-v="today" role="tab"><svg class="i"><use href="#cal"/></svg>일정</button><button data-act="rtab" data-v="ai" role="tab"><svg class="i spk"><use href="#spark"/></svg>AI</button><button data-act="rtab" data-v="note" role="tab">📌 노트</button><button data-act="rtab" data-v="memo" role="tab">💡 메모</button></div><div id="rToday"></div><div id="rAI" hidden></div><div id="rNote" hidden></div><div id="rMemo" hidden></div></aside><input type="file" id="imgPick" accept="image/*" multiple hidden><input type="file" id="keepIn" accept=".zip,.json,application/zip,application/json" multiple hidden>
+ <aside class="right" id="rpanel"><div class="rtop"><button class="claudebtn" data-act="claudeopen" title="Claude를 옆 창으로 열기 (⌘⇧L)"><span class="clg">✳</span>Claude 열기<small>옆 창</small></button><button class="ib rcol" data-act="rightcol" aria-label="오른쪽 메뉴 접기" title="오른쪽 메뉴 접기 (⌘/)">»</button></div><div class="tabs" role="tablist"><button class="on" data-act="rtab" data-v="today" role="tab"><svg class="i"><use href="#cal"/></svg>일정</button><button data-act="rtab" data-v="ai" role="tab"><svg class="i spk"><use href="#spark"/></svg>AI</button><button data-act="rtab" data-v="note" role="tab">📌 노트</button><button data-act="rtab" data-v="memo" role="tab">💡 메모</button></div><div id="rToday"></div><div id="rAI" hidden></div><div id="rNote" hidden></div><div id="rMemo" hidden></div></aside><input type="file" id="imgPick" accept="image/*" multiple hidden><input type="file" id="keepIn" accept=".zip,.json,application/zip,application/json" multiple hidden>
 </div>
 
 <nav class="nav" id="nav">
@@ -1285,8 +1292,9 @@ async function mergeRemote(rem){const L=rem&&rem.light;if(!L||!Array.isArray(L.f
  const fresh=[...loc.values()].filter(lf=>fresh0?(lf.updated||0)>S.seeded:(!lf.sy||(CK[lf.type]&&(!lf.xid||(lf.updated||0)>(lf.cu||0)))));out.unshift(...fresh);
  out.push(...copies);
  stampKeys();const remNewer=fresh0||(rem.savedAt||0)>(S.savedAt||0),cur=S.cur,rk=L.kt||{},lk=S.kt||{},nk=Object.assign({},lk);let took=[],ahead=false;
- const keys=new Set([...Object.keys(L),...Object.keys(S)].filter(k=>SK(k)&&k!=='memos'&&k!=='memoDel'&&k!=='trash')),M=Object.assign({},S);
+ const keys=new Set([...Object.keys(L),...Object.keys(S)].filter(k=>SK(k)&&k!=='memos'&&k!=='memoDel'&&k!=='trash'&&k!=='fgone')),M=Object.assign({},S);
  {const tk=t=>t.kind+'|'+(t.kind==='file'?t.f.id:t.m.id)+'|'+t.delAt,mp=new Map();[...(L.trash||[]),...(S.trash||[])].forEach(t=>{if(t&&!mp.has(tk(t)))mp.set(tk(t),t)});const live=new Map(out.map(f=>[f.id,f]));const tr=[...mp.values()].filter(t=>!(t.kind==='file'&&live.has(t.f.id)&&(live.get(t.f.id).updated||0)>t.delAt)).sort((a,b)=>b.delAt-a.delAt),js=JSON.stringify(tr);M.trash=tr;if(js!==JSON.stringify(S.trash||[]))took.push('trash');if(js!==JSON.stringify(L.trash||[]))ahead=true}
+ {const fg=[...new Set([...(L.fgone||[]),...(S.fgone||[])])].slice(-500);if(fg.length!==(S.fgone||[]).length)took.push('fgone');if(fg.length!==(L.fgone||[]).length)ahead=true;M.fgone=fg}
  {const del=[...new Set([...(L.memoDel||[]),...(S.memoDel||[])])].slice(-500),mm=mergeMemos(L.memos,S.memos,del),js=JSON.stringify(mm);M.memoDel=del;M.memos=mm;if(js!==JSON.stringify(S.memos||[]))took.push('memos');if(js!==JSON.stringify(L.memos||[])||del.length!==(L.memoDel||[]).length)ahead=true}
  keys.forEach(k=>{const rt=rk[k]||0,lt=lk[k]||0;let useR;if(fresh0)useR=k in L;else if(rt||lt)useR=rt>lt&&(k in L);else useR=remNewer&&(k in L);
   if(useR){if(JSON.stringify(L[k])!==JSON.stringify(S[k]))took.push(k);M[k]=L[k];nk[k]=Math.max(rt,lt)}else if(lt>rt||(!rt&&!lt&&!remNewer))ahead=true});
@@ -1322,9 +1330,7 @@ async function push(){if(!gReady()||drv.busy||!drv.dirty)return;drv.busy=true;sy
 function schedulePush(ms){clearTimeout(syncT);if(gReady())syncT=setTimeout(push,ms)}
 function syncDirty(){drv.dirty=true;drv.n++;schedulePush(1200)}
 /* export as real Google Docs / Sheets (updated in place) */
-async function subFolder(f){await ensureFolder();const fo=S.folders.find(x=>x.id===f.folder);if(!fo)return drv.folder;if(drv.sub[fo.id])return drv.sub[fo.id];
- let x=(await dFind(`name=${dq(fo.name)} and mimeType='${FOLDER_MT}' and ${dq(drv.folder)} in parents`))[0];
- if(!x)x=await dCreate({name:fo.name,mimeType:FOLDER_MT,parents:[drv.folder]});drv.sub[fo.id]=x.id;saveDrv();return x.id}
+async function subFolder(f){await ensureFolder();await ensureFolderMap();const fo=S.folders.find(x=>x.id===f.folder);return (fo&&fo.did)||drv.folder}
 function exportBody(f){
  const ul=(items,get,kids)=>items.length?'<ul>'+items.map(it=>`<li>${esc(get(it))}${ul(kids(it),get,kids)}</li>`).join('')+'</ul>':'';
  if(f.type==='doc'){const d=new DOMParser().parseFromString(f.body||'','text/html').body;d.querySelectorAll('ul.check li').forEach(li=>li.prepend(li.classList.contains('done')?'☑ ':'☐ '));d.querySelectorAll('script,style,iframe,img,object,embed').forEach(x=>x.remove());return d.innerHTML}
@@ -1998,7 +2004,7 @@ function folderHTML(fo){const fs=S.files.filter(f=>f.folder===fo.id),gs2=gItems(
    ${fo.open?`<div class="files">${kids.map(folderHTML).join('')}${gs2.map(it=>gRow(it,fo.did)).join('')}${fs.map(fileRow).join('')}${fs.length+gs2.length+kids.length?'':'<div class="none">비어 있어요 · 파일을 끌어다 놓기</div>'}</div>`:''}
   </div>`}
 function newFolder(parent){const p=typeof parent==='string'?parent:'';const f={id:uid(),name:'새 폴더',open:true,parent:p};if(p){const po=S.folders.find(x=>x.id===p);if(po)po.open=true}S.folders.push(f);save();renderSide();startRename(f.id);if(gReady())setTimeout(()=>{},0)}
-function fDelete(fo){const p=fPar(fo);S.folders.forEach(x=>{if(x.parent===fo.id)x.parent=p});S.folders=S.folders.filter(x=>x.id!==fo.id);S.files.forEach(f=>{if(f.folder===fo.id)f.folder=p})}
+function fDelete(fo){if(fo.did){(S.fgone=S.fgone||[]).push(fo.did);if(S.fgone.length>500)S.fgone=S.fgone.slice(-500)}const p=fPar(fo);S.folders.forEach(x=>{if(x.parent===fo.id)x.parent=p});S.folders=S.folders.filter(x=>x.id!==fo.id);S.files.forEach(f=>{if(f.folder===fo.id)f.folder=p})}
 function fZone(row,e){const r=row.getBoundingClientRect(),y=e.clientY-r.top;return y<r.height*.3?'before':y>r.height*.7?'after':'into'}
 function fDrop(id,row,e){document.querySelectorAll('.dz-before,.dz-after,.dz-into').forEach(x=>x.classList.remove('dz-before','dz-after','dz-into'));const t=row.dataset.folder,zone=fZone(row,e);if(!t||t===id||(zone==='into'&&fIsDesc(id,t))||fIsDesc(id,t)){toast('그 폴더 안으로는 옮길 수 없어요');return}
  const L=S.folders,i=L.findIndex(x=>x.id===id);if(i<0)return;const m=L[i],tf=L.find(x=>x.id===t);
@@ -2011,10 +2017,13 @@ async function ensureFolderMap0(){await ensureFolder();const root=drv.folder,map
    ((r&&r.files)||[]).forEach(x=>{if(map[x.id])return;const p=(x.parents||[]).find(y=>ch.includes(y))||root;map[x.id]={id:x.id,name:String(x.name),parent:p};order.push(x.id);next.push(x.id)})}lvl=next}
  let changed=false;const claimed=new Set();const todo=fTree().map(x=>x.fo);
  for(const fo of todo){const po=fPar(fo)&&S.folders.find(x=>x.id===fPar(fo));const pd=po?po.did:root;if(!pd)continue;
-  if(fo.did&&map[fo.did]){claimed.add(fo.did);if(map[fo.did].parent!==pd){try{await gfetch(`${DAPI}/files/${encodeURIComponent(fo.did)}?addParents=${encodeURIComponent(pd)}&removeParents=${encodeURIComponent(map[fo.did].parent)}&fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{}'});map[fo.did].parent=pd}catch(e){}}continue}
+  if(fo.did&&map[fo.did]){claimed.add(fo.did);if(map[fo.did].name!==fo.name&&fo.name){try{await gfetch(`${DAPI}/files/${encodeURIComponent(fo.did)}?fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:fo.name})});map[fo.did].name=fo.name}catch(e){}}if(map[fo.did].parent!==pd){try{await gfetch(`${DAPI}/files/${encodeURIComponent(fo.did)}?addParents=${encodeURIComponent(pd)}&removeParents=${encodeURIComponent(map[fo.did].parent)}&fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{}'});map[fo.did].parent=pd}catch(e){}}continue}
   const hit=order.map(k=>map[k]).find(x=>x.name===fo.name&&x.parent===pd&&!claimed.has(x.id)&&!S.folders.some(y=>y.did===x.id));
   const x=hit||await dCreate({name:fo.name,mimeType:FOLDER_MT,parents:[pd]});fo.did=x.id;claimed.add(x.id);if(!hit){map[x.id]={id:x.id,name:fo.name,parent:pd};order.push(x.id)}changed=true}
- for(const k of order){const x=map[k];if(S.folders.some(fo=>fo.did===x.id))continue;const po=x.parent===root?null:S.folders.find(fo=>fo.did===x.parent);if(x.parent!==root&&!po)continue;
+ const gone=new Set(S.fgone||[]);
+ for(const k of order){const x=map[k];if(S.folders.some(fo=>fo.did===x.id))continue;
+  if(gone.has(x.id)||x.id===SET.bkFolder||(x.parent===root&&x.name==='백업'))continue;
+  if(x.name==='새 폴더'){try{const c=await gfetch(`${DAPI}/files?pageSize=1&fields=files(id)&q=${encodeURIComponent(`${dq(x.id)} in parents and trashed=false`)}`);if(!(c&&c.files&&c.files.length)){await gfetch(`${DAPI}/files/${encodeURIComponent(x.id)}?fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});continue}}catch(e){continue}}const po=x.parent===root?null:S.folders.find(fo=>fo.did===x.parent);if(x.parent!==root&&!po)continue;
   S.folders.push({id:uid(),name:x.name,did:x.id,open:false,parent:po?po.id:''});changed=true}
  if(changed){save();renderSide()}}
 
@@ -2632,7 +2641,8 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v34';
+const APP_VER='v35';
+function rightToggle(c){document.body.classList.toggle('rc',c);SET.rightC=c;saveSet();renderMain();if(c)toast('오른쪽 메뉴를 접었어요 · 오른쪽 위 📅 또는 ⌘/ 로 다시 펼쳐요')}
 function sideToggle(c){document.body.classList.toggle('sc',c);SET.sideC=c;saveSet();renderMain();if(c)toast('메뉴를 접었어요 · 왼쪽 위 ☰ 또는 ⌘\\ 로 다시 펼쳐요')}
 function cidShow(){const bi=$('#bkInfo');if(bi)bi.textContent='매일 자동 백업 · 마지막: '+(SET.lastBk||'아직 없음')+' · 지운 문서·메모는 휴지통에 평생 보관';const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
 function openSettings(){closeModal();setTimeout(cidShow,0);$('#sCid').value=clientId();$('#sKey').value=apiKey();$('#sModel').value=SET.model||'';$('#sGem').value=gemKey();$('#sGModel').value=SET.gModel||'';aiSegUI();
@@ -2990,7 +3000,7 @@ document.addEventListener('click',e=>{
   rtab:()=>setTab(b.dataset.v),chip:()=>{if(rtab!=='ai')setTab('ai');ask(b.dataset.q)},
   newchat:()=>{if(busy)return;chat=[];saveChat();renderChat()},aistop:()=>{ctrl&&ctrl.abort()},
   openai:()=>{setTab('ai');document.body.classList.add('sr')},
-  openside:()=>{if(innerWidth>760){sideToggle(false)}else document.body.classList.add('sl')},sidecol:()=>sideToggle(true),openright:()=>{setTab('today');document.body.classList.add('sr')},
+  openside:()=>{if(innerWidth>760){sideToggle(false)}else document.body.classList.add('sl')},sidecol:()=>sideToggle(true),rightcol:()=>{if(innerWidth>1100)rightToggle(true);else document.body.classList.remove('sr')},openright:()=>{if(innerWidth>1100){rightToggle(false);return}setTab('today');document.body.classList.add('sr')},
   closeall:()=>document.body.classList.remove('sl','sr')})[a]?.();
 });
 document.addEventListener('keydown',e=>{
@@ -3110,6 +3120,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.id==='capIn'&&e.key==='Enter'&&mod){e.preventDefault();addIdea(e.target.value)}
  if(e.target.id==='askIn'&&e.key==='Enter'&&!e.shiftKey&&!comp(e)){e.preventDefault();ask(e.target.value);return}
  const cf=S.cur.kind==='file'&&file(S.cur.id);
+ if(mod&&e.key==='/'&&innerWidth>1100){e.preventDefault();rightToggle(!document.body.classList.contains('rc'));return}
  if(mod&&e.key==='\\'&&innerWidth>760){e.preventDefault();sideToggle(!document.body.classList.contains('sc'));return}
  if(mod&&e.shiftKey&&e.code==='KeyL'){e.preventDefault();openClaude();return}
  if(e.target.id==='ed'&&mod&&/^Digit[0-3]$/.test(e.code)){e.preventDefault();e.stopPropagation();applyPreset(+e.code.slice(5));return}
@@ -3147,7 +3158,8 @@ document.addEventListener('keydown',e=>{
 });
 let lw=innerWidth;addEventListener('resize',()=>{if((lw>760)!==(innerWidth>760)){lw=innerWidth;renderMain()}});
 S.cur={kind:'home'};
-if(SET.rwide)document.body.classList.add('rwide');if(SET.sideC)document.body.classList.add('sc');bootP.then(render);
+bootP.then(()=>{if(SET.fclean1)return;SET.fclean1=1;saveSet();let n=0;for(let k=0;k<3;k++)S.folders.slice().forEach(fo=>{if(fo.name!=='새 폴더')return;if(S.folders.some(y=>y.parent===fo.id)||S.files.some(f=>f.folder===fo.id))return;fDelete(fo);n++});if(n){save();render();toast(`빈 「새 폴더」 ${n}개를 정리했어요 🧹`)}});
+if(SET.rwide)document.body.classList.add('rwide');if(SET.rightC)document.body.classList.add('rc');if(SET.sideC)document.body.classList.add('sc');bootP.then(render);
 bindVoice();
 if(gReady())afterConnect();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.register('sw.js').then(r=>{const up=()=>r.update().catch(()=>{});addEventListener('focus',up);setInterval(up,20*60e3)}).catch(()=>{});
