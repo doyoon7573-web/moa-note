@@ -827,6 +827,13 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 .side .fnode .files .none{font-size:12px;padding:4px 6px}
 .fmsw{width:22px!important;height:22px;border-radius:50%!important;padding:0!important;border:2px solid #fff!important;box-shadow:0 0 0 1px #0002}
 .fmsw.on{box-shadow:0 0 0 2px var(--ink)}
+
+/* v32 collapsible sidebar */
+.brand .scol{width:30px;height:30px;font-size:17px;font-weight:800;color:var(--mute);margin-left:2px}
+@media(max-width:760px){.brand .scol{display:none}}
+@media(min-width:761px){body.sc .side{display:none}}
+@media(min-width:1101px){body.sc .app{grid-template-columns:minmax(0,1fr) 316px}body.sc.rwide .app{grid-template-columns:minmax(0,1fr) 480px}}
+@media(min-width:761px) and (max-width:1100px){body.sc .app{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -1059,7 +1066,7 @@ function fileRow(f){const on=S.cur.kind==='file'&&S.cur.id===f.id;
 function renderSide(){if(!booted)return;
  const loose=S.files.filter(f=>!S.folders.some(x=>x.id===f.folder)),rootG=gItems(drv.folder);
  $('#side').innerHTML=`
- <div class="brand"><span class="logo">${ic('bolt')}</span>모아 노트<button class="ib gear" data-act="settings" aria-label="설정">${ic('gear')}</button></div>
+ <div class="brand"><span class="logo">${ic('bolt')}</span>모아 노트<button class="ib gear" data-act="settings" aria-label="설정">${ic('gear')}</button><button class="ib scol" data-act="sidecol" aria-label="메뉴 접기" title="메뉴 접기 (⌘\\)">«</button></div>
  <div class="row srow ${syncHTML().cls}" id="srow" data-act="syncnow" role="button" tabindex="0">${syncHTML().html}</div>
  <button class="row${S.cur.kind==='home'?' on':''}" data-act="home">${ic('home')}<span>대시보드</span></button>
  <button class="row" data-act="pal">${ic('search')}<span>검색</span><kbd>⌘K</kbd></button>
@@ -1099,7 +1106,7 @@ function renderMain(){if(!booted)return;
  if(S.cur.kind==='home'){renderHome(m);return}
  const topR=`<button class="ib rt" data-act="openright" aria-label="캘린더">${ic('cal')}</button>`;
  if(S.cur.kind==='ideas'){
-  m.innerHTML=`<div class="top"><button class="ib" data-act="openside" aria-label="메뉴" style="${innerWidth>760?'display:none':''}">${ic('menu')}</button><div class="crumb">${ic('bulb')}아이디어 인박스</div><div class="sp"></div>${topR}</div>
+  m.innerHTML=`<div class="top"><button class="ib" data-act="openside" aria-label="메뉴 펼치기" title="메뉴 펼치기 (⌘\)" style="${innerWidth>760&&!document.body.classList.contains('sc')?'display:none':''}">${ic('menu')}</button><div class="crumb">${ic('bulb')}아이디어 인박스</div><div class="sp"></div>${topR}</div>
   <div class="page"><div class="wrap">
    <input class="ttl" value="아이디어 인박스" readonly tabindex="-1">
    <div class="meta">생각나는 대로 던져두고, 나중에 문서로 키워요</div>
@@ -1116,7 +1123,7 @@ function renderMain(){if(!booted)return;
  }else if(f.type==='sheet'){body=lsBody(f);
  }else if(f.type==='link'){const u=linkEmbed(f);body=`<p class="hint" style="margin:0 0 8px">공유받은 Google ${f.kind==='sheet'?'시트':f.kind==='doc'?'문서':'파일'}을 링크로 넣었어요 · <a href="${esc(u||f.url)}" target="_blank" rel="noopener">새 창에서 열기</a></p>${u?`<iframe class="gembed" src="${esc(u)}" title="${esc(f.title)}" allow="clipboard-read; clipboard-write"></iframe>`:''}<p class="hint">안 보이면 로그인 상태나 공유 권한을 확인해 주세요</p>`;
  }else body=f.type==='annot'?anBody(f):f.type==='outline'?bodyOutline(f):f.type==='mind'?bodyMind(f):bodyKanban(f);
- m.innerHTML=`<div class="top"><button class="ib" data-act="openside" aria-label="메뉴" style="${innerWidth>760?'display:none':''}">${ic('menu')}</button>
+ m.innerHTML=`<div class="top"><button class="ib" data-act="openside" aria-label="메뉴 펼치기" title="메뉴 펼치기 (⌘\)" style="${innerWidth>760&&!document.body.classList.contains('sc')?'display:none':''}">${ic('menu')}</button>
   <div class="crumb">${ic('folder')}<select id="mv" aria-label="폴더 이동">${opts}</select></div><div class="sp"></div>
   <span class="saved" id="saved">${esc(ago(f.updated))} 저장됨</span>
   ${/^https:\/\/docs\.google\.com\//.test(f.gurl||'')?`<a class="glink" href="${esc(f.gurl)}" target="_blank" rel="noopener">Google에서 열기</a>`:''}
@@ -1407,7 +1414,7 @@ const colName=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode
 const gs={id:null,tab:null,tabs:[],vals:[],forms:[],fmt:[],cw:[],sel:{r:0,c:0,r2:0,c2:0},sid:0,R:0,C:0,seq:0};
 function renderGFile(m){const c=S.cur,isS=c.mime===SHEET_MT,fo=S.folders.find(x=>x.did===c.did);
  const topR=`<button class="ib rt" data-act="openright" aria-label="캘린더">${ic('cal')}</button>`;
- m.innerHTML=`<div class="top"><button class="ib" data-act="openside" aria-label="메뉴" style="${innerWidth>760?'display:none':''}">${ic('menu')}</button>
+ m.innerHTML=`<div class="top"><button class="ib" data-act="openside" aria-label="메뉴 펼치기" title="메뉴 펼치기 (⌘\)" style="${innerWidth>760&&!document.body.classList.contains('sc')?'display:none':''}">${ic('menu')}</button>
   <div class="crumb">${ic('folder')}<span>${esc(fo?fo.name:'모아 노트')}</span></div><div class="sp"></div>
   <a class="glink" href="${esc(gLink(c.id,c.mime))}" target="_blank" rel="noopener">Google ${isS?'시트':'문서'}에서 열기</a>
   <button class="ib" data-act="greload" aria-label="새로고침">${ic('refresh')}</button>
@@ -1595,7 +1602,7 @@ function renderHome(m){const ds=dashState(),D=homeData(),now=new Date(),hr=now.g
  const cover=COVERS.includes(ds.cover)?ds.cover:'';
  const ctl=(b,i)=>dDesign?`<div class="bctl"><span class="bname">${esc(BLK[b.type]||'')}</span><button data-act="bmove" data-id="${esc(b.id)}" data-v="-1" aria-label="위로" ${i===0?'disabled':''}>↑</button><button data-act="bmove" data-id="${esc(b.id)}" data-v="1" aria-label="아래로" ${i===ds.blocks.length-1?'disabled':''}>↓</button><button data-act="bwide" data-id="${esc(b.id)}" title="너비 바꾸기">${b.w==='full'?'◧ 절반':'▭ 전체'}</button><button data-act="bdel" data-id="${esc(b.id)}" aria-label="블록 삭제">✕</button></div>`:'';
  const card=b=>!['quick','stats','divider','image'].includes(b.type);
- m.innerHTML=`<div class="top"><button class="ib" data-act="openside" aria-label="메뉴" style="${innerWidth>760?'display:none':''}">${ic('menu')}</button><div class="crumb">${ic('home')}대시보드</div><div class="sp"></div>
+ m.innerHTML=`<div class="top"><button class="ib" data-act="openside" aria-label="메뉴 펼치기" title="메뉴 펼치기 (⌘\)" style="${innerWidth>760&&!document.body.classList.contains('sc')?'display:none':''}">${ic('menu')}</button><div class="crumb">${ic('home')}대시보드</div><div class="sp"></div>
   <button class="btn2 dbtn${dDesign?' on':''}" data-act="ddesign">${dDesign?'✓ 완료':'✏️ 꾸미기'}</button><button class="ib rt" data-act="openright" aria-label="캘린더">${ic('cal')}</button></div>
  <div class="page${cover?' hascover':''}">${cover?`<div class="dcover" style="background:${cover}"></div>`:''}<div class="dash">
   <div class="dh"><div class="dhl">${ds.emoji?`<div class="demoji">${esc(ds.emoji)}</div>`:''}<div class="dsub">${now.getMonth()+1}월 ${now.getDate()}일 ${W7[now.getDay()]}요일</div>
@@ -2571,7 +2578,8 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v31';
+const APP_VER='v32';
+function sideToggle(c){document.body.classList.toggle('sc',c);SET.sideC=c;saveSet();renderMain();if(c)toast('메뉴를 접었어요 · 왼쪽 위 ☰ 또는 ⌘\\ 로 다시 펼쳐요')}
 function cidShow(){const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
 function openSettings(){closeModal();setTimeout(cidShow,0);$('#sCid').value=clientId();$('#sKey').value=apiKey();$('#sModel').value=SET.model||'';$('#sGem').value=gemKey();$('#sGModel').value=SET.gModel||'';aiSegUI();
  $('#gst').textContent=gReady()?'연결됨 · 드라이브, 캘린더, Tasks를 쓰고 있어요':clientId()?'아직 연결 안 됨 · 아래 버튼을 눌러 로그인해요':'Client ID를 넣고 연결해요 (README 참고)';
@@ -2926,7 +2934,7 @@ document.addEventListener('click',e=>{
   rtab:()=>setTab(b.dataset.v),chip:()=>{if(rtab!=='ai')setTab('ai');ask(b.dataset.q)},
   newchat:()=>{if(busy)return;chat=[];saveChat();renderChat()},aistop:()=>{ctrl&&ctrl.abort()},
   openai:()=>{setTab('ai');document.body.classList.add('sr')},
-  openside:()=>document.body.classList.add('sl'),openright:()=>{setTab('today');document.body.classList.add('sr')},
+  openside:()=>{if(innerWidth>760){sideToggle(false)}else document.body.classList.add('sl')},sidecol:()=>sideToggle(true),openright:()=>{setTab('today');document.body.classList.add('sr')},
   closeall:()=>document.body.classList.remove('sl','sr')})[a]?.();
 });
 document.addEventListener('keydown',e=>{
@@ -3046,6 +3054,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.id==='capIn'&&e.key==='Enter'&&mod){e.preventDefault();addIdea(e.target.value)}
  if(e.target.id==='askIn'&&e.key==='Enter'&&!e.shiftKey&&!comp(e)){e.preventDefault();ask(e.target.value);return}
  const cf=S.cur.kind==='file'&&file(S.cur.id);
+ if(mod&&e.key==='\\'&&innerWidth>760){e.preventDefault();sideToggle(!document.body.classList.contains('sc'));return}
  if(mod&&e.shiftKey&&e.code==='KeyL'){e.preventDefault();openClaude();return}
  if(e.target.id==='ed'&&mod&&/^Digit[0-3]$/.test(e.code)){e.preventDefault();e.stopPropagation();applyPreset(+e.code.slice(5));return}
  if(cf&&e.target.dataset?.o){const el=e.target,id=el.dataset.o,it=cf.items,i=oIdx(cf,id),o=it[i];
@@ -3082,7 +3091,7 @@ document.addEventListener('keydown',e=>{
 });
 let lw=innerWidth;addEventListener('resize',()=>{if((lw>760)!==(innerWidth>760)){lw=innerWidth;renderMain()}});
 S.cur={kind:'home'};
-if(SET.rwide)document.body.classList.add('rwide');bootP.then(render);
+if(SET.rwide)document.body.classList.add('rwide');if(SET.sideC)document.body.classList.add('sc');bootP.then(render);
 bindVoice();
 if(gReady())afterConnect();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.register('sw.js').then(r=>{const up=()=>r.update().catch(()=>{});addEventListener('focus',up);setInterval(up,20*60e3)}).catch(()=>{});
