@@ -858,6 +858,10 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 @media(min-width:1101px){body.rc .right{display:none}body.rc .rt{display:grid}
  body.rc .app,body.rc.rwide .app{grid-template-columns:264px minmax(0,1fr)}
  body.rc.sc .app,body.rc.sc.rwide .app{grid-template-columns:minmax(0,1fr)}}
+
+/* v36 right-note styles */
+.rntools{flex-wrap:wrap;align-items:center}.rntools button{min-width:24px;padding:0 4px}.rns{font-weight:700;color:var(--ink)}.rns sub{font-size:9px;color:var(--mute);margin-left:1px;font-weight:600}
+.rnsep{width:1px;height:16px;background:var(--line);margin:0 3px}
 </style>
 </head>
 <body>
@@ -1830,7 +1834,7 @@ const FONTS=[['','기본 (IBM Plex)'],['Nanum Gothic','나눔고딕'],['Nanum My
 const BUL_RE=/^\s*(□|■|○|●|◦|-|–|·|▶|▷|※|◆|◇|√|①|②|③|1\.|가\.)\s/;
 function curBlock(ed){const s=getSelection();if(!s.rangeCount)return null;let n=s.anchorNode,el=n&&(n.nodeType===1?n:n.parentElement);el=el&&el.closest('p,div,h1,h2,h3,li,blockquote,pre');return el&&el!==ed&&ed.contains(el)?el:null}
 function firstText(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);return w.nextNode()}
-function applyPreset(n){const ed0=$('#ed'),sl=getSelection();const ed=ed0&&sl.rangeCount&&ed0.contains(sl.anchorNode)?ed0:edRestore();if(!ed)return;let blk=curBlock(ed);
+function applyPreset(n,edX){const ed0=edX||$('#ed'),sl=getSelection();const ed=ed0&&sl.rangeCount&&ed0.contains(sl.anchorNode)?ed0:(edX?(edX.focus(),edX):edRestore());if(!ed)return;let blk=curBlock(ed);
  if(!blk){document.execCommand('formatBlock',false,'p');blk=curBlock(ed)}if(!blk)return;
  if(/^H[1-3]$/.test(blk.tagName)){const p=document.createElement('p');p.innerHTML=blk.innerHTML;blk.replaceWith(p);blk=p}
  const t=firstText(blk);if(t&&BUL_RE.test(t.data))t.data=t.data.replace(BUL_RE,'');
@@ -1839,7 +1843,7 @@ function applyPreset(n){const ed0=$('#ed'),sl=getSelection();const ed=ed0&&sl.ra
   if(st.bul){const t2=firstText(blk);if(t2)t2.data=st.bul+' '+t2.data;else blk.insertBefore(document.createTextNode(st.bul+' '),blk.firstChild)}}
  if(!blk.textContent.trim()&&!blk.querySelector('br'))blk.appendChild(document.createElement('br'));
  const r=document.createRange();r.selectNodeContents(blk);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);
- const f=curFile();if(f){f.body=ed.innerHTML;touch(f);docWords()}}
+ const f=ed.dataset.rdoc?file(ed.dataset.rdoc):curFile();if(f){f.body=ed.innerHTML;touch(f);if(!ed.dataset.rdoc)docWords()}}
 function openDStyles(){closeModal();const st=dStyles();$('#dsBody').innerHTML=st.map((s,i)=>`<div class="dsrow"><b>Ctrl+${i+1}</b>
   <label>글머리<select data-ds="${i},bul">${BULS.map(b=>`<option value="${b}"${b===s.bul?' selected':''}>${b||'없음'}</option>`).join('')}</select></label>
   <label>크기<input type="number" min="8" max="48" data-ds="${i},size" value="${+s.size||15}"></label>
@@ -2174,7 +2178,7 @@ function renderRNote(){const box=$('#rNote');if(!box||rtab!=='note')return;const
  const pinned=P.includes(id);
  const head=`<div class="rnhead">${rIcon(f)}<input class="rnttl" data-rnttl="${esc(id)}" value="${esc(f.title||'')}" placeholder="제목 없음" aria-label="노트 제목"><button class="ib${pinned?' on':''}" data-act="rnpin" data-id="${esc(id)}" title="${pinned?'고정 풀기':'오른쪽에 고정'}" aria-label="고정">📌</button><button class="ib" data-act="open" data-id="${esc(id)}" title="가운데에서 크게 열기" aria-label="크게 열기">⤢</button><button class="ib" data-act="rnwide" title="패널 넓게/좁게" aria-label="패널 너비">${document.body.classList.contains('rwide')?'⇥':'⇤'}</button><button class="ib" data-act="rnclose" title="닫기" aria-label="닫기">${ic('x','i')}</button></div>`;
  let body='';
- if(f.type==='doc')body=`<div class="tools rntools"><button data-rcmd="bold"><b>B</b></button><button data-rcmd="insertUnorderedList">•</button><button data-rcmd="check">☑</button><button data-rcmd="h3">제목</button></div><div class="ed rned" contenteditable="true" spellcheck="false" data-rdoc="${esc(id)}">${f.body||''}</div>`;
+ if(f.type==='doc')body=`<div class="tools rntools">${dStyles().map((st,i)=>`<button class="rns" data-rcmd="s${i+1}" title="본문 스타일 ${i+1} (Ctrl+${i+1})">${esc(st.bul||'¶')}<sub>${i+1}</sub></button>`).join('')}<button class="rns" data-rcmd="s0" title="기본 글 (Ctrl+0)">¶<sub>0</sub></button><i class="rnsep"></i><button data-rcmd="bold" title="굵게 (Ctrl+B)"><b>B</b></button><button data-rcmd="insertUnorderedList">•</button><button data-rcmd="check">☑</button><button data-rcmd="h3">제목</button></div><div class="ed rned" contenteditable="true" spellcheck="false" data-rdoc="${esc(id)}">${f.body||''}</div>`;
  else if(f.type==='outline'){const it=f.items||[];let hide=-1,h='';it.forEach((o,i)=>{const d=+o.d|0;if(hide>=0&&d>hide)return;hide=-1;const has=it[i+1]&&it[i+1].d>d;if(has&&o.col)hide=d;
    h+=`<div class="roi${o.done?' done':''}" style="--d:${d}"><button class="bul${has?' has':''}${has&&o.col?' col':''}" data-act="rocol" data-id="${esc(o.id)}" aria-label="접기/펼치기"></button><input data-ro="${esc(o.id)}" value="${esc(o.text)}" placeholder="${i===0?'첫 항목':''}"><button class="rodn" data-act="rodone" data-id="${esc(o.id)}" aria-label="완료">${o.done?'✓':'○'}</button></div>${o.imgs&&o.imgs.length?`<div class="oiw" style="--d:${d}">${imgsHTML(o.imgs,'roimg',o.id,o.iw)}</div>`:''}`});
   body=`<div class="rol">${h||'<button class="btn2" data-act="roadd">+ 항목</button>'}</div><p class="hint">Enter 새 항목 · Tab 들여쓰기 · Shift+Tab 내어쓰기 · ⌘Enter 완료</p>`}
@@ -2202,6 +2206,7 @@ document.addEventListener('keydown',e=>{const el=e.target;if(!el.dataset||!el.da
  else if(e.key==='ArrowUp'||e.key==='ArrowDown'){const ins=[...document.querySelectorAll('[data-ro]')],j=ins.indexOf(el)+(e.key==='ArrowUp'?-1:1);if(ins[j]){e.preventDefault();ins[j].focus()}}},true);
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.rntools button'))e.preventDefault()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rcmd]');if(!b)return;const ed=$('#rNote .rned');if(!ed)return;ed.focus();const c=b.dataset.rcmd;
+ if(/^s[0-3]$/.test(c)){applyPreset(+c.slice(1),ed);return}
  if(c==='check'){const t=getSelection().toString();document.execCommand('insertHTML',false,`<ul class="check"><li>${esc(t)||'<br>'}</li></ul>`)}else if(c==='h3')document.execCommand('formatBlock',false,'h3');else document.execCommand(c);
  const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}});
 /* ---------- v17: 주석 (Skitch 같은 이미지 주석) ---------- */
@@ -2641,7 +2646,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v35';
+const APP_VER='v36';
 function rightToggle(c){document.body.classList.toggle('rc',c);SET.rightC=c;saveSet();renderMain();if(c)toast('오른쪽 메뉴를 접었어요 · 오른쪽 위 📅 또는 ⌘/ 로 다시 펼쳐요')}
 function sideToggle(c){document.body.classList.toggle('sc',c);SET.sideC=c;saveSet();renderMain();if(c)toast('메뉴를 접었어요 · 왼쪽 위 ☰ 또는 ⌘\\ 로 다시 펼쳐요')}
 function cidShow(){const bi=$('#bkInfo');if(bi)bi.textContent='매일 자동 백업 · 마지막: '+(SET.lastBk||'아직 없음')+' · 지운 문서·메모는 휴지통에 평생 보관';const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
@@ -3124,6 +3129,7 @@ document.addEventListener('keydown',e=>{
  if(mod&&e.key==='\\'&&innerWidth>760){e.preventDefault();sideToggle(!document.body.classList.contains('sc'));return}
  if(mod&&e.shiftKey&&e.code==='KeyL'){e.preventDefault();openClaude();return}
  if(e.target.id==='ed'&&mod&&/^Digit[0-3]$/.test(e.code)){e.preventDefault();e.stopPropagation();applyPreset(+e.code.slice(5));return}
+ if(e.target.classList&&e.target.classList.contains('rned')&&mod&&/^Digit[0-3]$/.test(e.code)){e.preventDefault();e.stopPropagation();applyPreset(+e.code.slice(5),e.target);return}
  if(cf&&e.target.dataset?.o){const el=e.target,id=el.dataset.o,it=cf.items,i=oIdx(cf,id),o=it[i];
   if(e.altKey&&e.shiftKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();oMove(cf,id,e.key==='ArrowUp'?-1:1);return}
   if(mod&&e.key==='.'){e.preventDefault();oZoom(cf,cf.zoom===id?'':id);return}
