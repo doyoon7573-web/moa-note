@@ -806,6 +806,27 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 .side [data-folder].dz-after{box-shadow:inset 0 -3px 0 var(--acc)}
 .side [data-folder].dz-into{background:var(--accs);outline:1.5px dashed var(--acc);outline-offset:-2px}
 .side [data-fdrag]{cursor:grab}
+
+/* v31 sidebar folders */
+.side .fnode{border-radius:12px;margin:2px 0;transition:background .15s}
+.side .fnode.open{background:color-mix(in srgb,var(--fc) 7%,transparent);padding-bottom:4px}
+.side .fnode>.row{min-height:38px;gap:8px;border-radius:10px}
+.side .fnode>.row .fname{font-weight:750;font-size:14.5px;color:var(--ink)}
+.side .fnode>.row .chev{width:14px;height:14px;opacity:.55}
+.side .fnode>.row .femo{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:color-mix(in srgb,var(--fc) 16%,transparent);font-size:14px;flex:none}
+.side .fnode>.row .femo svg{width:15px;height:15px;color:var(--fc)}
+.side .fnode>.row .n{margin-left:auto;min-width:22px;height:20px;padding:0 7px;border-radius:99px;display:grid;place-items:center;font-size:11.5px;font-weight:800;color:color-mix(in srgb,var(--fc) 80%,var(--ink));background:color-mix(in srgb,var(--fc) 14%,transparent)}
+.side .fnode>.row .n+.ren,.side .fnode>.row .ren{margin-left:0}
+@media(hover:hover){.side .fnode>.row .ren{display:none!important}.side .fnode>.row:hover .ren{display:grid!important;opacity:1}}
+.side .fnode .files{margin-left:20px;padding-left:8px;border-left:2px solid color-mix(in srgb,var(--fc) 35%,transparent)}
+.side .fnode .files .row{min-height:32px;font-size:13.5px;color:color-mix(in srgb,var(--ink) 85%,transparent);border-radius:8px;gap:8px}
+.side .fnode .files .row .i{width:15px;height:15px}
+.side .fnode .files .row.on{color:var(--ink);font-weight:700;background:var(--card)}
+.side .fnode .files .fnode{margin-left:-4px}
+.side .fnode .files .fnode>.row .fname{font-size:13.5px;font-weight:700}
+.side .fnode .files .none{font-size:12px;padding:4px 6px}
+.fmsw{width:22px!important;height:22px;border-radius:50%!important;padding:0!important;border:2px solid #fff!important;box-shadow:0 0 0 1px #0002}
+.fmsw.on{box-shadow:0 0 0 2px var(--ink)}
 </style>
 </head>
 <body>
@@ -1937,8 +1958,10 @@ function fDepth(fo){let d=0,p=fPar(fo);while(p&&d<20){d++;p=fPar(S.folders.find(
 function fTree(pid='',d=0,out=[]){fKids(pid).forEach(fo=>{out.push({fo,d});fTree(fo.id,d+1,out)});return out}
 const fLabel=fo=>'  '.repeat(fDepth(fo))+(fo.emoji?fo.emoji+' ':'')+fo.name;
 function fCount(fo){return S.files.filter(f=>f.folder===fo.id).length+gItems(fo.did).length+fKids(fo.id).reduce((a,k)=>a+fCount(k),0)}
+const FCOL=['#ff6b6b','#f59f00','#37b24d','#1c7ed6','#7048e8','#e64980','#0ca678','#f76707','#4263eb','#ae3ec9'];
+const fColor=fo=>{if(fo.color)return fo.color;let h=0;for(const c of String(fo.id))h=(h*31+c.charCodeAt(0))>>>0;return FCOL[h%FCOL.length]};
 function folderHTML(fo){const fs=S.files.filter(f=>f.folder===fo.id),gs2=gItems(fo.did),kids=fKids(fo.id);return`
-  <div class="fnode ${fo.open?'':'closed'}">
+  <div class="fnode ${fo.open?'open':'closed'}" style="--fc:${fColor(fo)}">
    <div class="row" data-act="toggle" data-id="${esc(fo.id)}" data-folder="${esc(fo.id)}" data-fdrag="${esc(fo.id)}" draggable="true" role="button" tabindex="0">
     ${ic('chev','i chev')}<span class="femo" data-act="femoji" data-id="${esc(fo.id)}" title="이모지 바꾸기">${fo.emoji?esc(fo.emoji):ic('folder')}</span><span class="t fname">${esc(fo.name)}</span><span class="n">${fCount(fo)}</span>
     <span class="ren sub" data-act="subfolder" data-id="${esc(fo.id)}" title="하위 폴더 만들기" aria-label="하위 폴더 만들기">${ic('plus')}</span>
@@ -2054,7 +2077,7 @@ document.addEventListener('paste',e=>{const a=document.activeElement;if(!a||!a.d
 function openFMenu(btn,id){closeFMenu();const fo=S.folders.find(x=>x.id===id);if(!fo)return;const r=btn.getBoundingClientRect();
  const m=document.createElement('div');m.className='fmenu';m.id='fmenu';m.dataset.id=id;
  m.innerHTML=`<button data-act="fmsub" data-id="${esc(id)}">📂 하위 폴더 만들기</button><div class="fmrow"><span>새로 만들기</span>${[['doc','📝 문서'],['sheet','📊 시트'],['outline','🗂 아웃라인'],['mind','🧠 마인드맵'],['kanban','📌 칸반']].map(([t,l])=>`<button data-act="fmnew" data-id="${esc(id)}" data-t="${t}">${l}</button>`).join('')}</div>
-  <button data-act="fmren" data-id="${esc(id)}">✏️ 이름 바꾸기</button><button data-act="fmemo" data-id="${esc(id)}">😊 이모지 바꾸기</button><button data-act="fmdel" data-id="${esc(id)}" class="del">🗑 폴더 삭제 (파일은 위 폴더로)</button>`;
+  <div class="fmrow"><span>폴더 색</span>${FCOL.map(c=>`<button class="fmsw${fColor(fo)===c?' on':''}" data-act="fmcol" data-id="${esc(id)}" data-c="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join('')}</div><button data-act="fmren" data-id="${esc(id)}">✏️ 이름 바꾸기</button><button data-act="fmemo" data-id="${esc(id)}">😊 이모지 바꾸기</button><button data-act="fmdel" data-id="${esc(id)}" class="del">🗑 폴더 삭제 (파일은 위 폴더로)</button>`;
  document.body.appendChild(m);const W=m.offsetWidth,H=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-W-8,r.right-W))+'px';m.style.top=(r.bottom+H+8>innerHeight?Math.max(8,r.top-H-4):r.bottom+4)+'px'}
 function closeFMenu(){const m=$('#fmenu');if(m)m.remove()}
 function toggleFav(){if(S.cur.kind==='file'){const f=file(S.cur.id);if(!f)return;f.fav=!f.fav;touch(f);toast(f.fav?'즐겨찾기에 넣었어요 ⭐':'즐겨찾기에서 뺐어요')}
@@ -2548,7 +2571,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v30';
+const APP_VER='v31';
 function cidShow(){const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
 function openSettings(){closeModal();setTimeout(cidShow,0);$('#sCid').value=clientId();$('#sKey').value=apiKey();$('#sModel').value=SET.model||'';$('#sGem').value=gemKey();$('#sGModel').value=SET.gModel||'';aiSegUI();
  $('#gst').textContent=gReady()?'연결됨 · 드라이브, 캘린더, Tasks를 쓰고 있어요':clientId()?'아직 연결 안 됨 · 아래 버튼을 눌러 로그인해요':'Client ID를 넣고 연결해요 (README 참고)';
@@ -2806,6 +2829,7 @@ document.addEventListener('click',e=>{
  if(a==='femoji'){e.stopPropagation();openFemo(id);return}
  if(a==='subfolder'||a==='fmsub'){e.stopPropagation();closeFMenu();newFolder(id);return}
  if(a==='fmenu'){e.stopPropagation();if($('#fmenu')&&$('#fmenu').dataset.id===id)closeFMenu();else openFMenu(b,id);return}
+ if(a==='fmcol'){e.stopPropagation();const fo=S.folders.find(x=>x.id===id);if(fo){fo.color=b.dataset.c;save();renderSide()}closeFMenu();return}
  if(a==='fmren'){e.stopPropagation();closeFMenu();startRename(id);return}
  if(a==='fmemo'){e.stopPropagation();closeFMenu();openFemo(id);return}
  if(a==='fmnew'){e.stopPropagation();closeFMenu();const fo=S.folders.find(x=>x.id===id);if(!fo)return;fo.open=true;newFile(b.dataset.t);const nf=file(S.cur.id);if(nf){nf.folder=id;touch(nf);render();setTimeout(()=>$('#ttl')?.focus(),0)}return}
