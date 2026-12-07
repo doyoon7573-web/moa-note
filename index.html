@@ -834,6 +834,23 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 @media(min-width:761px){body.sc .side{display:none}}
 @media(min-width:1101px){body.sc .app{grid-template-columns:minmax(0,1fr) 316px}body.sc.rwide .app{grid-template-columns:minmax(0,1fr) 480px}}
 @media(min-width:761px) and (max-width:1100px){body.sc .app{grid-template-columns:minmax(0,1fr)}}
+
+/* v33 trash */
+.trl{display:flex;flex-direction:column;gap:6px}
+.trr{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.tri{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--hover);flex:none;font-size:16px}
+.trt{flex:1;min-width:0}.trt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trt small{color:var(--mute);font-size:12px}
+.trr .btn2{height:32px;font-size:12.5px;padding:0 10px;flex:none}.trr .trdel{color:#d0453a}
+.trbk{margin-top:24px;padding:16px;border-radius:14px;background:color-mix(in srgb,#37b24d 8%,var(--card));border:1px solid color-mix(in srgb,#37b24d 25%,transparent)}
+.trbk p{margin:6px 0;font-size:13.5px;color:var(--ink)}
+
+/* v33 folder + menu */
+.fmenu.fadd{min-width:230px;padding:6px}
+.fadd .fah{font-size:12px;color:var(--mute);padding:4px 8px 6px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+.fadd>button{display:flex;align-items:center;gap:10px;padding:6px 8px}
+.fadd .fai{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--hover);font-size:15px;flex:none}
+.fadd b{display:block;font-size:13.5px;font-weight:700}.fadd small{display:block;font-size:11.5px;color:var(--mute)}
+.fasep{height:1px;background:var(--line);margin:4px 6px}
 </style>
 </head>
 <body>
@@ -930,6 +947,8 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
  <section><b>백업</b>
   <div class="r2"><button class="btn2" data-act="bexport">백업 파일 받기</button><label class="btn2" style="margin:0;color:inherit">백업 가져오기<input type="file" id="sImp" accept=".json,.txt,application/json,text/plain" hidden></label></div>
   <p class="hint" id="sUse"></p>
+  <div class="r2"><button class="btn2" data-act="bknow">💾 드라이브에 지금 백업</button><button class="btn2" data-act="trashview" onclick="document.querySelector('#mscrim').click()">🗑 휴지통</button></div>
+  <p class="hint" id="bkInfo"></p>
   <p class="hint">Claude 버전에서 쓰던 노트는 구글 드라이브 「모아 노트」 폴더의 moa-sync.txt를 받아서 여기로 가져오면 돼요.</p></section>
  <button class="btn" data-act="closemodal" style="width:100%">닫기</button></div></div>
 <div class="toast" id="toast"></div>
@@ -988,7 +1007,7 @@ function flushLocal(){
  if(!idbOK){try{localStorage.setItem('moa-v1',JSON.stringify(S))}catch(e){}return}
  const puts=[],dels=[],cid=S.cur&&S.cur.id;
  S.files.forEach(f=>{if(!CK[f.type]||f.lz)return;if(lastU[f.id]!==f.updated||f.id===cid){puts.push([f.id,cOf(f)]);lastU[f.id]=f.updated}});
- Object.keys(lastU).forEach(id=>{if(!file(id)){dels.push(id);delete lastU[id]}});
+ const keepT=new Set((S.trash||[]).filter(t=>t.kind==='file').map(t=>t.f.id));Object.keys(lastU).forEach(id=>{if(!file(id)){if(!keepT.has(id))dels.push(id);delete lastU[id]}});
  const light=JSON.stringify(lightOf(S));
  (puts.length||dels.length?idbWrite(puts,dels):Promise.resolve()).then(()=>{try{localStorage.setItem('moa-v1',light)}catch(e){}}).catch(()=>{idbOK=false;try{localStorage.setItem('moa-v1',JSON.stringify(S))}catch(e){}})}
 let booted=false;
@@ -1072,6 +1091,7 @@ function renderSide(){if(!booted)return;
  <button class="row" data-act="pal">${ic('search')}<span>검색</span><kbd>⌘K</kbd></button>
  <button class="row qbtn" data-act="quick">${ic('bolt')}<span>빠른 아이디어</span><kbd>⌘J</kbd></button>
  <button class="row${S.cur.kind==='ideas'?' on':''}" data-act="ideas">${ic('bulb')}<span>아이디어 인박스</span><span class="n">${S.ideas.length}</span></button>
+ ${(S.trash||[]).length?`<button class="row${S.cur.kind==='trash'?' on':''}" data-act="trashview">🗑<span>휴지통</span><span class="n">${S.trash.length}</span></button>`:''}
  ${favHTML()}
  <div class="lab" data-froot="1">폴더<span class="acts"><button data-act="gimport" aria-label="드라이브에서 가져오기" title="드라이브에서 가져오기">${ic('import')}</button><button data-act="newfolder" aria-label="새 폴더" title="새 폴더">${ic('plus')}</button></span></div>
  ${fKids('').map(folderHTML).join('')}
@@ -1099,7 +1119,7 @@ function cval(cells,k,seen=new Set()){
 const fmt=v=>v!==''&&!isNaN(v)&&String(v).trim()!==''?Number(v).toLocaleString('ko-KR'):v;
 
 /* ---------- main ---------- */
-function renderMain(){if(!booted)return;
+function renderMain(){if(!booted)return;if(S.cur.kind==='trash'){renderTrash();return}
  const m=$('#main');
  updCtx();const same=m.dataset.fid===S.cur.id,sv={p:$('.page')?.scrollTop,k:$('.kb')?.scrollLeft,ml:$('#mm')?.scrollLeft,mt:$('#mm')?.scrollTop};m.dataset.fid='';
  if(S.cur.kind==='gfile'){renderGFile(m);return}
@@ -1252,20 +1272,21 @@ async function upFile(f){const fo=f.folder&&S.folders.find(x=>x.id===f.folder),p
  f.xp=par;f.xn=name;f.cu=startU}
 async function findIdx(){if(drv.idxId)return drv.idxId;const f=(await dFind(`name=${dq(IDX)} and ${dq(drv.folder)} in parents`))[0];if(f){drv.idxId=f.id;saveDrv()}return drv.idxId}
 async function mergeRemote(rem){const L=rem&&rem.light;if(!L||!Array.isArray(L.files))return true;
- const fresh0=!!S.seeded&&!drv.idxVer,loc0=new Map(S.files.map(f=>[f.id,f])),need=L.files.filter(rf=>CK[rf.type]&&rf.xid&&(()=>{const lf=loc0.get(rf.id);return!lf||lf.lz||fresh0||(rf.cu!==lf.cu&&(rf.updated||0)!==(lf.updated||0))})());
+ const fresh0=!!S.seeded&&!drv.idxVer,delIds=new Map([...(L.trash||[]),...(S.trash||[])].filter(t=>t.kind==='file').map(t=>[t.f.id,t.delAt])),isDel=rf=>delIds.has(rf.id)&&(rf.updated||0)<=delIds.get(rf.id),loc0=new Map(S.files.map(f=>[f.id,f])),need=L.files.filter(rf=>CK[rf.type]&&rf.xid&&!(!loc0.has(rf.id)&&isDel(rf))&&(()=>{const lf=loc0.get(rf.id);return!lf||lf.lz||fresh0||(rf.cu!==lf.cu&&(rf.updated||0)!==(lf.updated||0))})());
  const got={};let ok=true;
  for(let i=0;i<need.length;i+=6)await Promise.all(need.slice(i,i+6).map(async rf=>{try{got[rf.id]=parseC(rf,await gfetch(`${DAPI}/files/${encodeURIComponent(rf.xid)}?alt=media`))}catch(e){ok=false}}));
  const loc=new Map(S.files.map(f=>[f.id,f])),out=[],copies=[];
  for(const rf of L.files){const lf=loc.get(rf.id);loc.delete(rf.id);
-  if(!CK[rf.type]){if(lf&&!fresh0&&(lf.updated||0)>=(rf.updated||0))out.push(lf);else{rf.sy=1;out.push(rf)}continue}
-  if(!lf){if(got[rf.id]){rf.sy=1;out.push(Object.assign(rf,got[rf.id]));delete lastU[rf.id]}continue}
+  if(!CK[rf.type]){if(!lf&&isDel(rf))continue;if(lf&&!fresh0&&(lf.updated||0)>=(rf.updated||0))out.push(lf);else{rf.sy=1;out.push(rf)}continue}
+  if(!lf){if(isDel(rf))continue;if(got[rf.id]){rf.sy=1;out.push(Object.assign(rf,got[rf.id]));delete lastU[rf.id]}continue}
   if(!got[rf.id]){if(!lf.xid&&rf.xid&&(rf.updated||0)<=(lf.updated||0)){lf.xid=rf.xid;lf.xp=rf.xp;lf.xn=rf.xn}out.push(lf);continue}
   if(!fresh0&&!lf.lz&&(!lf.xid||(lf.updated||0)>(lf.cu||0))&&String(JSON.stringify(cOf(lf)))!==String(JSON.stringify(got[rf.id])))copies.push(Object.assign({},lf,{id:uid(),title:(lf.title||'제목 없음')+' (충돌 사본)',xid:null,xp:null,xn:null,cu:0,updated:Date.now()}));
   delete rf.lz;rf.sy=1;out.push(Object.assign(rf,got[rf.id]));delete lastU[rf.id]}
  const fresh=[...loc.values()].filter(lf=>fresh0?(lf.updated||0)>S.seeded:(!lf.sy||(CK[lf.type]&&(!lf.xid||(lf.updated||0)>(lf.cu||0)))));out.unshift(...fresh);
  out.push(...copies);
  stampKeys();const remNewer=fresh0||(rem.savedAt||0)>(S.savedAt||0),cur=S.cur,rk=L.kt||{},lk=S.kt||{},nk=Object.assign({},lk);let took=[],ahead=false;
- const keys=new Set([...Object.keys(L),...Object.keys(S)].filter(k=>SK(k)&&k!=='memos'&&k!=='memoDel')),M=Object.assign({},S);
+ const keys=new Set([...Object.keys(L),...Object.keys(S)].filter(k=>SK(k)&&k!=='memos'&&k!=='memoDel'&&k!=='trash')),M=Object.assign({},S);
+ {const tk=t=>t.kind+'|'+(t.kind==='file'?t.f.id:t.m.id)+'|'+t.delAt,mp=new Map();[...(L.trash||[]),...(S.trash||[])].forEach(t=>{if(t&&!mp.has(tk(t)))mp.set(tk(t),t)});const live=new Map(out.map(f=>[f.id,f]));const tr=[...mp.values()].filter(t=>!(t.kind==='file'&&live.has(t.f.id)&&(live.get(t.f.id).updated||0)>t.delAt)).sort((a,b)=>b.delAt-a.delAt),js=JSON.stringify(tr);M.trash=tr;if(js!==JSON.stringify(S.trash||[]))took.push('trash');if(js!==JSON.stringify(L.trash||[]))ahead=true}
  {const del=[...new Set([...(L.memoDel||[]),...(S.memoDel||[])])].slice(-500),mm=mergeMemos(L.memos,S.memos,del),js=JSON.stringify(mm);M.memoDel=del;M.memos=mm;if(js!==JSON.stringify(S.memos||[]))took.push('memos');if(js!==JSON.stringify(L.memos||[])||del.length!==(L.memoDel||[]).length)ahead=true}
  keys.forEach(k=>{const rt=rk[k]||0,lt=lk[k]||0;let useR;if(fresh0)useR=k in L;else if(rt||lt)useR=rt>lt&&(k in L);else useR=remNewer&&(k in L);
   if(useR){if(JSON.stringify(L[k])!==JSON.stringify(S[k]))took.push(k);M[k]=L[k];nk[k]=Math.max(rt,lt)}else if(lt>rt||(!rt&&!lt&&!remNewer))ahead=true});
@@ -1397,8 +1418,8 @@ function gRow(it,did){const on=S.cur.kind==='gfile'&&S.cur.id===it.id;
 function openG(id,did){const h=gFind(id);const it=h?h.item:null;if(!it)return;
  S.cur={kind:'gfile',id:it.id,fid:it.fid,mime:it.mime,name:it.name,did:h.did,shortcut:it.shortcut};document.body.classList.remove('sl','sr');save();renderSide();renderMain()}
 let gNewBusy=false;
-async function gNew(kind){if(gNewBusy){toast('만드는 중이에요… ⏳');return}if(!gReady()){toast('먼저 Google을 연결해 주세요');if(clientId())connectNow();else openSettings();return}
- try{await ensureFolderMap();const did=curDid();const mime=kind==='gsheet'?SHEET_MT:DOC_MT;gNewBusy=true;toast(`Google ${mime===SHEET_MT?'시트':'문서'} 만드는 중… ✨`);
+async function gNew(kind,fid){if(gNewBusy){toast('만드는 중이에요… ⏳');return}if(!gReady()){toast('먼저 Google을 연결해 주세요');if(clientId())connectNow();else openSettings();return}
+ try{await ensureFolderMap();const did=(fid&&(S.folders.find(x=>x.id===fid)||{}).did)||curDid();const mime=kind==='gsheet'?SHEET_MT:DOC_MT;gNewBusy=true;toast(`Google ${mime===SHEET_MT?'시트':'문서'} 만드는 중… ✨`);
   const f=await gfetch(`${DAPI}/files?fields=id,name,mimeType,modifiedTime`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:mime===SHEET_MT?'제목 없는 스프레드시트':'제목 없는 문서',mimeType:mime,parents:[did]})});
   (gf.files[did]=gf.files[did]||[]).unshift(gItem(f));cacheGF();const fo=S.folders.find(x=>x.did===did);if(fo)fo.open=true;openG(f.id,did);
   setTimeout(()=>{const t=$('#gttl');if(t){t.focus();t.select()}},50);toast(`Google ${mime===SHEET_MT?'시트':'문서'}를 만들었어요! ✨`)}
@@ -1971,7 +1992,7 @@ function folderHTML(fo){const fs=S.files.filter(f=>f.folder===fo.id),gs2=gItems(
   <div class="fnode ${fo.open?'open':'closed'}" style="--fc:${fColor(fo)}">
    <div class="row" data-act="toggle" data-id="${esc(fo.id)}" data-folder="${esc(fo.id)}" data-fdrag="${esc(fo.id)}" draggable="true" role="button" tabindex="0">
     ${ic('chev','i chev')}<span class="femo" data-act="femoji" data-id="${esc(fo.id)}" title="이모지 바꾸기">${fo.emoji?esc(fo.emoji):ic('folder')}</span><span class="t fname">${esc(fo.name)}</span><span class="n">${fCount(fo)}</span>
-    <span class="ren sub" data-act="subfolder" data-id="${esc(fo.id)}" title="하위 폴더 만들기" aria-label="하위 폴더 만들기">${ic('plus')}</span>
+    <span class="ren sub" data-act="fadd" data-id="${esc(fo.id)}" title="이 폴더에 새로 만들기 (폴더·노트)" aria-label="새로 만들기">${ic('plus')}</span>
     <span class="ren" data-act="fmenu" data-id="${esc(fo.id)}" title="폴더 메뉴 (하위 폴더·새 문서·이름·삭제)" style="display:grid;color:var(--mute)">${ic('dots')}</span>
    </div>
    ${fo.open?`<div class="files">${kids.map(folderHTML).join('')}${gs2.map(it=>gRow(it,fo.did)).join('')}${fs.map(fileRow).join('')}${fs.length+gs2.length+kids.length?'':'<div class="none">비어 있어요 · 파일을 끌어다 놓기</div>'}</div>`:''}
@@ -2086,6 +2107,12 @@ function openFMenu(btn,id){closeFMenu();const fo=S.folders.find(x=>x.id===id);if
  m.innerHTML=`<button data-act="fmsub" data-id="${esc(id)}">📂 하위 폴더 만들기</button><div class="fmrow"><span>새로 만들기</span>${[['doc','📝 문서'],['sheet','📊 시트'],['outline','🗂 아웃라인'],['mind','🧠 마인드맵'],['kanban','📌 칸반']].map(([t,l])=>`<button data-act="fmnew" data-id="${esc(id)}" data-t="${t}">${l}</button>`).join('')}</div>
   <div class="fmrow"><span>폴더 색</span>${FCOL.map(c=>`<button class="fmsw${fColor(fo)===c?' on':''}" data-act="fmcol" data-id="${esc(id)}" data-c="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join('')}</div><button data-act="fmren" data-id="${esc(id)}">✏️ 이름 바꾸기</button><button data-act="fmemo" data-id="${esc(id)}">😊 이모지 바꾸기</button><button data-act="fmdel" data-id="${esc(id)}" class="del">🗑 폴더 삭제 (파일은 위 폴더로)</button>`;
  document.body.appendChild(m);const W=m.offsetWidth,H=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-W-8,r.right-W))+'px';m.style.top=(r.bottom+H+8>innerHeight?Math.max(8,r.top-H-4):r.bottom+4)+'px'}
+function openFAdd(btn,id){closeFMenu();const fo=S.folders.find(x=>x.id===id);if(!fo)return;const r=btn.getBoundingClientRect(),m=document.createElement('div');m.className='fmenu fadd';m.id='fmenu';m.dataset.add=id;
+ const it=(a,t,l,d)=>`<button data-act="${a}" data-id="${esc(id)}"${t?` data-t="${t}"`:''}><span class="fai">${l.split(' ')[0]}</span><span><b>${l.split(' ').slice(1).join(' ')}</b>${d?`<small>${d}</small>`:''}</span></button>`;
+ m.innerHTML=`<div class="fah">「${esc(fo.name)}」에 새로 만들기</div>${it('fmsub','','📂 하위 폴더','폴더 안에 폴더')}<div class="fasep"></div>
+  ${it('fmnew','doc','📝 문서','글·회의록·계획서')}${it('fmnew','outline','🗂 아웃라인','할 일·목록 정리')}${it('fmnew','sheet','📊 시트','표·계산')}${it('fmnew','kanban','📌 칸반','진행 상황 관리')}${it('fmnew','mind','🧠 마인드맵','생각 펼치기')}${it('fmnew','annot','✏️ 주석','캡처에 표시하기')}
+  ${gReady()?`<div class="fasep"></div>${it('fmgnew','gdoc','📄 구글 문서','드라이브에 저장')}${it('fmgnew','gsheet','📗 구글 시트','드라이브에 저장')}`:''}`;
+ document.body.appendChild(m);const W=m.offsetWidth,H=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-W-8,r.left-20))+'px';m.style.top=(r.bottom+H+8>innerHeight?Math.max(8,innerHeight-H-8):r.bottom+4)+'px'}
 function closeFMenu(){const m=$('#fmenu');if(m)m.remove()}
 function toggleFav(){if(S.cur.kind==='file'){const f=file(S.cur.id);if(!f)return;f.fav=!f.fav;touch(f);toast(f.fav?'즐겨찾기에 넣었어요 ⭐':'즐겨찾기에서 뺐어요')}
  else if(S.cur.kind==='gfile'){const c=S.cur;S.favG=S.favG||[];const i=S.favG.findIndex(x=>x.id===c.id);if(i>=0){S.favG.splice(i,1);toast('즐겨찾기에서 뺐어요')}else{S.favG.unshift({id:c.id,did:c.did,name:c.name,mime:c.mime});toast('즐겨찾기에 넣었어요 ⭐')}save()}
@@ -2305,7 +2332,7 @@ function mSaveNew(){if(!mNew)return;const title=($('#mnT')||{}).value||'',body=(
  if(!title.trim()&&!body.trim()&&!(items&&items.length)&&!(mNew.imgs&&mNew.imgs.length)){mNew=null;renderMemos();return}
  memos().unshift({id:uid(),title:title.trim(),body:body,items:items?items.map(t=>({t,done:false})):null,imgs:mNew.imgs||[],color:'def',pin:false,created:Date.now(),at:Date.now()});mNew=null;save();renderMemos();toast('메모 저장! 💡')}
 function mFind(id){return memos().find(m=>m.id===id)}
-function mDelete(id){const m=mFind(id);if(!m)return;S.memos=memos().filter(x=>x!==m);(S.memoDel=S.memoDel||[]).push(id);if(S.memoDel.length>500)S.memoDel=S.memoDel.slice(-500);save();renderMemos();toast('메모를 지웠어요')}
+function mDelete(id){const m=mFind(id);if(!m)return;trashMemo(m);S.memos=memos().filter(x=>x!==m);(S.memoDel=S.memoDel||[]).push(id);if(S.memoDel.length>500)S.memoDel=S.memoDel.slice(-500);save();renderMemos();toast('메모를 휴지통으로 옮겼어요 🗑')}
 function mColorPop(btn,id){const old=$('#mcpop');if(old)old.remove();const r=btn.getBoundingClientRect(),p=document.createElement('div');p.id='mcpop';p.className='mcpop';
  p.innerHTML=Object.keys(MC).map(k=>`<button data-act="mcset" data-id="${esc(id)}" data-c="${k}" title="${MC[k][0]}" style="background:${MC[k][1]}"></button>`).join('');document.body.appendChild(p);p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left-80))+'px';p.style.top=(r.top-p.offsetHeight-6>8?r.top-p.offsetHeight-6:r.bottom+6)+'px'}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset||{};
@@ -2551,12 +2578,39 @@ function scrollSnap(){const m=$('#main');if(!m)return null;const out=[];m.queryS
 function scrollRestore(sn){if(!sn||sn.kind!==S.cur.kind||sn.id!==S.cur.id)return;const m=$('#main');if(!m)return;const map=new Map(sn.out.map(o=>[o.k,o]));
  m.querySelectorAll('*').forEach(el=>{const b=el.closest('[data-bid]'),o=map.get((b?b.dataset.bid:'')+'|'+el.className+'|'+(el.id||''));if(o){el.scrollTop=o.t;el.scrollLeft=o.l;map.delete(o.k)}})}
 {const _rm=renderMain;let last='';renderMain=function(){const key=S.cur.kind+'|'+(S.cur.id||''),sn=last===key?scrollSnap():null;_rm.apply(this,arguments);last=key;scrollRestore(sn)}}
+/* ---------- v33: 휴지통 (자동으로 비우지 않음) + 매일 자동 백업 ---------- */
+const trash=()=>(S.trash=S.trash||[]);
+function trashFile(f){const o=Object.assign({},f);(CK[f.type]||[]).forEach(k=>delete o[k]);trash().unshift({kind:'file',delAt:Date.now(),f:o});S.files=S.files.filter(x=>x!==f)}
+function trashMemo(m){trash().unshift({kind:'memo',delAt:Date.now(),m:JSON.parse(JSON.stringify(m))})}
+async function idbGet(id){try{const db=await idb();return await new Promise((res,rej)=>{const r=db.transaction('c').objectStore('c').get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){return null}}
+async function trashRestore(i){const t=trash()[i];if(!t)return;
+ if(t.kind==='memo'){const m=Object.assign({},t.m,{id:uid(),at:Date.now()});memos().unshift(m);trash().splice(i,1);save();renderMain();toast('메모를 되살렸어요 💡');return}
+ const f=Object.assign({},t.f);let c=await idbGet(f.id);
+ if(!c&&f.xid&&gReady()){try{c=parseC(f,await gfetch(`${DAPI}/files/${encodeURIComponent(f.xid)}?alt=media`))}catch(e){}}
+ if(!c&&CK[f.type]){toast('내용을 불러오지 못했어요 · 구글 연결 후 다시 눌러주세요');return}
+ Object.assign(f,c||{});delete f.lz;if(f.folder&&!S.folders.some(x=>x.id===f.folder))f.folder='';S.files.unshift(f);trash().splice(i,1);touch(f);S.cur={kind:'file',id:f.id};render();toast(`「${f.title||'제목 없음'}」을 되살렸어요 ♻️`)}
+function trashPurge(i){const t=trash()[i];if(!t)return;if(t.kind==='file'&&t.f.xid)(S.gone=S.gone||[]).push(t.f.xid);trash().splice(i,1);save();renderMain();toast('영구 삭제했어요')}
+function renderTrash(){const m=$('#main'),L=trash(),W=d=>{const x=new Date(d);return`${x.getFullYear()}.${x.getMonth()+1}.${x.getDate()} ${pad(x.getHours())}:${pad(x.getMinutes())}`};
+ m.innerHTML=`<div class="top"><button class="ib" data-act="openside" aria-label="메뉴" style="${innerWidth>760&&!document.body.classList.contains('sc')?'display:none':''}">${ic('menu')}</button><div class="crumb">🗑 휴지통</div><div class="sp"></div></div>
+ <div class="scroll"><div class="wrap"><h1 class="ttl" style="margin-bottom:4px">🗑 휴지통</h1><p class="hint" style="margin:0 0 16px">지운 문서와 메모는 <b>저절로 사라지지 않고</b> 여기에 계속 남아요. 「되살리기」로 언제든 원래대로 돌릴 수 있어요.</p>
+ ${L.length?`<div class="trl">${L.map((t,i)=>{const isM=t.kind==='memo',ti=isM?(t.m.title||String(t.m.body||'').split('\n')[0]||'메모'):(t.f.title||'제목 없음');return`<div class="trr"><span class="tri">${isM?'💡':ic(t.f.type==='doc'?'note':t.f.type==='sheet'?'tbl':t.f.type==='link'?'lnk':t.f.type)}</span><div class="trt"><b>${esc(ti)}</b><small>${isM?'메모':esc((T[t.f.type]||{}).n||t.f.type)} · ${W(t.delAt)} 삭제</small></div><button class="btn2" data-act="trres" data-i="${i}">♻️ 되살리기</button><button class="btn2 trdel" data-act="trdel" data-i="${i}" title="영구 삭제">영구 삭제</button></div>`}).join('')}</div>`:'<div class="none" style="padding:30px 0;text-align:center">휴지통이 비어 있어요 ✨</div>'}
+ <div class="trbk"><b>💾 자동 백업</b><p>하루에 한 번, 모든 문서·대시보드·메모를 통째로 구글 드라이브 「모아 노트/백업」 폴더에 저장해요. 최근 30일은 매일, 그 전은 <b>매달 1일 백업을 평생</b> 보관해요.</p><p>마지막 백업: <b>${SET.lastBk?esc(SET.lastBk):'아직 없음 (구글 연결 후 자동 저장)'}</b></p><button class="btn" data-act="bknow">지금 백업하기</button></div></div></div>`}
+async function backupNow(manual){if(!gReady()){if(manual)toast('구글 연결 후 백업할 수 있어요');return}
+ try{await ensureFolder();let bf=SET.bkFolder;if(bf){try{const x=await gfetch(`${DAPI}/files/${encodeURIComponent(bf)}?fields=id,trashed`);if(x.trashed)bf=''}catch(e){bf=''}}
+  if(!bf){const hit=(await dFind(`name='백업' and ${dq(drv.folder)} in parents and mimeType='${FOLDER_MT}'`))[0];bf=hit?hit.id:(await dCreate({name:'백업',mimeType:FOLDER_MT,parents:[drv.folder]})).id;SET.bkFolder=bf}
+  const name=`모아노트 백업 ${TODAY}.json`,body=JSON.stringify({v:1,at:new Date().toISOString(),data:S}),ex=(await dFind(`name=${dq(name)} and ${dq(bf)} in parents`))[0];
+  if(ex)await dUpdate(ex.id,body,'application/json');else await dCreate({name,parents:[bf],mimeType:'application/json'},body,'application/json');
+  SET.lastBk=TODAY;saveSet();if(manual){toast('백업했어요! 드라이브 「모아 노트/백업」에 있어요 💾');if(S.cur.kind==='trash')renderMain()}
+  const old=await gfetch(`${DAPI}/files?pageSize=400&fields=${encodeURIComponent('files(id,name)')}&q=${encodeURIComponent(`${dq(bf)} in parents and trashed=false`)}`),lim=new Date(TODAY+'T00:00');lim.setDate(lim.getDate()-30);const L=iso(lim);
+  for(const f of (old&&old.files)||[]){const m=String(f.name).match(/(\d{4}-\d{2}-\d{2})/);if(m&&m[1]<L&&!m[1].endsWith('-01'))await gfetch(`${DAPI}/files/${encodeURIComponent(f.id)}?fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})}).catch(()=>{})}}
+ catch(e){if(manual)toast('백업하지 못했어요 🥲 잠시 후 다시 눌러주세요')}}
+function backupAuto(){if(gReady()&&SET.lastBk!==TODAY&&booted&&!backupAuto.busy){backupAuto.busy=true;backupNow(false).finally(()=>{backupAuto.busy=false})}}
 /* ---------- connection lifecycle ---------- */
 let polling=false;
 let firstPull=null;
-function afterConnect(){if(!booted){bootP.then(afterConnect);return}if(!SET.gEmail)gfetch(`${DAPI}/about?fields=${encodeURIComponent('user(emailAddress)')}`).then(r=>{const m=r&&r.user&&r.user.emailAddress;if(m){SET.gEmail=m;saveSet()}}).catch(()=>{});syncUI();renderRight();firstPull=firstPull||pull();firstPull.then(()=>{loadGFiles();schAuto()});loadCal();loadTasks();if(S.cur.kind==='gfile')renderMain();if(polling)return;polling=true;
+function afterConnect(){if(!booted){bootP.then(afterConnect);return}if(!SET.gEmail)gfetch(`${DAPI}/about?fields=${encodeURIComponent('user(emailAddress)')}`).then(r=>{const m=r&&r.user&&r.user.emailAddress;if(m){SET.gEmail=m;saveSet()}}).catch(()=>{});syncUI();renderRight();firstPull=firstPull||pull();firstPull.then(()=>{loadGFiles();schAuto();setTimeout(backupAuto,15000)});loadCal();loadTasks();if(S.cur.kind==='gfile')renderMain();if(polling)return;polling=true;
  setInterval(()=>{if(document.visibilityState==='visible'&&gReady()&&!drv.dirty)pull()},20000);
- setInterval(()=>{if(document.visibilityState==='visible'&&gReady()){loadCal();loadTasks();loadGFiles();schAuto()}},60000);
+ setInterval(()=>{if(document.visibilityState==='visible'&&gReady()){loadCal();loadTasks();loadGFiles();schAuto();backupAuto()}},60000);
  document.addEventListener('visibilitychange',()=>{if(!gReady())return;if(document.visibilityState==='hidden'){if(drv.dirty){clearTimeout(syncT);push()}}else{if(!drv.dirty)pull();loadCal();loadTasks()}});
  addEventListener('focus',()=>{if(!gReady())return;if(!drv.dirty)pull();loadGFiles()})}
 function connectNow(){gConnect().then(()=>{afterConnect();toast('Google 연결 완료! ☁️📅✅')}).catch(e=>toast(e.message))}
@@ -2578,9 +2632,9 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v32';
+const APP_VER='v34';
 function sideToggle(c){document.body.classList.toggle('sc',c);SET.sideC=c;saveSet();renderMain();if(c)toast('메뉴를 접었어요 · 왼쪽 위 ☰ 또는 ⌘\\ 로 다시 펼쳐요')}
-function cidShow(){const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
+function cidShow(){const bi=$('#bkInfo');if(bi)bi.textContent='매일 자동 백업 · 마지막: '+(SET.lastBk||'아직 없음')+' · 지운 문서·메모는 휴지통에 평생 보관';const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
 function openSettings(){closeModal();setTimeout(cidShow,0);$('#sCid').value=clientId();$('#sKey').value=apiKey();$('#sModel').value=SET.model||'';$('#sGem').value=gemKey();$('#sGModel').value=SET.gModel||'';aiSegUI();
  $('#gst').textContent=gReady()?'연결됨 · 드라이브, 캘린더, Tasks를 쓰고 있어요':clientId()?'아직 연결 안 됨 · 아래 버튼을 눌러 로그인해요':'Client ID를 넣고 연결해요 (README 참고)';
  const su=$('#sUse');su.textContent=`문서 ${S.files.filter(f=>CK[f.type]).length}개 · 드라이브 「모아 노트」 폴더에 문서마다 파일 하나씩 저장돼요`;try{navigator.storage.estimate().then(e=>{su.textContent+=` · 이 기기 사용량 ${(e.usage/1048576).toFixed(1)}MB / ${Math.round(e.quota/1048576).toLocaleString()}MB`})}catch(e){}
@@ -2836,6 +2890,8 @@ document.addEventListener('click',e=>{
  if(a==='rename'){e.stopPropagation();startRename(id);return}
  if(a==='femoji'){e.stopPropagation();openFemo(id);return}
  if(a==='subfolder'||a==='fmsub'){e.stopPropagation();closeFMenu();newFolder(id);return}
+ if(a==='fadd'){e.stopPropagation();if($('#fmenu')&&$('#fmenu').dataset.add===id)closeFMenu();else openFAdd(b,id);return}
+ if(a==='fmgnew'){e.stopPropagation();closeFMenu();const fo=S.folders.find(x=>x.id===id);if(fo)fo.open=true;gNew(b.dataset.t,id);return}
  if(a==='fmenu'){e.stopPropagation();if($('#fmenu')&&$('#fmenu').dataset.id===id)closeFMenu();else openFMenu(b,id);return}
  if(a==='fmcol'){e.stopPropagation();const fo=S.folders.find(x=>x.id===id);if(fo){fo.color=b.dataset.c;save();renderSide()}closeFMenu();return}
  if(a==='fmren'){e.stopPropagation();closeFMenu();startRename(id);return}
@@ -2882,10 +2938,10 @@ document.addEventListener('click',e=>{
   i2task:()=>{const i=S.ideas.find(x=>x.id===id);addTask(i.text.split('\n')[0],TODAY);S.ideas=S.ideas.filter(x=>x!==i);save();render();toast('할 일에 추가했어요')},
   idel:()=>{S.ideas=S.ideas.filter(x=>x.id!==id);save();renderSide();renderMain()},
   delfile:()=>{const f=file(S.cur.id);if(!b.dataset.sure){b.dataset.sure=1;b.style.color='var(--acc)';toast('한 번 더 누르면 삭제돼요');setTimeout(()=>{delete b.dataset.sure;b.style.color=''},2500);return}
-   if(f.xid)(S.gone=S.gone||[]).push(f.xid);S.files=S.files.filter(x=>x!==f);S.cur={kind:'file',id:(S.files[0]||{}).id};save();render();toast('삭제했어요 · 드라이브 휴지통에서 되살릴 수 있어요')},
+   trashFile(f);S.cur={kind:'home'};save();render();toast('휴지통으로 옮겼어요 🗑 언제든 되살릴 수 있어요')},
   sel:()=>{sel=b.dataset.d;renderRight()},mo:()=>{mo+=+b.dataset.v;renderRight();if(gReady())loadCal()},
   calallow:()=>{gcal.state='off';connectNow()},
-  tdone:()=>toggleTask(id),
+  tdone:()=>toggleTask(id),trashview:()=>{S.cur={kind:'trash'};save();render();if(innerWidth<=760)document.body.classList.remove('sl')},trres:()=>trashRestore(+b.dataset.i),trdel:()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 지울까요?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='영구 삭제'}},3000);return}trashPurge(+b.dataset.i)},bknow:()=>backupNow(true),
   oimgadd:()=>pickImg('o',id),oimgtool:()=>{const f=file(S.cur.id),x=oFocused(f)||(f.items.at(-1)||{}).id;if(x)pickImg('o',x);else toast('항목을 먼저 만들어주세요')},oimgview:()=>{const f=file(S.cur.id),o=f&&f.items.find(x=>x.id===id);if(o)lightbox(o.imgs[+b.dataset.j],o.text||f.title)},oimgdel:()=>{const f=file(S.cur.id),o=f&&f.items.find(x=>x.id===id);if(o){o.imgs.splice(+b.dataset.j,1);if(o.iw)o.iw.splice(+b.dataset.j,1);oRefresh(f,id)}},
   roimgview:()=>{const f=rnF(),o=f&&f.items.find(x=>x.id===id);if(o)lightbox(o.imgs[+b.dataset.j],o.text||f.title)},roimgdel:()=>{const f=rnF(),o=f&&f.items.find(x=>x.id===id);if(o){o.imgs.splice(+b.dataset.j,1);if(o.iw)o.iw.splice(+b.dataset.j,1);roRefresh(f,id)}},
   mimgadd:()=>pickImg('m',id),mimgview:()=>{const m=mFind(id);if(m)lightbox(m.imgs[+b.dataset.j],m.title)},mimgdel:()=>{const m=mFind(id);if(m){m.imgs.splice(+b.dataset.j,1);if(m.iw)m.iw.splice(+b.dataset.j,1);mTouch(m);renderMemos()}},
