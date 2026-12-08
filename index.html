@@ -1190,6 +1190,12 @@ function renderMain(){if(!booted)return;if(S.cur.kind==='trash'){renderTrash();r
  if(same){const pg=$('.page');if(pg)pg.scrollTop=sv.p||0;if($('.kb'))$('.kb').scrollLeft=sv.k||0;if($('#mm')){$('#mm').scrollLeft=sv.ml||0;$('#mm').scrollTop=sv.mt||0}}
  m.dataset.fid=f.id;
 }
+/* v44 타자 속도: 글자마다 문서 전체를 저장하지 않고, 손을 멈추면(0.35초) 한 번에 저장 */
+let edQ=null;
+function edQueue(el,fid){if(edQ&&(edQ.el!==el||edQ.fid!==fid))edFlush();clearTimeout(edQ&&edQ.t);edQ={el,fid,t:setTimeout(edFlush,350)};const s=$('#saved');if(s&&!el.dataset.rdoc)s.textContent='입력 중…'}
+function edFlush(){if(!edQ)return;const q=edQ;edQ=null;clearTimeout(q.t);const f=file(q.fid);if(!f)return;const h=q.el.innerHTML;if(h!==f.body){f.body=h;touch(f)}if(!q.el.dataset.rdoc)docWords()}
+addEventListener('beforeunload',()=>edFlush());addEventListener('pagehide',()=>edFlush());document.addEventListener('visibilitychange',()=>{if(document.hidden)edFlush()});
+document.addEventListener('focusout',e=>{if(edQ&&e.target===edQ.el)edFlush()},true);
 function touch(f){delete f.lz;f.updated=Date.now();const s=$('#saved');if(s)s.textContent='방금 저장됨';save()}
 
 /* ---------- right ---------- */
@@ -1365,7 +1371,7 @@ async function syncIdx(){await findIdx();
 async function pull(){if(!gReady()||drv.busy)return;drv.busy=true;syncUI('busy');
  try{await ensureFolder().catch(async e=>{if(e.status===404){drv.folder=null;return ensureFolder()}throw e});await syncIdx();drv.at=Date.now();syncUI('ok','')}
  catch(e){syncErr(e)}finally{drv.busy=false;if(drv.dirty&&drv.state!=='err')schedulePush(800)}}
-async function push(){if(!gReady()||drv.busy||!drv.dirty)return;drv.busy=true;syncUI('busy');const n=drv.n;
+async function push(){edFlush();if(!gReady()||drv.busy||!drv.dirty)return;drv.busy=true;syncUI('busy');const n=drv.n;
  try{stampKeys();await ensureFolder();await syncIdx();await ensureFolderMap();
   for(const x of (S.gone||[]).slice()){try{await gfetch(`${DAPI}/files/${encodeURIComponent(x)}?fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){if(e.status!==404&&e.status!==403)throw e}S.gone=(S.gone||[]).filter(y=>y!==x)}
   const pend=S.files.filter(pendF);for(let i=0;i<pend.length;i+=3)await Promise.all(pend.slice(i,i+3).map(upFile));
@@ -2216,7 +2222,7 @@ const rNoteId=()=>{const id=SET.rnote;return file(id)?id:(rPins()[0]||'')};
 function openRight(id){if(!file(id))return;SET.rnote=id;saveSet();setTab('note');if(innerWidth<=1100)document.body.classList.add('sr');toast('오른쪽에 열었어요 👉')}
 function rPinToggle(id){const P=rPins(),i=P.indexOf(id);if(i>=0){P.splice(i,1);toast('고정을 풀었어요')}else{P.push(id);toast('오른쪽에 고정했어요 📌')}save();renderRNote();if(S.cur.kind==='file')renderMain()}
 function rIcon(f){return ic(f.type==='doc'?'note':f.type==='sheet'?'tbl':f.type==='link'?'lnk':f.type)}
-function renderRNote(){const box=$('#rNote');if(!box||rtab!=='note')return;const id=rNoteId(),f=file(id),P=rPins();
+function renderRNote(){edFlush();const box=$('#rNote');if(!box||rtab!=='note')return;const id=rNoteId(),f=file(id),P=rPins();
  const a=document.activeElement;if(a&&box.contains(a)&&(a.isContentEditable||/INPUT|TEXTAREA/.test(a.tagName))&&box.dataset.fid===id)return;
  box.dataset.fid=id||'';
  const chips=`<div class="rnchips">${P.map(pid=>{const pf=file(pid);return`<button class="rnc${pid===id?' on':''}" data-act="rnsel" data-id="${esc(pid)}" title="${esc(pf.title||'제목 없음')}">📌 ${esc(pf.title||'제목 없음')}</button>`}).join('')}${id&&!P.includes(id)?`<button class="rnc on tmp" data-act="rnsel" data-id="${esc(id)}">${esc(f.title||'제목 없음')}</button>`:''}<button class="rnc add" data-act="rnpick" title="노트 고르기">+ 노트</button></div>`;
@@ -2240,7 +2246,7 @@ function rnRe(){if(rtab!=='note')return;const n=$('#rNote');if(n)delete n.datase
 function roRefresh(f,id,caret){touch(f);delete $('#rNote').dataset.fid;renderRNote();if(S.cur.kind==='file'&&S.cur.id===f.id)renderMain();const el=document.querySelector(`[data-ro="${id}"]`);if(el){el.focus();const p=caret??el.value.length;try{el.setSelectionRange(p,p)}catch(e){}}}
 let rnSync=null;const rnLater=()=>{clearTimeout(rnSync);rnSync=setTimeout(()=>{if(rtab==='note')renderRNote()},700)};
 document.addEventListener('input',e=>{const t=e.target;
- if(t.dataset&&t.dataset.rdoc){const f=file(t.dataset.rdoc);if(f){f.body=t.innerHTML;touch(f)}return}
+ if(t.dataset&&t.dataset.rdoc){edQueue(t,t.dataset.rdoc);return}
  if(t.dataset&&t.dataset.rnttl){const f=file(t.dataset.rnttl);if(f){f.title=t.value;touch(f);const r=document.querySelector(`.side [data-id="${f.id}"] .t`);if(r)r.textContent=t.value||'제목 없음'}return}
  if(t.dataset&&t.dataset.ro){const f=rnF(),o=f&&f.items.find(x=>x.id===t.dataset.ro);if(o){o.text=t.value;touch(f)}return}
  if(rtab==='note'&&S.cur.kind==='file'&&S.cur.id===rNoteId()&&t.closest&&t.closest('#main'))rnLater()});
@@ -2650,7 +2656,7 @@ document.addEventListener('keydown',e=>{const t=e.target;if(!t.closest||!t.close
 function scrollSnap(){const m=$('#main');if(!m)return null;const out=[];m.querySelectorAll('*').forEach(el=>{if(el.scrollTop>0||el.scrollLeft>0){const b=el.closest('[data-bid]');out.push({k:(b?b.dataset.bid:'')+'|'+el.className+'|'+(el.id||''),t:el.scrollTop,l:el.scrollLeft,top:!b})}});return{kind:S.cur.kind,id:S.cur.id,out}}
 function scrollRestore(sn){if(!sn||sn.kind!==S.cur.kind||sn.id!==S.cur.id)return;const m=$('#main');if(!m)return;const map=new Map(sn.out.map(o=>[o.k,o]));
  m.querySelectorAll('*').forEach(el=>{const b=el.closest('[data-bid]'),o=map.get((b?b.dataset.bid:'')+'|'+el.className+'|'+(el.id||''));if(o){el.scrollTop=o.t;el.scrollLeft=o.l;map.delete(o.k)}})}
-{const _rm=renderMain;let last='';renderMain=function(){const key=S.cur.kind+'|'+(S.cur.id||''),sn=last===key?scrollSnap():null;_rm.apply(this,arguments);last=key;scrollRestore(sn)}}
+{const _rm=renderMain;let last='';renderMain=function(){edFlush();const key=S.cur.kind+'|'+(S.cur.id||''),sn=last===key?scrollSnap():null;_rm.apply(this,arguments);last=key;scrollRestore(sn)}}
 /* ---------- v33: 휴지통 (자동으로 비우지 않음) + 매일 자동 백업 ---------- */
 const trash=()=>(S.trash=S.trash||[]);
 function trashFile(f){const o=Object.assign({},f);(CK[f.type]||[]).forEach(k=>delete o[k]);trash().unshift({kind:'file',delAt:Date.now(),f:o});S.files=S.files.filter(x=>x!==f)}
@@ -2706,7 +2712,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v43';
+const APP_VER='v44';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
@@ -3104,7 +3110,6 @@ document.addEventListener('input',e=>{
  if(t.dataset&&t.dataset.lc){const v=$('#fval');if(v)v.textContent=t.value;return}
  if(t.dataset&&t.dataset.tt){const [d,i]=t.dataset.tt.split(',').map(Number);S.tt.days[d]=S.tt.days[d]||[];S.tt.days[d][i]=t.value;save();return}
  if(t.dataset&&t.dataset.ttp){const [i,k]=t.dataset.ttp.split(',');S.tt.periods[+i][k]=t.value;save();return}
- if(t.id==='ed'){docWords()}
  if(t.id==='pkIn'){clearTimeout(pickT);pickT=setTimeout(pickSearch,300);return}
  if(t.id==='sKey'){SET.anthropicKey=t.value.trim();saveSet();return}
  if(t.id==='sModel'){SET.model=t.value.trim();saveSet();return}
@@ -3115,7 +3120,7 @@ document.addEventListener('input',e=>{
  if(t.id==='askIn'){t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px';return}
  if(!f)return;
  if(t.id==='ttl'){f.title=t.value;touch(f);const r=document.querySelector(`.side [data-id="${f.id}"] .t`);if(r)r.textContent=t.value||'제목 없음'}
- else if(t.id==='ed'){f.body=t.innerHTML;touch(f)}
+ else if(t.id==='ed'){edQueue(t,f.id)}
  else if(t.dataset.k){f.cells[t.dataset.k]=t.value;touch(f)}
  else if(t.dataset.o){const o=f.items.find(x=>x.id===t.dataset.o);if(o){o.text=t.value;touch(f)}}
  else if(t.dataset.m){const n=f.nodes.find(x=>x.id===t.dataset.m);if(n){n.text=t.value;touch(f);mmPlace()}}
