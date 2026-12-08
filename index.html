@@ -1808,7 +1808,7 @@ function docBody(f){const s=(c,l,t)=>`<button data-cmd="${c}" title="${t}" aria-
   ${s('justifyLeft','⇤','왼쪽 정렬')}${s('justifyCenter','↔','가운데 정렬')}${s('justifyRight','⇥','오른쪽 정렬')}${s('justifyFull','☰','양쪽 정렬')}<i class="sp"></i>
   ${s('ol','1.','번호 목록')}${s('ul','•','글머리 목록')}${s('check','☑','체크리스트')}${s('outdent','⇠','내어쓰기')}${s('indent','⇢','들여쓰기')}<i class="sp"></i>
   ${s('table','▦','표 넣기')}<label class="sclr" title="이미지 넣기">${ic('import')}<input type="file" accept="image/*" data-dimg="1"></label>${s('hr','—','구분선')}${s('removeFormat','⌫','서식 지우기')}
-  <i class="sp"></i><span class="dpre">${[1,2,3].map(n=>`<button data-act="dpre" data-n="${n}" title="스타일 ${n} (Ctrl+${n})">${esc((dStyles()[n-1].bul||'')+' '+n)}</button>`).join('')}<button data-act="dpre" data-n="0" title="스타일 지우기 (Ctrl+0)">본문</button><button data-act="dstyles" title="Ctrl+1/2/3 스타일 정하기">⚙ 스타일</button></span>
+  <i class="sp"></i><span class="dpre">${[1,2,3].map(n=>`<button data-act="dpre" data-n="${n}" title="스타일 ${n} (Ctrl+${n})">${esc((dStyles()[n-1].bul||'')+' '+n)}</button>`).join('')}<button data-act="dpre" data-n="0" title="스타일 지우기 (Ctrl+0)">본문</button><button data-act="dstyles" title="Ctrl+1/2/3 스타일 정하기">⚙ 스타일</button><button data-act="dclean" title="한글·워드·웹에서 붙여 넣은 숨은 서식을 지워서 문서를 가볍고 빠르게 (모양은 그대로)">🧹 가볍게</button></span>
   <input class="lnk" id="lnkIn" placeholder="링크 주소 붙여넣고 Enter" hidden></div>
  ${ttoolHTML()}<div class="docpage"><div class="ed" id="ed" contenteditable="true" spellcheck="false">${f.body||''}</div></div>`}
 let edRange=null;
@@ -2712,10 +2712,31 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v44';
+const APP_VER='v45';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
+/* v45 붙여 넣은 숨은 서식 정리 */
+const KEEPCSS=/^(color|background|background-color|font-weight|font-style|font-size|font-family|text-decoration[a-z-]*|text-align|vertical-align|border[a-z-]*|width|height|aspect-ratio|padding-left|margin-left|line-height|white-space)$/;
+const KEEPCLS=new Set(['check','done','dtbl']);
+function cleanHTML(html){const doc=new DOMParser().parseFromString('<body>'+html+'</body>','text/html'),b=doc.body;
+ const walker=doc.createTreeWalker(b,NodeFilter.SHOW_COMMENT);const cm=[];while(walker.nextNode())cm.push(walker.currentNode);cm.forEach(n=>n.remove());
+ b.querySelectorAll('script,style,meta,link,title,xml,head').forEach(n=>n.remove());
+ [...b.querySelectorAll('*')].forEach(el=>{const tg=el.tagName.toLowerCase();if(tg.includes(':')){el.replaceWith(...el.childNodes);return}
+  [...el.attributes].forEach(a=>{const n=a.name.toLowerCase();
+   if(n==='style'){const keep=a.value.split(';').map(x=>{const i=x.indexOf(':');return i<0?null:[x.slice(0,i).trim().toLowerCase(),x.slice(i+1).trim()]}).filter(x=>x&&x[1]&&KEEPCSS.test(x[0])&&!/^(initial|normal|inherit)$/i.test(x[1])&&!/mso-/i.test(x[1])).map(x=>x[0]+':'+x[1]);
+    if(keep.length)el.setAttribute('style',keep.join(';'));else el.removeAttribute('style');return}
+   if(n==='class'){const c=a.value.split(/\s+/).filter(x=>KEEPCLS.has(x));if(c.length)el.setAttribute('class',c.join(' '));else el.removeAttribute('class');return}
+   if(/^(href|src|colspan|rowspan|alt|data-[a-z0-9-]+|width|height|align|valign|bgcolor|color|face|size)$/.test(n)&&!(n==='src'&&/^file:/i.test(a.value)))return;el.removeAttribute(n)});
+  if(tg==='img'&&!el.getAttribute('src'))el.remove()});
+ for(let k=0;k<3;k++)[...b.querySelectorAll('span,font')].forEach(el=>{if(!el.attributes.length)el.replaceWith(...el.childNodes)});
+ b.querySelectorAll('table').forEach(t=>{if(!t.classList.contains('dtbl'))t.classList.add('dtbl')});
+ return b.innerHTML.replace(/\u00a0{2,}/g,m=>m)}
+function docClean(){edFlush();const ed=$('#ed'),f=curFile();if(!ed||!f)return;const before=ed.innerHTML.length,h=cleanHTML(ed.innerHTML),after=h.length;
+ if(before-after<200){toast('이미 가벼운 문서예요 ✨');return}ed.innerHTML=h;f.body=h;touch(f);docWords();toast(`숨은 서식을 정리했어요 🧹 ${(before/1024).toFixed(0)}KB → ${(after/1024).toFixed(0)}KB`)}
+document.addEventListener('paste',e=>{const ed=e.target.closest&&e.target.closest('#ed,.rned');if(!ed||!e.clipboardData)return;const html=e.clipboardData.getData('text/html');if(!html)return;
+ if(/<img[^>]+src=["']?file:/i.test(html)&&[...e.clipboardData.items].some(x=>/^image\//.test(x.type)))return;
+ const frag=html.replace(/^[\s\S]*<!--StartFragment-->/,'').replace(/<!--EndFragment-->[\s\S]*$/,'');e.preventDefault();document.execCommand('insertHTML',false,cleanHTML(frag))},true);
 function fullToggle(){const f=curFile();if(!f)return;f.full=!f.full;S.savedAt=Date.now();save();renderMain();toast(f.full?'전체 너비로 넓혔어요 ↔':'기본 너비로 돌아왔어요')}
 function rightToggle(c){document.body.classList.toggle('rc',c);SET.rightC=c;saveSet();renderMain();if(c)toast('오른쪽 메뉴를 접었어요 · 오른쪽 위 📅 또는 ⌘/ 로 다시 펼쳐요')}
 function sideToggle(c){document.body.classList.toggle('sc',c);SET.sideC=c;saveSet();renderMain();if(c)toast('메뉴를 접었어요 · 왼쪽 위 ☰ 또는 ⌘\\ 로 다시 펼쳐요')}
@@ -3081,7 +3102,7 @@ document.addEventListener('click',e=>{
   rtab:()=>setTab(b.dataset.v),chip:()=>{if(rtab!=='ai')setTab('ai');ask(b.dataset.q)},
   newchat:()=>{if(busy)return;chat=[];saveChat();renderChat()},aistop:()=>{ctrl&&ctrl.abort()},
   openai:()=>{setTab('ai');document.body.classList.add('sr')},
-  openside:()=>{if(innerWidth>760){sideToggle(false)}else document.body.classList.add('sl')},sidecol:()=>sideToggle(true),fullw:()=>fullToggle(),rightcol:()=>{if(innerWidth>1100)rightToggle(true);else document.body.classList.remove('sr')},openright:()=>{if(innerWidth>1100){rightToggle(false);return}setTab('today');document.body.classList.add('sr')},
+  openside:()=>{if(innerWidth>760){sideToggle(false)}else document.body.classList.add('sl')},sidecol:()=>sideToggle(true),dclean:()=>docClean(),fullw:()=>fullToggle(),rightcol:()=>{if(innerWidth>1100)rightToggle(true);else document.body.classList.remove('sr')},openright:()=>{if(innerWidth>1100){rightToggle(false);return}setTab('today');document.body.classList.add('sr')},
   closeall:()=>document.body.classList.remove('sl','sr')})[a]?.();
 });
 document.addEventListener('keydown',e=>{
