@@ -1266,7 +1266,7 @@ let syncT=null;
 const drv={folder:null,folderUrl:'',syncId:null,ver:null,sub:{},state:'off',msg:'',at:0,dirty:false,busy:false,n:0};
 drv.idxId=null;drv.idxVer=null;drv.migr=false;
 try{Object.assign(drv,JSON.parse(localStorage.getItem('moa-drive2')||'{}'),{state:'off',busy:false,dirty:false})}catch(e){}
-const saveDrv=()=>{try{localStorage.setItem('moa-drive2',JSON.stringify({folder:drv.folder,folderUrl:drv.folderUrl,syncId:drv.syncId,ver:drv.ver,sub:drv.sub,idxId:drv.idxId,idxVer:drv.idxVer,migr:drv.migr}))}catch(e){}};
+const saveDrv=()=>{try{localStorage.setItem('moa-drive2',JSON.stringify({img:drv.img,imgF:drv.imgF,folder:drv.folder,folderUrl:drv.folderUrl,syncId:drv.syncId,ver:drv.ver,sub:drv.sub,idxId:drv.idxId,idxVer:drv.idxVer,migr:drv.migr}))}catch(e){}};
 function syncHTML(){let t,cls=drv.state;
  if(!clientId()){t='설정에서 Google 연결하기';cls='off'}
  else if(!gReady()){t=SET.gEver?'Google 다시 연결하기':'Google 연결하기';cls='off'}
@@ -1283,6 +1283,30 @@ async function ensureFolder0(){if(drv.folder)return drv.folder;
 async function findSync(){if(drv.syncId)return drv.syncId;const f=(await dFind(`name=${dq(SYNC)} and ${dq(drv.folder)} in parents`))[0];if(f){drv.syncId=f.id;saveDrv()}return drv.syncId}
 function applyRemote(rem){if(!rem||!rem.data||!rem.data.files)return false;const cur=S.cur;S=rem.data;S.savedAt=rem.savedAt;
  S.cur=(cur&&cur.kind==='ideas')||file(cur&&cur.id)?cur:S.cur;Object.keys(lastU).forEach(k=>delete lastU[k]);flushLocal();render();if(rtab==='ai'&&!busy)renderChat();return true}
+/* v40 이미지 분리 저장: 드라이브에는 이미지를 따로 파일로, 노트에는 moa-img:해시 참조만 */
+const IMGRX=/^data:image\/[a-z+.-]+;base64,/i,IMGALL=/data:image\/[a-z+.-]+;base64,[A-Za-z0-9+\/=]+/gi,IMGREF=/moa-img:([0-9a-f]{24})/g,IMGMIN=1500;
+let imgDBp=null;function imgDB(){return imgDBp||(imgDBp=new Promise((res,rej)=>{const r=indexedDB.open('moa-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+async function imgCacheGet(h){try{const db=await imgDB();return await new Promise(res=>{const q=db.transaction('i').objectStore('i').get(h);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function imgCachePut(h,u){try{const db=await imgDB();db.transaction('i','readwrite').objectStore('i').put(u,h)}catch(e){}}
+const imgHM=new Map();
+async function imgHash(u){const k=u.length+':'+u.slice(60,200)+u.slice(-120);if(imgHM.has(k))return imgHM.get(k);const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u));const h=[...new Uint8Array(d)].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('');imgHM.set(k,h);return h}
+let imgFP=null;
+function imgFolder(){if(drv.imgF)return Promise.resolve(drv.imgF);return imgFP||(imgFP=(async()=>{await ensureFolder();let x=(await dFind(`name='moa-images' and mimeType='${FOLDER_MT}' and ${dq(drv.folder)} in parents`))[0];if(!x)x=await dCreate({name:'moa-images',mimeType:FOLDER_MT,parents:[drv.folder],description:'모아 노트 이미지 보관함 (지우지 마세요)'});drv.imgF=x.id;saveDrv();return x.id})().finally(()=>{imgFP=null}))}
+const imgUpP={};
+function imgUp(h,u){drv.img=drv.img||{};if(drv.img[h])return Promise.resolve(drv.img[h]);return imgUpP[h]||(imgUpP[h]=(async()=>{const f=await imgFolder(),m=u.match(/^data:([^;]+);base64,([\s\S]*)$/),mt=m[1],nm=h+'.'+(mt.split('/')[1]||'img').replace(/[^a-z0-9]/gi,'').slice(0,5);
+  let x=(await dFind(`name=${dq(nm)} and ${dq(f)} in parents`))[0];
+  if(!x){const bin=atob(m[2]),by=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);const b='moa'+Math.random().toString(36).slice(2);
+   x=await gfetch(`${UAPI}/files?uploadType=multipart&fields=id`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:nm,parents:[f],mimeType:mt,appProperties:{moaImg:h}})}\r\n--${b}\r\nContent-Type: ${mt}\r\n\r\n`,by,`\r\n--${b}--`])})}
+  drv.img[h]=x.id;saveDrv();return x.id})().finally(()=>{delete imgUpP[h]}))}
+async function imgGet(h){let u=await imgCacheGet(h);if(u)return u;drv.img=drv.img||{};let id=drv.img[h];
+ if(!id){const f=await imgFolder(),x=(await dFind(`name contains ${dq(h)} and ${dq(f)} in parents`))[0];if(!x)return null;id=x.id;drv.img[h]=id;saveDrv()}
+ const r=await fetch(`${DAPI}/files/${encodeURIComponent(id)}?alt=media`,{headers:{Authorization:'Bearer '+G.tok}});if(r.status===404)return null;if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});
+ const bl=await r.blob();u=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(bl)});imgCachePut(h,u);return u}
+async function imgOut(v){const conv=async u=>{const h=await imgHash(u);await imgUp(h,u);imgCachePut(h,u);return'moa-img:'+h};
+ const walk=async x=>{if(typeof x==='string'){if(x.length<IMGMIN)return x;if(IMGRX.test(x)&&!/[\s"']/.test(x.slice(0,4000)))return conv(x);if(x.includes('data:image/')){const ms=[...new Set(x.match(IMGALL)||[])].filter(m=>m.length>=IMGMIN);for(const m of ms)x=x.split(m).join(await conv(m))}return x}
+  if(Array.isArray(x)){const o=[];for(const y of x)o.push(await walk(y));return o}if(x&&typeof x==='object'){const o={};for(const k of Object.keys(x))o[k]=await walk(x[k]);return o}return x};return walk(v)}
+async function imgIn(v){const walk=async x=>{if(typeof x==='string'){if(!x.includes('moa-img:'))return x;const hs=[...new Set([...x.matchAll(IMGREF)].map(m=>m[1]))];for(const h of hs){const u=await imgGet(h);if(u)x=x.split('moa-img:'+h).join(u)}return x}
+  if(Array.isArray(x)){const o=[];for(const y of x)o.push(await walk(y));return o}if(x&&typeof x==='object'){const o={};for(const k of Object.keys(x))o[k]=await walk(x[k]);return o}return x};return walk(v)}
 /* 문서별 드라이브 파일 */
 const IDX='moa-index.json';
 const fName=f=>String(f.title||'제목 없음').replace(/[\\/:*?"<>|\n]/g,' ').trim().slice(0,80)+(f.type==='doc'?'.html':'.moa.json');
@@ -1291,7 +1315,7 @@ function parseC(f,raw){if(f.type==='doc'){const t=String(raw||''),i=t.indexOf('<
  const o=typeof raw==='string'?JSON.parse(raw):raw;return(o&&o.data)||{}}
 const pendF=f=>CK[f.type]&&!f.lz&&(!f.xid||(f.updated||0)>(f.cu||0));
 async function upFile(f){const fo=f.folder&&S.folders.find(x=>x.id===f.folder),par=(fo&&fo.did)||(f.folder?f.xp||drv.folder:drv.folder),name=fName(f),startU=f.updated||0,isDoc=f.type==='doc';
- const body=isDoc?docHTML(f):JSON.stringify({moa:1,type:f.type,title:f.title,data:cOf(f)}),mt=isDoc?'text/html':'application/json';
+ const body=isDoc?docHTML(Object.assign({},f,{body:await imgOut(f.body||'')})):JSON.stringify({moa:1,type:f.type,title:f.title,data:await imgOut(cOf(f))}),mt=isDoc?'text/html':'application/json';
  if(f.xid){try{if(f.xn!==name||(f.xp&&f.xp!==par)){const mv=f.xp&&f.xp!==par?`&addParents=${encodeURIComponent(par)}&removeParents=${encodeURIComponent(f.xp)}`:'';await gfetch(`${DAPI}/files/${encodeURIComponent(f.xid)}?fields=id${mv}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})})}
    await dUpdate(f.xid,body,mt)}catch(e){if(e.status===404)f.xid=null;else throw e}}
  if(!f.xid){const r=await dCreate({name,parents:[par],mimeType:mt,appProperties:{moaId:f.id}},body,mt);f.xid=r.id}
@@ -1300,7 +1324,7 @@ async function findIdx(){if(drv.idxId)return drv.idxId;const f=(await dFind(`nam
 async function mergeRemote(rem){const L=rem&&rem.light;if(!L||!Array.isArray(L.files))return true;
  const fresh0=!!S.seeded&&!drv.idxVer,delIds=new Map([...(L.trash||[]),...(S.trash||[])].filter(t=>t.kind==='file').map(t=>[t.f.id,t.delAt])),isDel=rf=>delIds.has(rf.id)&&(rf.updated||0)<=delIds.get(rf.id),loc0=new Map(S.files.map(f=>[f.id,f])),need=L.files.filter(rf=>CK[rf.type]&&rf.xid&&!(!loc0.has(rf.id)&&isDel(rf))&&(()=>{const lf=loc0.get(rf.id);return!lf||lf.lz||fresh0||(rf.cu!==lf.cu&&(rf.updated||0)!==(lf.updated||0))})());
  const got={};let ok=true;
- for(let i=0;i<need.length;i+=6)await Promise.all(need.slice(i,i+6).map(async rf=>{try{got[rf.id]=parseC(rf,await gfetch(`${DAPI}/files/${encodeURIComponent(rf.xid)}?alt=media`))}catch(e){ok=false}}));
+ for(let i=0;i<need.length;i+=6)await Promise.all(need.slice(i,i+6).map(async rf=>{try{got[rf.id]=await imgIn(parseC(rf,await gfetch(`${DAPI}/files/${encodeURIComponent(rf.xid)}?alt=media`)))}catch(e){ok=false}}));
  const loc=new Map(S.files.map(f=>[f.id,f])),out=[],copies=[];
  for(const rf of L.files){const lf=loc.get(rf.id);loc.delete(rf.id);
   if(!CK[rf.type]){if(!lf&&isDel(rf))continue;if(lf&&!fresh0&&(lf.updated||0)>=(rf.updated||0))out.push(lf);else{rf.sy=1;out.push(rf)}continue}
@@ -1326,7 +1350,7 @@ async function mergeRemote(rem){const L=rem&&rem.light;if(!L||!Array.isArray(L.f
 async function syncIdx(){await findIdx();
  if(drv.idxId){const meta=await gfetch(`${DAPI}/files/${encodeURIComponent(drv.idxId)}?fields=version,trashed`).catch(e=>{if(e.status===404){drv.idxId=null;return null}throw e});
   if(meta&&meta.trashed){drv.idxId=null;drv.dirty=true}
-  else if(meta&&meta.version!==drv.idxVer){const rem=await gfetch(`${DAPI}/files/${encodeURIComponent(drv.idxId)}?alt=media`);const data=typeof rem==='string'?JSON.parse(rem):rem;
+  else if(meta&&meta.version!==drv.idxVer){const rem=await gfetch(`${DAPI}/files/${encodeURIComponent(drv.idxId)}?alt=media`);const data=typeof rem==='string'?JSON.parse(rem):rem;if(data&&data.light)data.light=await imgIn(data.light);
    if(await mergeRemote(data)){drv.idxVer=meta.version;saveDrv()}}
   else if(!meta)drv.dirty=true;return}
  if(!drv.migr){await findSync();if(drv.syncId){try{const rem=await gfetch(`${DAPI}/files/${encodeURIComponent(drv.syncId)}?alt=media`);const data=typeof rem==='string'?JSON.parse(rem):rem;
@@ -1341,7 +1365,7 @@ async function push(){if(!gReady()||drv.busy||!drv.dirty)return;drv.busy=true;sy
  try{stampKeys();await ensureFolder();await syncIdx();await ensureFolderMap();
   for(const x of (S.gone||[]).slice()){try{await gfetch(`${DAPI}/files/${encodeURIComponent(x)}?fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}catch(e){if(e.status!==404&&e.status!==403)throw e}S.gone=(S.gone||[]).filter(y=>y!==x)}
   const pend=S.files.filter(pendF);for(let i=0;i<pend.length;i+=3)await Promise.all(pend.slice(i,i+3).map(upFile));
-  const body=JSON.stringify({v:3,savedAt:S.savedAt||Date.now(),light:lightOf(S)});let r=null;
+  const body=JSON.stringify({v:3,savedAt:S.savedAt||Date.now(),light:await imgOut(lightOf(S))});let r=null;
   if(drv.idxId)r=await dUpdate(drv.idxId,body,'application/json').catch(e=>{if(e.status===404){drv.idxId=null;return null}throw e});
   if(!r){r=await dCreate({name:IDX,parents:[drv.folder],mimeType:'application/json'},body,'application/json');drv.idxId=r.id}
   drv.idxVer=r.version;delete S.seeded;S.files.forEach(f=>{f.sy=1});saveDrv();flushLocal();if(drv.n===n&&!S.files.some(pendF))drv.dirty=false;drv.at=Date.now();syncUI('ok','')}
@@ -2041,7 +2065,7 @@ async function ensureFolderMap0(){await ensureFolder();const root=drv.folder,map
   const x=hit||await dCreate({name:fo.name,mimeType:FOLDER_MT,parents:[pd]});fo.did=x.id;claimed.add(x.id);if(!hit){map[x.id]={id:x.id,name:fo.name,parent:pd};order.push(x.id)}changed=true}
  const gone=new Set(S.fgone||[]);
  for(const k of order){const x=map[k];if(S.folders.some(fo=>fo.did===x.id))continue;
-  if(gone.has(x.id)||x.id===SET.bkFolder||(x.parent===root&&x.name==='백업'))continue;
+  if(gone.has(x.id)||x.id===SET.bkFolder||x.id===drv.imgF||(x.parent===root&&(x.name==='백업'||x.name==='moa-images')))continue;
   if(x.name==='새 폴더'){try{const c=await gfetch(`${DAPI}/files?pageSize=1&fields=files(id)&q=${encodeURIComponent(`${dq(x.id)} in parents and trashed=false`)}`);if(!(c&&c.files&&c.files.length)){await gfetch(`${DAPI}/files/${encodeURIComponent(x.id)}?fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});continue}}catch(e){continue}}const po=x.parent===root?null:S.folders.find(fo=>fo.did===x.parent);if(x.parent!==root&&!po)continue;
   S.folders.push({id:uid(),name:x.name,did:x.id,open:false,parent:po?po.id:''});changed=true}
  if(changed){save();renderSide()}}
@@ -2625,7 +2649,7 @@ async function idbGet(id){try{const db=await idb();return await new Promise((res
 async function trashRestore(i){const t=trash()[i];if(!t)return;
  if(t.kind==='memo'){const m=Object.assign({},t.m,{id:uid(),at:Date.now()});memos().unshift(m);trash().splice(i,1);save();renderMain();toast('메모를 되살렸어요 💡');return}
  const f=Object.assign({},t.f);let c=await idbGet(f.id);
- if(!c&&f.xid&&gReady()){try{c=parseC(f,await gfetch(`${DAPI}/files/${encodeURIComponent(f.xid)}?alt=media`))}catch(e){}}
+ if(!c&&f.xid&&gReady()){try{c=await imgIn(parseC(f,await gfetch(`${DAPI}/files/${encodeURIComponent(f.xid)}?alt=media`)))}catch(e){}}
  if(!c&&CK[f.type]){toast('내용을 불러오지 못했어요 · 구글 연결 후 다시 눌러주세요');return}
  Object.assign(f,c||{});delete f.lz;if(f.folder&&!S.folders.some(x=>x.id===f.folder))f.folder='';S.files.unshift(f);trash().splice(i,1);touch(f);S.cur={kind:'file',id:f.id};render();toast(`「${f.title||'제목 없음'}」을 되살렸어요 ♻️`)}
 function trashPurge(i){const t=trash()[i];if(!t)return;if(t.kind==='file'&&t.f.xid)(S.gone=S.gone||[]).push(t.f.xid);trash().splice(i,1);save();renderMain();toast('영구 삭제했어요')}
@@ -2637,9 +2661,10 @@ function renderTrash(){const m=$('#main'),L=trash(),W=d=>{const x=new Date(d);re
 async function backupNow(manual){if(!gReady()){if(manual)toast('구글 연결 후 백업할 수 있어요');return}
  try{await ensureFolder();let bf=SET.bkFolder;if(bf){try{const x=await gfetch(`${DAPI}/files/${encodeURIComponent(bf)}?fields=id,trashed`);if(x.trashed)bf=''}catch(e){bf=''}}
   if(!bf){const hit=(await dFind(`name='백업' and ${dq(drv.folder)} in parents and mimeType='${FOLDER_MT}'`))[0];bf=hit?hit.id:(await dCreate({name:'백업',mimeType:FOLDER_MT,parents:[drv.folder]})).id;SET.bkFolder=bf}
-  const name=`모아노트 백업 ${TODAY}.json`,body=JSON.stringify({v:1,at:new Date().toISOString(),data:S}),ex=(await dFind(`name=${dq(name)} and ${dq(bf)} in parents`))[0];
+  const data=await imgOut(S),sig=await imgHash(JSON.stringify(data));if(!manual&&SET.bkSig===sig){SET.lastBk=TODAY;saveSet();return}
+  const name=`모아노트 백업 ${TODAY}.json`,body=JSON.stringify({v:2,at:new Date().toISOString(),img:'이미지는 「모아 노트/moa-images」 폴더에 moa-img:해시 이름으로 따로 보관돼요',data}),ex=(await dFind(`name=${dq(name)} and ${dq(bf)} in parents`))[0];
   if(ex)await dUpdate(ex.id,body,'application/json');else await dCreate({name,parents:[bf],mimeType:'application/json'},body,'application/json');
-  SET.lastBk=TODAY;saveSet();if(manual){toast('백업했어요! 드라이브 「모아 노트/백업」에 있어요 💾');if(S.cur.kind==='trash')renderMain()}
+  SET.lastBk=TODAY;SET.bkSig=sig;saveSet();if(manual){toast('백업했어요! 드라이브 「모아 노트/백업」에 있어요 💾');if(S.cur.kind==='trash')renderMain()}
   const old=await gfetch(`${DAPI}/files?pageSize=400&fields=${encodeURIComponent('files(id,name)')}&q=${encodeURIComponent(`${dq(bf)} in parents and trashed=false`)}`),lim=new Date(TODAY+'T00:00');lim.setDate(lim.getDate()-30);const L=iso(lim);
   for(const f of (old&&old.files)||[]){const m=String(f.name).match(/(\d{4}-\d{2}-\d{2})/);if(m&&m[1]<L&&!m[1].endsWith('-01'))await gfetch(`${DAPI}/files/${encodeURIComponent(f.id)}?fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})}).catch(()=>{})}}
  catch(e){if(manual)toast('백업하지 못했어요 🥲 잠시 후 다시 눌러주세요')}}
@@ -2647,7 +2672,7 @@ function backupAuto(){if(gReady()&&SET.lastBk!==TODAY&&booted&&!backupAuto.busy)
 /* ---------- connection lifecycle ---------- */
 let polling=false;
 let firstPull=null;
-function afterConnect(){if(!booted){bootP.then(afterConnect);return}if(!SET.gEmail)gfetch(`${DAPI}/about?fields=${encodeURIComponent('user(emailAddress)')}`).then(r=>{const m=r&&r.user&&r.user.emailAddress;if(m){SET.gEmail=m;saveSet()}}).catch(()=>{});syncUI();renderRight();firstPull=firstPull||pull();firstPull.then(()=>{loadGFiles();schAuto();setTimeout(backupAuto,15000)});loadCal();loadTasks();if(S.cur.kind==='gfile')renderMain();if(polling)return;polling=true;
+function afterConnect(){if(!booted){bootP.then(afterConnect);return}if(!SET.gEmail)gfetch(`${DAPI}/about?fields=${encodeURIComponent('user(emailAddress)')}`).then(r=>{const m=r&&r.user&&r.user.emailAddress;if(m){SET.gEmail=m;saveSet()}}).catch(()=>{});syncUI();renderRight();firstPull=firstPull||pull();firstPull.then(()=>{loadGFiles();schAuto();setTimeout(backupAuto,15000);if(!SET.imgMig){let n=0;S.files.forEach(f=>{if(CK[f.type]&&!f.lz&&f.xid&&JSON.stringify(cOf(f)).includes('data:image/')){f.cu=0;n++}});SET.imgMig=1;saveSet();if(n){drv.dirty=true;schedulePush(3000)}}});loadCal();loadTasks();if(S.cur.kind==='gfile')renderMain();if(polling)return;polling=true;
  setInterval(()=>{if(document.visibilityState==='visible'&&gReady()&&!drv.dirty)pull()},20000);
  setInterval(()=>{if(document.visibilityState==='visible'&&gReady()){loadCal();loadTasks();loadGFiles();schAuto();backupAuto()}},60000);
  document.addEventListener('visibilitychange',()=>{if(!gReady())return;if(document.visibilityState==='hidden'){if(drv.dirty){clearTimeout(syncT);push()}}else{if(!drv.dirty)pull();loadCal();loadTasks()}});
@@ -2671,7 +2696,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v39';
+const APP_VER='v40';
 function rightToggle(c){document.body.classList.toggle('rc',c);SET.rightC=c;saveSet();renderMain();if(c)toast('오른쪽 메뉴를 접었어요 · 오른쪽 위 📅 또는 ⌘/ 로 다시 펼쳐요')}
 function sideToggle(c){document.body.classList.toggle('sc',c);SET.sideC=c;saveSet();renderMain();if(c)toast('메뉴를 접었어요 · 왼쪽 위 ☰ 또는 ⌘\\ 로 다시 펼쳐요')}
 function cidShow(){const bi=$('#bkInfo');if(bi)bi.textContent='매일 자동 백업 · 마지막: '+(SET.lastBk||'아직 없음')+' · 지운 문서·메모는 휴지통에 평생 보관';const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
