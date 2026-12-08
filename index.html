@@ -875,6 +875,7 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 .imgrs i[data-h=nw]{left:-8px;top:-8px;cursor:nwse-resize}.imgrs i[data-h=ne]{right:-8px;top:-8px;cursor:nesw-resize}
 .imgrs i[data-h=sw]{left:-8px;bottom:-8px;cursor:nesw-resize}.imgrs i[data-h=se]{right:-8px;bottom:-8px;cursor:nwse-resize}
 .imgrs i[data-h=e]{right:-7px;top:50%;margin-top:-14px;height:28px;width:10px;cursor:ew-resize}.imgrs i[data-h=w]{left:-7px;top:50%;margin-top:-14px;height:28px;width:10px;cursor:ew-resize}
+.imgrs i[data-h=n]{top:-7px;left:50%;margin-left:-14px;width:28px;height:10px;cursor:ns-resize}.imgrs i[data-h=s]{bottom:-7px;left:50%;margin-left:-14px;width:28px;height:10px;cursor:ns-resize}
 .imgrs b{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:1px 7px;border-radius:99px;display:none}.imgrs.drag b{display:block}
 @media(pointer:coarse){.imgrs i{width:22px;height:22px}.imgrs i[data-h=nw],.imgrs i[data-h=sw]{left:-12px}.imgrs i[data-h=ne],.imgrs i[data-h=se]{right:-12px}}
 
@@ -1752,7 +1753,7 @@ function lsBody(f){const tab=lsTab(f);let mr=0,mc=0;Object.keys(tab.cells).forEa
   ${B('L','⇤','왼쪽 정렬')}${B('C','↔','가운데 정렬')}${B('R','⇥','오른쪽 정렬')}<i class="sp"></i>
   <select data-lk="nf" aria-label="숫자 서식"><option value="">서식</option><option value="gen">일반</option><option value="num">1,000</option><option value="won">₩ 통화</option><option value="pct">%</option><option value="date">날짜</option></select><i class="sp"></i>
   ${B('rowadd','+행','아래에 행 추가')}${B('rowdel','−행','선택한 행 삭제')}${B('coladd','+열','오른쪽에 열 추가')}${B('coldel','−열','선택한 열 삭제')}<i class="sp"></i>
-  ${B('sortA','A→Z','선택한 열로 정렬 (1행 제외)')}${B('sortZ','Z→A','거꾸로 정렬 (1행 제외)')}${B('clr','지우기','선택한 칸 지우기')}${B('sum','Σ','선택 범위 아래에 합계')}</div>
+  ${B('sortA','A→Z','선택한 열로 정렬 (1행 제외)')}${B('sortZ','Z→A','거꾸로 정렬 (1행 제외)')}${B('clr','지우기','선택한 칸 지우기')}${B('sum','Σ 합계','합계 넣기 · 한 열은 아래에, 한 행이나 표는 각 행 오른쪽에')}${B('avg','평균','평균 넣기 (소수 첫째 자리) · 한 열은 아래에, 한 행이나 표는 각 행 오른쪽에')}</div>
  <div class="fbar"><b id="fref">A1</b><span id="fval"><i>끌어서 범위 선택 · 오른쪽 아래 ■ 끌면 채우기 · 열 이름 경계 끌면 너비 조절 · ⌘C/⌘V 범위 복사</i></span></div>
  <div class="grid sgrid lgrid"><table class="gt" style="width:${44+Array.from({length:C},(_,j)=>(tab.cw||{})[j]||104).reduce((a,b)=>a+b,0)}px">${h}</table></div>
  <div class="sheettabs">${f.tabs.map((t,i)=>`<button class="${i===f.tab?'on':''}" data-act="ltab" data-i="${i}">${esc(t.name)}</button>`).join('')}<button class="add" data-act="laddtab" aria-label="시트 추가" title="시트 추가">+</button></div>
@@ -1779,7 +1780,10 @@ function lFmt(k,val){const f=curFile();if(!f||f.type!=='sheet')return;const tab=
  else if(k==='rowadd')lsShift(tab,'r',b.r2+1,1);else if(k==='rowdel')lsShift(tab,'r',b.r1,-(b.r2-b.r1+1));
  else if(k==='coladd')lsShift(tab,'c',b.c2+1,1);else if(k==='coldel')lsShift(tab,'c',b.c1,-(b.c2-b.c1+1));
  else if(k==='clr')each((x,key)=>{delete tab.cells[key]});
- else if(k==='sum'){const key=ckey(b.c1,b.r2+1);tab.cells[key]=`=SUM(${ckey(b.c1,b.r1)}:${ckey(b.c1,b.r2)})`}
+ else if(k==='sum'||k==='avg'){const fx=(a,z)=>k==='sum'?`=SUM(${a}:${z})`:`=ROUND(AVERAGE(${a}:${z}),1)`;
+  if(b.c1===b.c2){if(b.r1===b.r2){toast('합계·평균을 낼 칸들을 드래그로 선택해 주세요');return}const full=key=>tab.cells[key]!=null&&tab.cells[key]!=='';let r=b.r2+1;while(full(ckey(b.c1,r)))r++;tab.cells[ckey(b.c1,r)]=fx(ckey(b.c1,b.r1),ckey(b.c1,b.r2))}
+  else{const full=key=>tab.cells[key]!=null&&tab.cells[key]!=='';let c=b.c2+1;while(Array.from({length:b.r2-b.r1+1},(_,i)=>ckey(c,b.r1+i)).some(full))c++;for(let r=b.r1;r<=b.r2;r++)tab.cells[ckey(c,r)]=fx(ckey(b.c1,r),ckey(b.c2,r))}
+  toast(k==='sum'?'합계를 넣었어요 Σ':'평균을 넣었어요 📊')}
  else if(k==='sortA'||k==='sortZ'){let mr=0,mc=0;Object.keys(tab.cells).forEach(key=>{const p=parseKey(key);if(p&&tab.cells[key]!==''){mr=Math.max(mr,p.r+1);mc=Math.max(mc,p.c+1)}});
   const rows=[];for(let r=1;r<mr;r++){const row={c:{},f:{}};for(let c=0;c<mc;c++){const key=ckey(c,r);if(tab.cells[key]!=null)row.c[c]=tab.cells[key];if(tab.fmt[key])row.f[c]=tab.fmt[key]}row.v=lsVal(tab,ckey(b.c1,r));rows.push(row)}
   rows.sort((x,y)=>{const a=x.v,bb=y.v;if(a===null)return 1;if(bb===null)return -1;const d=typeof a==='number'&&typeof bb==='number'?a-bb:String(a).localeCompare(String(bb),'ko');return k==='sortA'?d:-d});
@@ -2558,20 +2562,22 @@ function docImgBar(img){if(anImgBtn){anImgBtn.remove();anImgBtn=null}const r=img
  bar.innerHTML=`<button data-ib="annot">✏️ 주석</button><i></i><button data-ib="-" title="작게">－</button><button data-ib="+" title="크게">＋</button><button data-ib="33">작게</button><button data-ib="60">보통</button><button data-ib="100">꽉 차게</button><button data-ib="0" title="원래 크기">원래</button><i></i><button data-ib="view" title="크게 보기">🔍</button>`;
  bar.style.left=Math.max(8,r.left+8)+'px';bar.style.top=Math.max(8,r.top+8)+'px';document.body.appendChild(bar);anImgBtn=bar;
  bar.addEventListener('mousedown',e=>e.preventDefault());const edI=img.closest('#ed,.rned'),dfI=()=>edI&&edI.dataset.rdoc?file(edI.dataset.rdoc):curFile();
- const rs=document.createElement('div');rs.className='imgrs';rs.innerHTML='<i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i><i data-h="e"></i><i data-h="w"></i><b></b>';document.body.appendChild(rs);
+ const rs=document.createElement('div');rs.className='imgrs';rs.innerHTML='<i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i><i data-h="e"></i><i data-h="w"></i><i data-h="n"></i><i data-h="s"></i><b></b>';document.body.appendChild(rs);
  const place=()=>{const q=img.getBoundingClientRect();Object.assign(rs.style,{left:q.left+'px',top:q.top+'px',width:q.width+'px',height:q.height+'px'});bar.style.left=Math.max(8,q.left)+'px';bar.style.top=(q.bottom+52<innerHeight?q.bottom+12:Math.max(8,q.top-48))+'px'};place();
  const onScr=()=>{if(anImgBtn===bar)place()};addEventListener('scroll',onScr,true);addEventListener('resize',onScr);
  bar.remove=function(){rs.remove();removeEventListener('scroll',onScr,true);removeEventListener('resize',onScr);Element.prototype.remove.call(this)};
  rs.addEventListener('pointerdown',e=>{const h=e.target.dataset&&e.target.dataset.h;if(!h)return;e.preventDefault();e.stopPropagation();rs.setPointerCapture(e.pointerId);
-  const pw=(edI&&edI.clientWidth)||800,w0=img.getBoundingClientRect().width,x0=e.clientX,sg=/w/.test(h)?-1:1,lab=rs.querySelector('b');rs.classList.add('drag');
-  const mv=ev=>{const w=Math.max(40,Math.min(pw,w0+sg*(ev.clientX-x0)));const pc=Math.round(w/pw*1000)/10;img.style.width=pc+'%';img.style.height='auto';lab.textContent=Math.round(pc)+'%';place()};
+  const pw=(edI&&edI.clientWidth)||800,q0=img.getBoundingClientRect(),w0=q0.width,h0=q0.height,x0=e.clientX,y0=e.clientY,sg=/w/.test(h)?-1:1,vert=h==='n'||h==='s',sv=h==='n'?-1:1,lab=rs.querySelector('b');rs.classList.add('drag');
+  const nat=img.naturalWidth&&img.naturalHeight?img.naturalHeight/img.naturalWidth:h0/w0;
+  const mv=ev=>{if(vert){const hh=Math.max(16,h0+sv*(ev.clientY-y0));img.style.aspectRatio=(w0/hh).toFixed(4);img.style.height='auto';if(!img.style.width)img.style.width=Math.round(w0/pw*1000)/10+'%';lab.textContent='높이 '+Math.round(hh/(w0*nat)*100)+'%';place();return}
+   const w=Math.max(40,Math.min(pw,w0+sg*(ev.clientX-x0)));const pc=Math.round(w/pw*1000)/10;img.style.width=pc+'%';img.style.height='auto';lab.textContent=Math.round(pc)+'%';place()};
   const up=()=>{rs.removeEventListener('pointermove',mv);rs.removeEventListener('pointerup',up);rs.removeEventListener('pointercancel',up);rs.classList.remove('drag');const df=dfI();if(df&&edI){df.body=edI.innerHTML;touch(df)}place()};
   rs.addEventListener('pointermove',mv);rs.addEventListener('pointerup',up);rs.addEventListener('pointercancel',up)});
  rs.addEventListener('click',e=>e.stopPropagation());
  bar.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-ib]');if(!b)return;const k=b.dataset.ib,ed=edI,df=dfI();
   if(k==='annot'){bar.remove();anImgBtn=null;anFromDocImg(img);return}if(k==='view'){bar.remove();anImgBtn=null;lightbox(img.src,(df&&df.title)||'');return}
   const pw=(ed&&ed.clientWidth)||800,cur=img.style.width&&img.style.width.endsWith('%')?parseFloat(img.style.width):Math.round(img.getBoundingClientRect().width/pw*100);
-  let w=k==='+'?Math.min(100,cur+10):k==='-'?Math.max(10,cur-10):+k;if(w)img.style.width=w+'%';else img.style.removeProperty('width');img.style.height='auto';
+  let w=k==='+'?Math.min(100,cur+10):k==='-'?Math.max(10,cur-10):+k;if(w)img.style.width=w+'%';else{img.style.removeProperty('width');img.style.removeProperty('aspect-ratio')}img.style.height='auto';
   if(df&&ed){df.body=ed.innerHTML;touch(df)}place()})}
 /* ---------- v28: 학교·아꿈선 탭(오늘·이번 주·월별) ---------- */
 function schWin(){const w=weekRange(),t=new Date(TODAY+'T00:00'),ms=iso(new Date(t.getFullYear(),t.getMonth(),1)),me=iso(new Date(t.getFullYear(),t.getMonth()+1,0));
@@ -2699,7 +2705,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v41';
+const APP_VER='v42';
 function fullToggle(){const f=curFile();if(!f)return;f.full=!f.full;S.savedAt=Date.now();save();renderMain();toast(f.full?'전체 너비로 넓혔어요 ↔':'기본 너비로 돌아왔어요')}
 function rightToggle(c){document.body.classList.toggle('rc',c);SET.rightC=c;saveSet();renderMain();if(c)toast('오른쪽 메뉴를 접었어요 · 오른쪽 위 📅 또는 ⌘/ 로 다시 펼쳐요')}
 function sideToggle(c){document.body.classList.toggle('sc',c);SET.sideC=c;saveSet();renderMain();if(c)toast('메뉴를 접었어요 · 왼쪽 위 ☰ 또는 ⌘\\ 로 다시 펼쳐요')}
