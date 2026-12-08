@@ -1796,7 +1796,7 @@ function docBody(f){const s=(c,l,t)=>`<button data-cmd="${c}" title="${t}" aria-
  return`<div class="tools dtb">${s('undo','↶','실행 취소')}${s('redo','↷','다시 실행')}<i class="sp"></i>
   <select data-ccmd="block" aria-label="문단 스타일"><option value="">스타일</option><option value="p">본문</option><option value="h1">제목 1</option><option value="h2">제목 2</option><option value="h3">제목 3</option><option value="blockquote">인용</option><option value="pre">코드</option></select>
   <select data-ccmd="size" aria-label="글자 크기"><option value="">크기</option><option value="2">작게</option><option value="3">보통</option><option value="4">크게</option><option value="5">더 크게</option><option value="6">아주 크게</option></select><i class="sp"></i>
-  ${s('bold','<b>B</b>','굵게 (⌘B)')}${s('italic','<i>I</i>','기울임 (⌘I)')}${s('underline','<u>U</u>','밑줄 (⌘U)')}${s('strikeThrough','<s>S</s>','취소선')}
+  ${s('bold','<b>B</b>','굵게 (⌘B)')}${s('italic','<i>I</i>','기울임 (⌘I)')}${s('underline','<u>U</u>','밑줄 (⌘U)')}${s('strikeThrough','<s>S</s>','가운데 줄(취소선) (Ctrl+Shift+X)')}
   <label class="sclr" title="글자색"><span style="border-bottom:3px solid #e8453c">A</span><input type="color" data-ccmd="foreColor" value="#e8453c"></label><label class="sclr" title="형광펜">${ic('fill')}<input type="color" data-ccmd="hiliteColor" value="#fff2a8"></label>
   ${s('link','🔗','링크')}<i class="sp"></i>
   ${s('justifyLeft','⇤','왼쪽 정렬')}${s('justifyCenter','↔','가운데 정렬')}${s('justifyRight','⇥','오른쪽 정렬')}${s('justifyFull','☰','양쪽 정렬')}<i class="sp"></i>
@@ -2224,7 +2224,7 @@ function renderRNote(){const box=$('#rNote');if(!box||rtab!=='note')return;const
  const pinned=P.includes(id);
  const head=`<div class="rnhead">${rIcon(f)}<input class="rnttl" data-rnttl="${esc(id)}" value="${esc(f.title||'')}" placeholder="제목 없음" aria-label="노트 제목"><button class="ib${pinned?' on':''}" data-act="rnpin" data-id="${esc(id)}" title="${pinned?'고정 풀기':'오른쪽에 고정'}" aria-label="고정">📌</button><button class="ib" data-act="open" data-id="${esc(id)}" title="가운데에서 크게 열기" aria-label="크게 열기">⤢</button><button class="ib" data-act="rnwide" title="패널 넓게/좁게" aria-label="패널 너비">${document.body.classList.contains('rwide')?'⇥':'⇤'}</button><button class="ib" data-act="rnclose" title="닫기" aria-label="닫기">${ic('x','i')}</button></div>`;
  let body='';
- if(f.type==='doc')body=`<div class="tools rntools">${dStyles().map((st,i)=>`<button class="rns" data-rcmd="s${i+1}" title="본문 스타일 ${i+1} (Ctrl+${i+1})">${esc(st.bul||'¶')}<sub>${i+1}</sub></button>`).join('')}<button class="rns" data-rcmd="s0" title="기본 글 (Ctrl+0)">¶<sub>0</sub></button><i class="rnsep"></i><button data-rcmd="bold" title="굵게 (Ctrl+B)"><b>B</b></button><button data-rcmd="insertUnorderedList">•</button><button data-rcmd="check">☑</button><button data-rcmd="h3">제목</button></div><div class="ed rned" contenteditable="true" spellcheck="false" data-rdoc="${esc(id)}">${f.body||''}</div>`;
+ if(f.type==='doc')body=`<div class="tools rntools">${dStyles().map((st,i)=>`<button class="rns" data-rcmd="s${i+1}" title="본문 스타일 ${i+1} (Ctrl+${i+1})">${esc(st.bul||'¶')}<sub>${i+1}</sub></button>`).join('')}<button class="rns" data-rcmd="s0" title="기본 글 (Ctrl+0)">¶<sub>0</sub></button><i class="rnsep"></i><button data-rcmd="bold" title="굵게 (Ctrl+B)"><b>B</b></button><button data-rcmd="strike" title="가운데 줄(취소선) (Ctrl+Shift+X) · 글자를 안 고르면 그 줄 전체">S̶</button><button data-rcmd="insertUnorderedList">•</button><button data-rcmd="check">☑</button><button data-rcmd="h3">제목</button></div><div class="ed rned" contenteditable="true" spellcheck="false" data-rdoc="${esc(id)}">${f.body||''}</div>`;
  else if(f.type==='outline'){const it=f.items||[];let hide=-1,h='';it.forEach((o,i)=>{const d=+o.d|0;if(hide>=0&&d>hide)return;hide=-1;const has=it[i+1]&&it[i+1].d>d;if(has&&o.col)hide=d;
    h+=`<div class="roi${o.done?' done':''}" style="--d:${d}"><button class="bul${has?' has':''}${has&&o.col?' col':''}" data-act="rocol" data-id="${esc(o.id)}" aria-label="접기/펼치기"></button><input data-ro="${esc(o.id)}" value="${esc(o.text)}" placeholder="${i===0?'첫 항목':''}"><button class="rodn" data-act="rodone" data-id="${esc(o.id)}" aria-label="완료">${o.done?'✓':'○'}</button></div>${o.imgs&&o.imgs.length?`<div class="oiw" style="--d:${d}">${imgsHTML(o.imgs,'roimg',o.id,o.iw)}</div>`:''}`});
   body=`<div class="rol">${h||'<button class="btn2" data-act="roadd">+ 항목</button>'}</div><p class="hint">Enter 새 항목 · Tab 들여쓰기 · Shift+Tab 내어쓰기 · ⌘Enter 완료</p>`}
@@ -2253,6 +2253,7 @@ document.addEventListener('keydown',e=>{const el=e.target;if(!el.dataset||!el.da
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.rntools button'))e.preventDefault()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rcmd]');if(!b)return;const ed=$('#rNote .rned');if(!ed)return;ed.focus();const c=b.dataset.rcmd;
  if(/^s[0-3]$/.test(c)){applyPreset(+c.slice(1),ed);return}
+ if(c==='strike'){strikeLine(ed);return}
  if(c==='check'){const t=getSelection().toString();document.execCommand('insertHTML',false,`<ul class="check"><li>${esc(t)||'<br>'}</li></ul>`)}else if(c==='h3')document.execCommand('formatBlock',false,'h3');else document.execCommand(c);
  const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}});
 /* ---------- v17: 주석 (Skitch 같은 이미지 주석) ---------- */
@@ -2705,7 +2706,10 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v42';
+const APP_VER='v43';
+function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
+ if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
+ document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
 function fullToggle(){const f=curFile();if(!f)return;f.full=!f.full;S.savedAt=Date.now();save();renderMain();toast(f.full?'전체 너비로 넓혔어요 ↔':'기본 너비로 돌아왔어요')}
 function rightToggle(c){document.body.classList.toggle('rc',c);SET.rightC=c;saveSet();renderMain();if(c)toast('오른쪽 메뉴를 접었어요 · 오른쪽 위 📅 또는 ⌘/ 로 다시 펼쳐요')}
 function sideToggle(c){document.body.classList.toggle('sc',c);SET.sideC=c;saveSet();renderMain();if(c)toast('메뉴를 접었어요 · 왼쪽 위 ☰ 또는 ⌘\\ 로 다시 펼쳐요')}
@@ -3191,6 +3195,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.id==='capIn'&&e.key==='Enter'&&mod){e.preventDefault();addIdea(e.target.value)}
  if(e.target.id==='askIn'&&e.key==='Enter'&&!e.shiftKey&&!comp(e)){e.preventDefault();ask(e.target.value);return}
  const cf=S.cur.kind==='file'&&file(S.cur.id);
+ if(mod&&e.shiftKey&&e.code==='KeyX'&&e.target.closest&&e.target.closest('#ed,.rned')){e.preventDefault();strikeLine(e.target.closest('#ed,.rned'));return}
  if(mod&&e.shiftKey&&e.code==='KeyF'&&curFile()){e.preventDefault();fullToggle();return}
  if(mod&&e.key==='/'&&innerWidth>1100){e.preventDefault();rightToggle(!document.body.classList.contains('rc'));return}
  if(mod&&e.key==='\\'&&innerWidth>760){e.preventDefault();sideToggle(!document.body.classList.contains('sc'));return}
