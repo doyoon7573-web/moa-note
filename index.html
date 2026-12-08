@@ -890,6 +890,17 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 .pw{width:20px;height:20px;border-radius:50%;border:1px solid #0002;transition:transform .1s}.pw:hover{transform:scale(1.25);box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ink)}
 .plab{font-size:11.5px;color:var(--mute);margin:6px 0 4px}
 .pcus{width:100%;margin-top:4px;padding:7px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mute);border:1px dashed var(--line)}.pcus:hover{color:var(--ink);background:var(--hover)}
+
+/* v48 akkum AI */
+.akst{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+.akst div{background:var(--side);border-radius:12px;padding:8px 10px}.akst b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}.akst span{font-size:11.5px;color:var(--mute)}
+.akst div.w{background:var(--accs)}.akst div.w b{color:var(--acc)}
+.akbtns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.akb{padding:8px 12px;border-radius:99px;border:1.5px solid var(--line);font-size:13.5px;font-weight:600;background:var(--bg)}.akb:hover{border-color:var(--acc);color:var(--acc);background:var(--accs)}
+.akin{display:flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:4px 4px 4px 12px;background:var(--bg)}.akin:focus-within{border-color:var(--acc)}
+.akin input{flex:1;border:0;outline:none;background:none;font-size:15px;height:36px}
+.aklast{font-size:12.5px;color:var(--mute);margin-top:8px;display:flex;gap:6px;align-items:center}.aklast button{color:var(--acc);font-weight:600;font-size:12.5px}
+@media(max-width:600px){.akst{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -1646,7 +1657,8 @@ function dashState(){if(!S.dash||!Array.isArray(S.dash.blocks))S.dash={v2:true,t
  if(!S.dash.v2){S.dash.v2=true;const at=Math.max(0,S.dash.blocks.findIndex(b=>b.type==='stats')+1);S.dash.blocks.splice(at,0,{id:uid(),type:'timetable',w:'half'},{id:uid(),type:'gongmun',w:'half'});S.dash.blocks.push({id:uid(),type:'kakao',w:'half'})}
  if(!S.dash.v3){S.dash.v3=true;const bl=S.dash.blocks,at=Math.max(0,bl.findIndex(b=>b.type==='stats')+1);if(!bl.some(b=>b.type==='school'))bl.splice(at,0,{id:uid(),type:'school',w:'half'},{id:uid(),type:'akkum',w:'half'});if(!bl.some(b=>b.type==='pkanban'))bl.push({id:uid(),type:'pkanban',w:'full'})}
  if(!S.dash.v4){S.dash.v4=true;const bl=S.dash.blocks;if(!bl.some(b=>b.type==='favs')){const at=Math.max(0,bl.findIndex(b=>b.type==='stats')+1);bl.splice(at,0,{id:uid(),type:'favs',w:'full'})}}
- if(!S.dash.v5){S.dash.v5=true;const bl=S.dash.blocks;if(!bl.some(b=>b.type==='mindmap'))bl.push({id:uid(),type:'mindmap',w:'full'})}return S.dash}
+ if(!S.dash.v5){S.dash.v5=true;const bl=S.dash.blocks;if(!bl.some(b=>b.type==='mindmap'))bl.push({id:uid(),type:'mindmap',w:'full'})}
+ if(!S.dash.v6){S.dash.v6=true;const bl=S.dash.blocks;if(!bl.some(b=>b.type==='akai')){const i=bl.findIndex(b=>b.type==='akkum');bl.splice(i<0?Math.max(0,bl.findIndex(b=>b.type==='stats')+1):i+1,0,{id:uid(),type:'akai',w:'full'})}}return S.dash}
 function homeData(){const base=homeMonth(),mk=iso(base).slice(0,7),T_=taskList(),EV=evList(),byDay={},evDay={};
  T_.forEach(t=>{if(t.due)(byDay[t.due]=byDay[t.due]||[]).push(t)});EV.forEach(e=>{(evDay[e.date]=evDay[e.date]||[]).push(e)});
  const inMonth=T_.filter(t=>t.due&&t.due.slice(0,7)===mk),goals=mGoals(mk),allM=inMonth.length+goals.length,doneM=inMonth.filter(t=>t.done).length+goals.filter(g=>g.done).length;
@@ -2047,7 +2059,7 @@ B_.pkanban=(D,b)=>{const f=pkFile(b),kans=S.files.filter(x=>x.type==='kanban');
     <span class="mv"><button data-act="pkmv" data-id="${esc(k.id)}" data-f="${esc(f.id)}" data-v="-1" aria-label="왼쪽 열로">${ic('arl')}</button><button data-act="pkmv" data-id="${esc(k.id)}" data-f="${esc(f.id)}" data-v="1" aria-label="오른쪽 열로">${ic('arr')}</button><button data-act="pkdel" data-id="${esc(k.id)}" data-f="${esc(f.id)}" aria-label="삭제">${ic('x')}</button></span></div>`}).join('')}
    <form data-pkadd="${esc(c.id)}" data-pkf="${esc(f.id)}"><input placeholder="+ 카드" autocomplete="off" aria-label="${esc(c.name)}에 카드 추가"></form></div>`).join('')}</div>`};
 function pkFind(f,id){for(const c of f.cols){const i=c.cards.findIndex(k=>k.id===id);if(i>=0)return{c,i,k:c.cards[i]}}}
-Object.assign(BLK,{school:'학교 일정 분석',akkum:'아꿈선 운영',pkanban:'추진 칸반'});
+Object.assign(BLK,{school:'학교 일정 분석',akkum:'아꿈선 운영',pkanban:'추진 칸반',akai:'아꿈선 AI 비서'});
 
 /* ---------- 폴더 트리 ---------- */
 const fPar=fo=>fo.parent&&fo.parent!==fo.id&&S.folders.some(x=>x.id===fo.parent)?fo.parent:'';
@@ -2721,7 +2733,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v47';
+const APP_VER='v48';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
@@ -2802,6 +2814,29 @@ async function expPNG(){const x=expSrc();if(!x)return;toast('이미지를 만들
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:x.title});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('이미지로 저장했어요 🖼 (다운로드 폴더)')}
  catch(e){toast('이미지 만들기에 실패했어요 😢 '+(e.message||''))}finally{box.remove()}}
+/* v48 아꿈선 AI 비서 */
+const AK_Q={
+ week:['📅 이번 주 점검','[아꿈선 비서 · 이번 주 점검] get_akkum과 get_schedule로 이번 주 아꿈선 운영을 점검해 줘. ① 요일별 일정 한눈 요약 ② ★ 놓치면 안 되는 마감·제출·신청·공지 ③ 준비가 덜 된 것 같은 일과 필요한 준비물·연락·자료 ④ 지금 바로 할 일 3가지. 마지막에 Google 할 일로 넣을 항목을 날짜와 함께 제안하고, 내가 「추가해줘」라고 하면 add_tasks로 넣어 줘.'],
+ month:['🗓 이번 달 점검','[아꿈선 비서 · 이번 달 점검] get_akkum과 get_schedule로 이번 달 아꿈선 일정을 점검해 줘. ① 주차별 흐름 ② 큰 행사·연수·모집 마감과 D-day ③ 일정이 겹치거나 몰린 주 ④ 미리 시작해야 할 준비(공지·홍보·섭외·예산·정산) ⑤ 이번 달 목표 제안. 필요하면 add_month_goals와 add_tasks를 제안해 줘.'],
+ proj:['📌 프로젝트 점검','[아꿈선 비서 · 프로젝트 점검] get_akkum으로 추진 중인 프로젝트(칸반 카드·노트)를 점검해 줘. 프로젝트별로 ① 현재 단계 ② 다음 행동 1개 ③ 막힌 점·확인할 사람 ④ 마감 위험도(🟢🟡🔴)를 표로 정리하고, 이번 주 꼭 움직여야 할 프로젝트 2개를 골라 줘.'],
+ today:['✅ 오늘 할 일','[아꿈선 비서 · 오늘] get_akkum과 get_schedule로 오늘(내일 아침 것 포함) 아꿈선 관련 해야 할 일을 시간 순서 체크리스트로 정리해 줘. 연락·공지 문구가 필요하면 짧은 초안도 같이 써 줘.'],
+ next:['📝 다음 주 준비','[아꿈선 비서 · 다음 주 준비] get_akkum과 get_schedule로 다음 주 아꿈선 일정을 미리 보고, 이번 주 안에 끝내야 할 준비(자료·공지·신청서·장소·섭외·물품)를 체크리스트로 만들어 줘.']};
+function akData(){const st=schSt('akkum'),w=schWin(),done=S.schDone||{},its=(st.items||[]).filter(schClean),m=x=>({date:x.date,time:x.time||'',title:x.title,important:!!x.imp,done:!!done[schKey('akkum',x)]});
+ const ak=/아꿈/;const fo=S.folders.filter(f=>ak.test(f.name)).map(f=>f.id);const sub=id=>{const r=[id];S.folders.filter(x=>x.parent===id).forEach(x=>r.push(...sub(x.id)));return r};const fids=new Set(fo.flatMap(sub));
+ const kb=[];(dashState().blocks||[]).filter(b=>b.type==='pkanban').forEach(b=>{const f=pkFile(b);if(f)f.cols.forEach(c=>c.cards.forEach(k=>kb.push({board:f.title,stage:c.name,card:k.text,due:k.due||'',akkum:ak.test(f.title+' '+k.text)})))});
+ S.files.filter(f=>f.type==='kanban'&&ak.test(f.title)&&!kb.some(k=>k.board===f.title)).forEach(f=>f.cols.forEach(c=>c.cards.forEach(k=>kb.push({board:f.title,stage:c.name,card:k.text,due:k.due||'',akkum:true}))));
+ const notes=S.files.filter(f=>fids.has(f.folder)||ak.test(f.title||'')).slice(0,25).map(f=>({title:f.title,type:f.type,updated:new Date(f.updated||0).toISOString().slice(0,10),snippet:ftext(f).replace(/\s+/g,' ').slice(0,400)}));
+ return{today:TODAY,sheet_linked:!!(st.links&&st.links.length),analyzed_at:st.at?new Date(st.at).toISOString():'',this_week:{from:w.wmon,to:w.sun,items:its.filter(x=>x.date>=w.wmon&&x.date<=w.sun).map(m)},this_month:{from:w.ms,to:w.me,items:its.filter(x=>x.date>=w.ms&&x.date<=w.me).map(m)},later:its.filter(x=>x.date>w.me).slice(0,30).map(m),projects:kb,akkum_notes:notes,
+  note:st.links&&st.links.length?'':'아꿈선 운영 시트가 아직 연결되지 않았어요. 대시보드 「아꿈선 운영 체크」 블록 ⚙에서 링크를 넣으면 일정이 들어와요.'}}
+function akAsk(q,show){S.akai=Object.assign(S.akai||{},{at:Date.now(),q:(show||q).replace(/^🌱\s*/,'').slice(0,60)});save();if(innerWidth>1100){if(document.body.classList.contains('rc'))rightToggle(false)}else document.body.classList.add('sr');setTab('ai');ask(q.startsWith('[아꿈선')?q:'[아꿈선 비서] get_akkum과 필요한 도구로 확인한 뒤 수행비서처럼 처리해 줘: '+q,show||('🌱 '+q))}
+B_.akai=()=>{const d=akData(),wk=d.this_week.items,mo=d.this_month.items,left=wk.filter(x=>!x.done).length,soon=mo.filter(x=>x.important&&!x.done&&x.date>=TODAY&&(new Date(x.date)-new Date(TODAY))/864e5<=7).length,late=wk.filter(x=>x.important&&!x.done&&x.date<TODAY).length,pj=d.projects.filter(k=>!/완료|끝|done/i.test(k.stage)).length,la=S.akai&&S.akai.at;
+ return`<h3>🤖 아꿈선 AI 비서<span>${aiOn()?esc(aiName())+'와 함께 점검해요':'설정에서 AI 키를 넣으면 시작해요'}</span></h3>
+ <div class="akst"><div><b>${left}</b><span>이번 주 남은 일</span></div><div class="${soon?'w':''}"><b>${soon}</b><span>7일 안 ★마감</span></div><div class="${late?'w':''}"><b>${late}</b><span>지난 ★미완료</span></div><div><b>${mo.length}</b><span>이번 달 일정</span></div><div><b>${pj}</b><span>진행 중 프로젝트</span></div></div>
+ ${d.sheet_linked?'':'<div class="none">💡 「아꿈선 운영 체크」 블록에서 운영 시트를 연결하면 일정까지 같이 점검해요.</div>'}
+ <div class="akbtns">${Object.entries(AK_Q).map(([k,[l]])=>`<button class="akb" data-act="akq" data-akk="${k}">${l}</button>`).join('')}</div>
+ <form class="akin" data-akf="1"><input data-akin="1" placeholder="아꿈선 비서에게 부탁하기… (예: 연수 신청 공지문 써줘)" autocomplete="off"><button class="send" aria-label="보내기">${ic('send')}</button></form>
+ ${la?`<div class="aklast">최근: ${new Date(la).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${esc((S.akai.q||'').replace(/^\[아꿈선 비서[^\]]*\]\s*/,'').slice(0,40)||'점검')} <button data-act="akopen">대화 보기 →</button></div>`:''}`};
+document.addEventListener('submit',e=>{if(e.target.dataset&&e.target.dataset.akf){e.preventDefault();const i=e.target.querySelector('[data-akin]'),v=i.value.trim();if(v){i.value='';akAsk(v)}}},true);
 function fullToggle(){const f=curFile();if(!f)return;f.full=!f.full;S.savedAt=Date.now();save();renderMain();toast(f.full?'전체 너비로 넓혔어요 ↔':'기본 너비로 돌아왔어요')}
 function rightToggle(c){document.body.classList.toggle('rc',c);SET.rightC=c;saveSet();renderMain();if(c)toast('오른쪽 메뉴를 접었어요 · 오른쪽 위 📅 또는 ⌘/ 로 다시 펼쳐요')}
 function sideToggle(c){document.body.classList.toggle('sc',c);SET.sideC=c;saveSet();renderMain();if(c)toast('메뉴를 접었어요 · 왼쪽 위 ☰ 또는 ⌘\\ 로 다시 펼쳐요')}
@@ -2955,6 +2990,7 @@ function aiTools(am){const note=s=>{am.notes.push(s);toast(aiName()+': '+s)};
  {name:'get_current_note',description:'사용자가 지금 열어둔 노트의 제목, 종류(문서/시트/아웃라인/마인드맵/칸반), 전체 내용을 가져온다.',inputSchema:{type:'object',properties:{}},execute:async()=>{if(S.cur.kind==='gfile'){const c=S.cur;const txt=await gReadText(c);return{title:c.name,type:c.mime===SHEET_MT?'Google 스프레드시트':'Google 문서',content:txt.slice(0,9000)}}const f=curFile();return f?{title:f.title,type:T[f.type].l,content:fdump(f).slice(0,9000)}:{note:'열린 노트 없음 (아이디어 인박스 화면)',ideas:S.ideas.map(i=>i.text).slice(0,20)}}},
  {name:'search_notes',description:'모든 노트의 제목과 내용에서 키워드를 검색해 제목, 종류, 내용 일부를 돌려준다.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},execute:({query})=>{const q=String(query||'').toLowerCase();const out=S.files.filter(f=>(f.title+' '+ftext(f)).toLowerCase().includes(q)).slice(0,6).map(f=>({title:f.title,type:T[f.type].l,snippet:fdump(f).replace(/\s+/g,' ').slice(0,400)}));
    for(const d in gf.files)gf.files[d].forEach(it=>{if(it.name.toLowerCase().includes(q)&&out.length<10)out.push({title:it.name,type:it.mime===SHEET_MT?'Google 스프레드시트':'Google 문서',folder:(S.folders.find(x=>x.did===d)||{}).name||'모아 노트',note:'제목만 검색됨'})});return out}},
+ {name:'get_akkum',description:'아꿈선(교사 모임) 운영 자료를 가져온다: 주간·월간 운영 일정(시트 분석 결과, 완료 체크 포함), 추진 프로젝트 칸반 카드, 아꿈선 관련 노트. 아꿈선 점검·비서 업무에 먼저 사용.',inputSchema:{type:'object',properties:{}},execute:()=>akData()},
  {name:'get_schedule',description:'캘린더 일정과 할 일 목록을 가져온다.',inputSchema:{type:'object',properties:{}},execute:()=>({today:TODAY,calendar:gcal.on?'Google 캘린더(이번 달 앞뒤)':'예시',events:evList().map(e=>({date:e.date,time:e.time,title:e.title})),tasks:taskList().map(t=>({text:t.text,due:t.due,done:t.done})),month_goals:S.monthly||{}})},
  {name:'add_month_goals',description:'대시보드의 월별 목표 목록에 목표를 추가한다. month는 YYYY-MM.',inputSchema:{type:'object',properties:{month:{type:'string'},goals:{type:'array',items:{type:'string'}}},required:['month','goals']},
   execute:({month,goals})=>{if(!/^\d{4}-\d{2}$/.test(month||''))throw new Error('month는 YYYY-MM');const g=(goals||[]).filter(Boolean).slice(0,20);g.forEach(t=>mGoals(month).push({id:uid(),text:String(t),done:false}));save();homeRefresh();note(`${month.slice(5)}월 목표 ${g.length}개 추가`);return{ok:true}}},
@@ -2984,7 +3020,7 @@ function sysPrompt(){const W='일월화수목금토',f=curFile();
 - 지금 화면: ${S.cur.kind==='gfile'?`「${S.cur.name}」 (${S.cur.mime===SHEET_MT?'Google 스프레드시트':'Google 문서'})`:f?`「${f.title}」 (${T[f.type].l})`:'아이디어 인박스'}
 - 폴더: ${S.folders.map(x=>x.name).join(', ')||'없음'}`}
 const CHIPS=['이 노트 요약해줘','할 일 뽑아서 추가해줘','이어서 써줘','이 노트로 마인드맵 만들어줘','오늘 일정 정리해줘'];
-function msgHTML(m){if(m.role==='user')return`<div class="msg u">${esc(m.content)}</div>`;
+function msgHTML(m){if(m.role==='user')return`<div class="msg u">${esc(m.show||m.content)}</div>`;
  return`<div class="msg a"><div class="mt">${mdDoc(m.content)||'<span class="think">생각 중…</span>'}</div>${m.notes&&m.notes.length?`<div class="notes">${m.notes.map(n=>`<span>✓ ${esc(n)}</span>`).join('')}</div>`:''}</div>`}
 function renderChat(){const box=$('#rAI');const f=curFile();
  box.innerHTML=`<div class="msgs" id="msgs">${chat.length?chat.map(msgHTML).join(''):`<div class="hello">${dict?`<button class="orb" data-act="mic" aria-label="말하기">${ic('mic')}</button>`:`<div class="orb">${ic('spark')}</div>`}<b id="helloT">「${esc(aiName())}」 부르면 달려가요!</b><p>${!apiKey()?'설정(⚙️)에서 Claude API 키를 넣으면 대화할 수 있어요':dict?'동그라미를 누르고 말해보세요 · ⌘⇧Space<br>예: “'+esc(aiName())+', 내일 3시 회의 잡아줘”':'노트를 읽고, 할 일·일정·노트를 직접 만들어 드려요'}</p><label class="nm">비서 이름<input id="aiNm" value="${esc(aiName())}" maxlength="12"></label></div>`}</div>
@@ -2997,9 +3033,9 @@ function ctxName(){if(S.cur.kind==='home')return'대시보드';if(S.cur.kind==='
 function updCtx(){const t=$('#ctxT');if(t)t.textContent=ctxName()}
 function setTab(v){rtab=v;$('#rToday').hidden=v!=='today';$('#rAI').hidden=v!=='ai';$('#rNote').hidden=v!=='note';$('#rMemo').hidden=v!=='memo';if(v==='note')renderRNote();if(v==='memo')renderMemos();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  if(v==='ai'){renderChat();if(innerWidth>760)$('#askIn')?.focus()}}
-async function ask(q){q=stripName(String(q||'').trim());if(!q||busy)return;
+async function ask(q,show){q=stripName(String(q||'').trim());if(!q||busy)return;
  if(!aiOn()){openSettings();toast(aiProv()==='gemini'?'설정에서 Gemini 키를 넣어주세요 🔑':'설정에서 AI 키를 넣어주세요 🔑 (Gemini는 무료!)');return}
- chat.push({role:'user',content:q});const am={role:'assistant',content:'',notes:[]};chat.push(am);busy=true;renderChat();
+ chat.push(show?{role:'user',content:q,show}:{role:'user',content:q});const am={role:'assistant',content:'',notes:[]};chat.push(am);busy=true;renderChat();
  const hist=chat.slice(0,-1).slice(-16).map(m=>({role:m.role,content:m.content||'(도구만 사용함)'}));
  while(hist.length&&hist[0].role!=='user')hist.shift();
  ctrl=new AbortController();
@@ -3167,7 +3203,7 @@ document.addEventListener('click',e=>{
   rtab:()=>setTab(b.dataset.v),chip:()=>{if(rtab!=='ai')setTab('ai');ask(b.dataset.q)},
   newchat:()=>{if(busy)return;chat=[];saveChat();renderChat()},aistop:()=>{ctrl&&ctrl.abort()},
   openai:()=>{setTab('ai');document.body.classList.add('sr')},
-  openside:()=>{if(innerWidth>760){sideToggle(false)}else document.body.classList.add('sl')},sidecol:()=>sideToggle(true),dexp:(b)=>openExp(b),dclean:()=>docClean(),fullw:()=>fullToggle(),rightcol:()=>{if(innerWidth>1100)rightToggle(true);else document.body.classList.remove('sr')},openright:()=>{if(innerWidth>1100){rightToggle(false);return}setTab('today');document.body.classList.add('sr')},
+  openside:()=>{if(innerWidth>760){sideToggle(false)}else document.body.classList.add('sl')},sidecol:()=>sideToggle(true),akq:()=>{const k=b.dataset.akk;if(AK_Q[k])akAsk(AK_Q[k][1],'🌱 아꿈선 '+AK_Q[k][0])},akopen:()=>{if(innerWidth>1100){if(document.body.classList.contains('rc'))rightToggle(false)}else document.body.classList.add('sr');setTab('ai')},dexp:()=>openExp(b),dclean:()=>docClean(),fullw:()=>fullToggle(),rightcol:()=>{if(innerWidth>1100)rightToggle(true);else document.body.classList.remove('sr')},openright:()=>{if(innerWidth>1100){rightToggle(false);return}setTab('today');document.body.classList.add('sr')},
   closeall:()=>document.body.classList.remove('sl','sr')})[a]?.();
 });
 document.addEventListener('keydown',e=>{
