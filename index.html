@@ -877,6 +877,9 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 .imgrs i[data-h=e]{right:-7px;top:50%;margin-top:-14px;height:28px;width:10px;cursor:ew-resize}.imgrs i[data-h=w]{left:-7px;top:50%;margin-top:-14px;height:28px;width:10px;cursor:ew-resize}
 .imgrs b{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:1px 7px;border-radius:99px;display:none}.imgrs.drag b{display:block}
 @media(pointer:coarse){.imgrs i{width:22px;height:22px}.imgrs i[data-h=nw],.imgrs i[data-h=sw]{left:-12px}.imgrs i[data-h=ne],.imgrs i[data-h=se]{right:-12px}}
+
+/* v41 full width */
+.wrap.full{padding:0}.page:has(.wrap.full){padding-left:20px;padding-right:20px}.wrap.full .docpage{padding-left:36px;padding-right:36px}.wbtn{font-size:13px;font-weight:700;letter-spacing:-2px}.wbtn.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
 </style>
 </head>
 <body>
@@ -1176,8 +1179,8 @@ function renderMain(){if(!booted)return;if(S.cur.kind==='trash'){renderTrash();r
   ${f.type==='link'||f.type==='annot'?'':`<button class="ib" data-act="gexport" aria-label="Google ${f.type==='sheet'?'시트':'문서'}로 내보내기" title="Google ${f.type==='sheet'?'시트':'문서'}로 내보내기">${ic('cloud')}</button>`}
   ${(()=>{const r=kOf(f.id);return r?`<button class="kchip" data-act="kstep" data-f="${esc(f.id)}" title="「${esc(r.f.title||'')}」 보드 · 눌러서 다음 단계로">🚀 ${esc(colEmo(r.c.name)+' '+r.c.name)}</button>`:''})()}
   ${(()=>{const g=gmOf(f.id);return g?`<button class="gmchip" data-act="gmstat" data-id="${esc(g.id)}" title="공문 상태 (눌러서 바꾸기)">📮 ${esc(g.status)}${g.due?' · '+esc(dday(g.due)):''}</button>`:''})()}
-  <button class="ib" data-act="ropen" title="오른쪽 패널에 열기" aria-label="오른쪽에 열기">⇥</button>${favBtn()}<button class="ib" data-act="delfile" aria-label="삭제">${ic('trash')}</button>${topR}</div>
-  <div class="page"><div class="wrap${['kanban','mind','sheet','link','annot'].includes(f.type)?' wide':''}">
+  ${['kanban','mind','sheet','link','annot'].includes(f.type)?'':`<button class="ib wbtn${f.full?' on':''}" data-act="fullw" title="${f.full?'기본 너비로 (Ctrl+Shift+F)':'전체 너비로 넓게 (Ctrl+Shift+F)'}" aria-label="너비 바꾸기">${f.full?'⇤⇥':'↔'}</button>`}<button class="ib" data-act="ropen" title="오른쪽 패널에 열기" aria-label="오른쪽에 열기">⇥</button>${favBtn()}<button class="ib" data-act="delfile" aria-label="삭제">${ic('trash')}</button>${topR}</div>
+  <div class="page"><div class="wrap${['kanban','mind','sheet','link','annot'].includes(f.type)?' wide':f.full?' wide full':''}">
    <input class="ttl" id="ttl" value="${esc(f.title)}" placeholder="제목 없음">
    <div class="meta"><span class="tag ${f.type}">${T[f.type]?.l||''}</span>${f.type==='doc'?'<span id="dwc"></span>':''}${S.folders.find(x=>x.id===f.folder)?esc(S.folders.find(x=>x.id===f.folder).name):''}</div>
    ${body}
@@ -2696,7 +2699,8 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v40';
+const APP_VER='v41';
+function fullToggle(){const f=curFile();if(!f)return;f.full=!f.full;S.savedAt=Date.now();save();renderMain();toast(f.full?'전체 너비로 넓혔어요 ↔':'기본 너비로 돌아왔어요')}
 function rightToggle(c){document.body.classList.toggle('rc',c);SET.rightC=c;saveSet();renderMain();if(c)toast('오른쪽 메뉴를 접었어요 · 오른쪽 위 📅 또는 ⌘/ 로 다시 펼쳐요')}
 function sideToggle(c){document.body.classList.toggle('sc',c);SET.sideC=c;saveSet();renderMain();if(c)toast('메뉴를 접었어요 · 왼쪽 위 ☰ 또는 ⌘\\ 로 다시 펼쳐요')}
 function cidShow(){const bi=$('#bkInfo');if(bi)bi.textContent='매일 자동 백업 · 마지막: '+(SET.lastBk||'아직 없음')+' · 지운 문서·메모는 휴지통에 평생 보관';const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
@@ -3061,7 +3065,7 @@ document.addEventListener('click',e=>{
   rtab:()=>setTab(b.dataset.v),chip:()=>{if(rtab!=='ai')setTab('ai');ask(b.dataset.q)},
   newchat:()=>{if(busy)return;chat=[];saveChat();renderChat()},aistop:()=>{ctrl&&ctrl.abort()},
   openai:()=>{setTab('ai');document.body.classList.add('sr')},
-  openside:()=>{if(innerWidth>760){sideToggle(false)}else document.body.classList.add('sl')},sidecol:()=>sideToggle(true),rightcol:()=>{if(innerWidth>1100)rightToggle(true);else document.body.classList.remove('sr')},openright:()=>{if(innerWidth>1100){rightToggle(false);return}setTab('today');document.body.classList.add('sr')},
+  openside:()=>{if(innerWidth>760){sideToggle(false)}else document.body.classList.add('sl')},sidecol:()=>sideToggle(true),fullw:()=>fullToggle(),rightcol:()=>{if(innerWidth>1100)rightToggle(true);else document.body.classList.remove('sr')},openright:()=>{if(innerWidth>1100){rightToggle(false);return}setTab('today');document.body.classList.add('sr')},
   closeall:()=>document.body.classList.remove('sl','sr')})[a]?.();
 });
 document.addEventListener('keydown',e=>{
@@ -3181,6 +3185,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.id==='capIn'&&e.key==='Enter'&&mod){e.preventDefault();addIdea(e.target.value)}
  if(e.target.id==='askIn'&&e.key==='Enter'&&!e.shiftKey&&!comp(e)){e.preventDefault();ask(e.target.value);return}
  const cf=S.cur.kind==='file'&&file(S.cur.id);
+ if(mod&&e.shiftKey&&e.code==='KeyF'&&curFile()){e.preventDefault();fullToggle();return}
  if(mod&&e.key==='/'&&innerWidth>1100){e.preventDefault();rightToggle(!document.body.classList.contains('rc'));return}
  if(mod&&e.key==='\\'&&innerWidth>760){e.preventDefault();sideToggle(!document.body.classList.contains('sc'));return}
  if(mod&&e.shiftKey&&e.code==='KeyL'){e.preventDefault();openClaude();return}
