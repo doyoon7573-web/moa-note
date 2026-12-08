@@ -2652,7 +2652,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v37';
+const APP_VER='v38';
 function rightToggle(c){document.body.classList.toggle('rc',c);SET.rightC=c;saveSet();renderMain();if(c)toast('오른쪽 메뉴를 접었어요 · 오른쪽 위 📅 또는 ⌘/ 로 다시 펼쳐요')}
 function sideToggle(c){document.body.classList.toggle('sc',c);SET.sideC=c;saveSet();renderMain();if(c)toast('메뉴를 접었어요 · 왼쪽 위 ☰ 또는 ⌘\\ 로 다시 펼쳐요')}
 function cidShow(){const bi=$('#bkInfo');if(bi)bi.textContent='매일 자동 백업 · 마지막: '+(SET.lastBk||'아직 없음')+' · 지운 문서·메모는 휴지통에 평생 보관';const c=clientId(),el=$('#cidNow');if(el)el.innerHTML=c?`지금 쓰는 ID: <b style="word-break:break-all">${esc(c)}</b>${c===String(CFG.GOOGLE_CLIENT_ID||'').trim().toLowerCase()?' (기본값)':''}`:'ID가 비어 있어요';const v=$('#appVer');if(v)v.textContent='모아 노트 '+APP_VER}
@@ -2691,7 +2691,8 @@ const gemKey=()=>String(SET.geminiKey||'').trim();
 const aiOn=()=>aiProv()==='gemini'?!!gemKey():!!apiKey();
 const aiLabel=()=>aiProv()==='gemini'?'Gemini':'Claude';
 let gemModels=null;
-async function gemPick(){if(SET.gModel)return[String(SET.gModel).trim()];if(gemModels)return gemModels;
+let gemFast=true;
+async function gemPick(){if(SET.gModel)return[...new Set([String(SET.gModel).trim(),'gemini-flash-lite-latest','gemini-flash-latest'])];if(gemModels)return gemModels;
  try{const r=await fetch(`${GAPI}/models?pageSize=200`,{headers:{'x-goog-api-key':gemKey()}});const d=await r.json();
   const ok=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name).replace(/^models\//,'')).filter(n=>/^gemini-[\d.]+-flash(-lite)?$/.test(n)||n==='gemini-flash-latest'||n==='gemini-flash-lite-latest');
   const ver=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[0,0])[1])||0;
@@ -2705,11 +2706,16 @@ async function geminiCall(messages,{system,tools=[],onText,signal}){const conten
  const decl=tools.map(t=>({name:t.name,description:t.description,parametersJsonSchema:t.inputSchema||{type:'object',properties:{}}}));
  const models=await gemPick();let mi=0;
  for(let step=0;step<8;step++){let res;
-  for(;;){res=await fetch(`${GAPI}/models/${encodeURIComponent(models[mi])}:streamGenerateContent?alt=sse`,{method:'POST',signal,headers:{'content-type':'application/json','x-goog-api-key':gemKey()},
-    body:JSON.stringify(Object.assign({contents},system?{systemInstruction:{parts:[{text:system}]}}:{},decl.length?{tools:[{functionDeclarations:decl}]}:{}))});
-   if(res.ok)break;let m='';try{m=(await res.json()).error.message}catch(e){}
-   if((res.status===404||res.status===429)&&!SET.gModel&&mi<models.length-1){mi++;continue}
-   throw Object.assign(new Error(m||('HTTP '+res.status)),{status:res.status===400&&/API key/i.test(m)?401:res.status})}
+  let tries=0;
+  for(;;){const ac=new AbortController(),kill=()=>ac.abort();signal&&signal.addEventListener('abort',kill);const tm=setTimeout(kill,25000);let m='',st=0;
+   try{res=await fetch(`${GAPI}/models/${encodeURIComponent(models[mi])}:streamGenerateContent?alt=sse`,{method:'POST',signal:ac.signal,headers:{'content-type':'application/json','x-goog-api-key':gemKey()},
+    body:JSON.stringify(Object.assign({contents},system?{systemInstruction:{parts:[{text:system}]}}:{},decl.length?{tools:[{functionDeclarations:decl}]}:{},gemFast?{generationConfig:{thinkingConfig:/gemini-(2\.|flash)/.test(models[mi])&&!/gemini-3/.test(models[mi])?{thinkingBudget:/pro/.test(models[mi])?128:0}:{thinkingLevel:'low'}}}:{}))});
+    st=res.status;if(res.ok){clearTimeout(tm);break}try{m=(await res.json()).error.message}catch(e){}}
+   catch(e){if(signal&&signal.aborted){clearTimeout(tm);throw e}st=504;m='응답이 너무 늦어요'}
+   clearTimeout(tm);signal&&signal.removeEventListener('abort',kill);
+   if(st===400&&gemFast&&/think/i.test(m)){gemFast=false;continue}
+   if([404,429,500,502,503,504].includes(st)&&++tries<6){mi=(mi+1)%models.length;onText&&!full&&onText(`⏳ 구글 AI가 붐벼서 다른 모델(${models[mi]})로 다시 시도 중…`);if(tries>=models.length)await new Promise(r=>setTimeout(r,1500*tries));continue}
+   throw Object.assign(new Error(st===503||st===429||st===504?'구글 AI가 지금 너무 붐벼요 😵 잠시 후 다시 시도하거나, 설정에서 Claude로 바꿔 보세요. ('+m+')':(m||('HTTP '+st))),{status:st===400&&/API key/i.test(m)?401:st})}
   const parts=[];let buf='';const rd=res.body.getReader(),dec=new TextDecoder();
   for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true}).replace(/\r/g,'');let k;
    while((k=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,k);buf=buf.slice(k+2);const line=chunk.split('\n').find(l=>l.startsWith('data:'));if(!line)continue;let ev;try{ev=JSON.parse(line.slice(5))}catch(e){continue}
