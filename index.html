@@ -1132,7 +1132,8 @@ function bodyKanban(f){
 /* ---------- left ---------- */
 function fileRow(f){const on=S.cur.kind==='file'&&S.cur.id===f.id;
  return`<button class="row file${on?' on':''}" draggable="true" data-act="open" data-id="${esc(f.id)}">${ic(f.type==='doc'?'note':f.type==='sheet'?'tbl':f.type==='link'?(f.kind==='sheet'?'sheet':f.kind==='doc'?'doc':'lnk'):f.type)}${f.type==='link'?'<span class="n">🔗</span>':''}<span class="t">${esc(f.title||'제목 없음')}</span></button>`}
-function renderSide(){if(!booted)return;
+let sidePend=false;
+function renderSide(){if(!booted)return;{const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&$('#side')&&$('#side').contains(ae)){sidePend=true;return}}sidePend=false;
  const loose=S.files.filter(f=>!S.folders.some(x=>x.id===f.folder)),rootG=gItems(drv.folder);
  $('#side').innerHTML=`
  <div class="brand"><span class="logo">${ic('bolt')}</span>모아 노트<button class="ib gear" data-act="settings" aria-label="설정">${ic('gear')}</button><button class="ib scol" data-act="sidecol" aria-label="메뉴 접기" title="메뉴 접기 (⌘\\)">«</button></div>
@@ -1849,7 +1850,7 @@ async function addLink(url,folderAppId){const p=parseGUrl(url);if(!p){toast('구
   var nm=meta&&meta.name}catch(e){}}
  const f={id:uid(),type:'link',folder:folderAppId||'',title:nm||(p.kind==='sheet'?'공유 스프레드시트':p.kind==='doc'?'공유 문서':'공유 파일'),url:p.url,kind:p.kind,updated:Date.now()};
  S.files.unshift(f);const fo=S.folders.find(x=>x.id===f.folder);if(fo)fo.open=true;openFile(f.id);toast('링크 노트로 넣었어요 🔗')}
-function openLinkBox(){closeModal();const sel=$('#lkTo');sel.innerHTML=`<option value="">폴더 없음</option>`+fTree().map(({fo:f})=>`<option value="${esc(f.id)}"${(curFile()||{}).folder===f.id?' selected':''}>${esc(fLabel(f))}</option>`).join('');
+function openLinkBox(fid){closeModal();const sel=$('#lkTo');sel.innerHTML=`<option value="">폴더 없음</option>`+fTree().map(({fo:f})=>`<option value="${esc(f.id)}"${(typeof fid==='string'&&fid?fid:(curFile()||{}).folder)===f.id?' selected':''}>${esc(fLabel(f))}</option>`).join('');
  $('#lkIn').value='';$('#mscrim').classList.add('show');$('#lkm').classList.add('show');$('#lkIn').focus()}
 
 /* ---------- 폴더 이모지 ---------- */
@@ -2196,7 +2197,7 @@ function openFMenu(btn,id){closeFMenu();const fo=S.folders.find(x=>x.id===id);if
 function openFAdd(btn,id){closeFMenu();const fo=S.folders.find(x=>x.id===id);if(!fo)return;const r=btn.getBoundingClientRect(),m=document.createElement('div');m.className='fmenu fadd';m.id='fmenu';m.dataset.add=id;
  const it=(a,t,l,d)=>`<button data-act="${a}" data-id="${esc(id)}"${t?` data-t="${t}"`:''}><span class="fai">${l.split(' ')[0]}</span><span><b>${l.split(' ').slice(1).join(' ')}</b>${d?`<small>${d}</small>`:''}</span></button>`;
  m.innerHTML=`<div class="fah">「${esc(fo.name)}」에 새로 만들기</div>${it('fmsub','','📂 하위 폴더','폴더 안에 폴더')}<div class="fasep"></div>
-  ${it('fmnew','doc','📝 문서','글·회의록·계획서')}${it('fmnew','outline','🗂 아웃라인','할 일·목록 정리')}${it('fmnew','sheet','📊 시트','표·계산')}${it('fmnew','kanban','📌 칸반','진행 상황 관리')}${it('fmnew','mind','🧠 마인드맵','생각 펼치기')}${it('fmnew','annot','✏️ 주석','캡처에 표시하기')}
+  ${it('fmnew','doc','📝 문서','글·회의록·계획서')}${it('fmnew','outline','🗂 아웃라인','할 일·목록 정리')}${it('fmnew','sheet','📊 시트','표·계산')}${it('fmnew','kanban','📌 칸반','진행 상황 관리')}${it('fmnew','mind','🧠 마인드맵','생각 펼치기')}${it('fmnew','annot','✏️ 주석','캡처에 표시하기')}${it('fmlink','','🔗 공유 링크','구글 문서·시트 링크 넣기')}
   ${gReady()?`<div class="fasep"></div>${it('fmgnew','gdoc','📄 구글 문서','드라이브에 저장')}${it('fmgnew','gsheet','📗 구글 시트','드라이브에 저장')}`:''}`;
  document.body.appendChild(m);const W=m.offsetWidth,H=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-W-8,r.left-20))+'px';m.style.top=(r.bottom+H+8>innerHeight?Math.max(8,innerHeight-H-8):r.bottom+4)+'px'}
 function closeFMenu(){const m=$('#fmenu');if(m)m.remove()}
@@ -2733,7 +2734,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v48';
+const APP_VER='v49';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
@@ -3078,7 +3079,8 @@ function startRename(id){
  const fo=S.folders.find(x=>x.id===id);
  row.innerHTML=`<input class="fin" value="${esc(fo.name)}" placeholder="비우면 폴더 삭제">`;
  const inp=row.querySelector('input');inp.focus();inp.select();
- inp.addEventListener('click',e=>e.stopPropagation());
+ const dr=row.closest('[draggable]');if(dr)dr.draggable=false;
+ ['click','mousedown','pointerdown','dblclick','dragstart'].forEach(ev=>inp.addEventListener(ev,e=>e.stopPropagation()));
  const done=()=>{const v=inp.value.trim();
   if(v){const was=fo.name;fo.name=v;if(gReady()){if(fo.did&&was!==v)gfetch(`${DAPI}/files/${encodeURIComponent(fo.did)}?fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v})}).catch(()=>{});else if(!fo.did)ensureFolderMap().then(loadGFiles).catch(()=>{})}}else{fDelete(fo);toast(fo.did?'모아 노트에서 폴더를 뺐어요 · 드라이브 폴더는 그대로예요':'폴더 삭제됨 · 파일은 그대로예요')}
   save();render()};
@@ -3103,6 +3105,7 @@ document.addEventListener('click',e=>{
  if(a==='rename'){e.stopPropagation();startRename(id);return}
  if(a==='femoji'){e.stopPropagation();openFemo(id);return}
  if(a==='subfolder'||a==='fmsub'){e.stopPropagation();closeFMenu();newFolder(id);return}
+ if(a==='fmlink'){e.stopPropagation();closeFMenu();const fo=S.folders.find(x=>x.id===id);if(fo)fo.open=true;openLinkBox(id);return}
  if(a==='fadd'){e.stopPropagation();if($('#fmenu')&&$('#fmenu').dataset.add===id)closeFMenu();else openFAdd(b,id);return}
  if(a==='fmgnew'){e.stopPropagation();closeFMenu();const fo=S.folders.find(x=>x.id===id);if(fo)fo.open=true;gNew(b.dataset.t,id);return}
  if(a==='fmenu'){e.stopPropagation();if($('#fmenu')&&$('#fmenu').dataset.id===id)closeFMenu();else openFMenu(b,id);return}
