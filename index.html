@@ -901,6 +901,20 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 .akin input{flex:1;border:0;outline:none;background:none;font-size:15px;height:36px}
 .aklast{font-size:12.5px;color:var(--mute);margin-top:8px;display:flex;gap:6px;align-items:center}.aklast button{color:var(--acc);font-weight:600;font-size:12.5px}
 @media(max-width:600px){.akst{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* v50 kakao schedule */
+#rKk{flex:1;overflow-y:auto;margin:0 -16px;padding:2px 16px 40px;display:flex;flex-direction:column;gap:10px}
+.kkhd{display:flex;align-items:center;justify-content:space-between;font-size:15px}.kksw{font-size:12.5px;color:var(--mute);padding:4px 8px;border-radius:8px}.kksw:hover{background:var(--hover);color:var(--ink)}
+.kkin{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px}.kkin:focus-within{border-color:var(--acc)}
+.kkin textarea{width:100%;border:0;outline:none;resize:vertical;background:none;font:inherit;font-size:14px;min-height:80px}
+.kkin .bar .btn{white-space:nowrap;flex:none}.kkbar button{white-space:nowrap}.kkin .bar{display:flex;align-items:center;justify-content:space-between;gap:8px}.kkin .bar span{font-size:11.5px;color:var(--mute)}
+.kkbar{display:flex;align-items:center;gap:6px;font-size:13px}.kkbar span{flex:1;color:var(--mute)}.kkbar b{color:var(--acc)}.kkbar button{font-size:12.5px;font-weight:600;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.kkd{display:flex;flex-direction:column;gap:6px}.kkdh{font-size:13px;font-weight:700;color:var(--mute);padding:2px 2px 0}.kkd.today .kkdh{color:var(--acc)}
+.kkc{background:var(--card);border:1px solid var(--line);border-left:4px solid #4a86e8;border-radius:12px;padding:8px 10px}.kkc.kdl{border-left-color:#e8453c}.kkc.ktd{border-left-color:#34a853}.kkc.kdone{opacity:.75}
+.kkt{display:flex;gap:8px;align-items:baseline}.kkt time{flex:none;font-size:12.5px;font-weight:700;color:var(--acc);white-space:nowrap;font-variant-numeric:tabular-nums}.kkt time.ad{color:var(--mute);font-weight:500}.kkt b{font-size:14px;line-height:1.4}
+.kkm{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--mute);margin-top:3px}.kkm .nt{flex-basis:100%;color:var(--ink)}
+.kka{display:flex;gap:6px;margin-top:6px;align-items:center}.kka button{font-size:12px;padding:3px 8px;border-radius:7px;background:var(--side);font-weight:600}.kka button:hover{background:var(--accs);color:var(--acc)}.kka em{font-size:11.5px;color:#34a853;font-style:normal}.kka .x{margin-left:auto;background:none;color:var(--mute)}
+.kkpast{font-size:13px;color:var(--mute)}.kkpast summary{cursor:pointer;padding:4px 2px}.kkpl{display:flex;justify-content:space-between;padding:3px 4px}
 </style>
 </head>
 <body>
@@ -946,7 +960,7 @@ body.colres,body.colres *{cursor:col-resize!important;user-select:none}
 <div class="app">
  <aside class="side" id="side"></aside>
  <main class="main" id="main"></main>
- <aside class="right" id="rpanel"><div class="rtop"><button class="claudebtn" data-act="claudeopen" title="Claude를 옆 창으로 열기 (⌘⇧L)"><span class="clg">✳</span>Claude 열기<small>옆 창</small></button><button class="ib rcol" data-act="rightcol" aria-label="오른쪽 메뉴 접기" title="오른쪽 메뉴 접기 (⌘/)">»</button></div><div class="tabs" role="tablist"><button class="on" data-act="rtab" data-v="today" role="tab"><svg class="i"><use href="#cal"/></svg>일정</button><button data-act="rtab" data-v="ai" role="tab"><svg class="i spk"><use href="#spark"/></svg>AI</button><button data-act="rtab" data-v="note" role="tab">📌 노트</button><button data-act="rtab" data-v="memo" role="tab">💡 메모</button></div><div id="rToday"></div><div id="rAI" hidden></div><div id="rNote" hidden></div><div id="rMemo" hidden></div></aside><input type="file" id="imgPick" accept="image/*" multiple hidden><input type="file" id="keepIn" accept=".zip,.json,application/zip,application/json" multiple hidden>
+ <aside class="right" id="rpanel"><div class="rtop"><button class="claudebtn" data-act="claudeopen" title="Claude를 옆 창으로 열기 (⌘⇧L)"><span class="clg">✳</span>Claude 열기<small>옆 창</small></button><button class="ib rcol" data-act="rightcol" aria-label="오른쪽 메뉴 접기" title="오른쪽 메뉴 접기 (⌘/)">»</button></div><div class="tabs" role="tablist"><button class="on" data-act="rtab" data-v="today" role="tab"><svg class="i"><use href="#cal"/></svg>일정</button><button data-act="rtab" data-v="ai" role="tab"><svg class="i spk"><use href="#spark"/></svg>AI</button><button data-act="rtab" data-v="note" role="tab">📌 노트</button><button data-act="rtab" data-v="kk" role="tab">💬 카톡</button></div><div id="rToday"></div><div id="rAI" hidden></div><div id="rNote" hidden></div><div id="rMemo" hidden></div><div id="rKk" hidden></div></aside><input type="file" id="imgPick" accept="image/*" multiple hidden><input type="file" id="keepIn" accept=".zip,.json,application/zip,application/json" multiple hidden>
 </div>
 
 <nav class="nav" id="nav">
@@ -1444,9 +1458,10 @@ async function loadCal(){if(!gReady())return;const r=calRange(),seq=++calSeq;
   gcal.on=gcal.cached=true;gcal.state='ok';gcal.events=normEvents(d&&d.items);gcal.pending=gcal.pending.filter(x=>!x.done);
   try{localStorage.setItem('moa-gcal',JSON.stringify({events:gcal.events}))}catch(e){}renderRight()}
  catch(e){if(e.code==='auth'||e.status===403){gcal.state='err';gcal.msg=e.code==='auth'?'Google 다시 연결':'캘린더 권한 확인';renderRight()}}}
-async function gAddEvent(date,time,title){const tmp={id:'tmp'+uid(),date,time:time||'종일',title,where:'',c:'#ff5d4f',pend:true};gcal.pending.push(tmp);renderRight();
+async function gAddEvent(date,time,title,extra){const tmp={id:'tmp'+uid(),date,time:time||'종일',title,where:'',c:'#ff5d4f',pend:true};gcal.pending.push(tmp);renderRight();
  try{let b;if(!time){const nd=new Date(date+'T00:00');nd.setDate(nd.getDate()+1);b={summary:title,start:{date},end:{date:iso(nd)}}}
   else{const d2=new Date(`${date}T${time}:00`);d2.setHours(d2.getHours()+1);b={summary:title,start:{dateTime:`${date}T${time}:00`,timeZone:TZ},end:{dateTime:`${iso(d2)}T${pad(d2.getHours())}:${pad(d2.getMinutes())}:00`,timeZone:TZ}}}
+  if(extra){if(extra.location)b.location=extra.location;if(extra.description)b.description=extra.description;if(time&&extra.end&&/^\d{1,2}:\d{2}$/.test(extra.end)&&extra.end>time)b.end={dateTime:`${date}T${extra.end.padStart(5,'0')}:00`,timeZone:TZ}}
   await gfetch(CAPI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});tmp.done=true;await loadCal();gcal.pending=gcal.pending.filter(x=>x!==tmp);renderRight();return true}
  catch(e){gcal.pending=gcal.pending.filter(x=>x!==tmp);renderRight();toast('일정을 추가하지 못했어요 🥲');throw e}}
 
@@ -2734,7 +2749,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v49';
+const APP_VER='v50';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
@@ -2838,6 +2853,48 @@ B_.akai=()=>{const d=akData(),wk=d.this_week.items,mo=d.this_month.items,left=wk
  <form class="akin" data-akf="1"><input data-akin="1" placeholder="아꿈선 비서에게 부탁하기… (예: 연수 신청 공지문 써줘)" autocomplete="off"><button class="send" aria-label="보내기">${ic('send')}</button></form>
  ${la?`<div class="aklast">최근: ${new Date(la).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} · ${esc((S.akai.q||'').replace(/^\[아꿈선 비서[^\]]*\]\s*/,'').slice(0,40)||'점검')} <button data-act="akopen">대화 보기 →</button></div>`:''}`};
 document.addEventListener('submit',e=>{if(e.target.dataset&&e.target.dataset.akf){e.preventDefault();const i=e.target.querySelector('[data-akin]'),v=i.value.trim();if(v){i.value='';akAsk(v)}}},true);
+/* v50 카톡 → 일정 정리 */
+const KW_='일월화수목금토';
+function kkDt(d){const x=new Date(d+'T00:00');return`${x.getMonth()+1}/${x.getDate()} (${KW_[x.getDay()]})`}
+function kkDays(d){return Math.round((new Date(d+'T00:00')-new Date(TODAY+'T00:00'))/864e5)}
+function renderKk(){const box=$('#rKk');if(!box||rtab!=='kk')return;const a=document.activeElement;if(a&&box.contains(a)&&a.tagName==='TEXTAREA')return;
+ const L=(S.kks=S.kks||[]),up=L.filter(x=>!x.hide&&(!x.date||x.date>=TODAY)).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.time||'99').localeCompare(b.time||'99')),past=L.filter(x=>!x.hide&&x.date&&x.date<TODAY);
+ const g={};up.forEach(x=>{(g[x.date||'날짜 미정']=g[x.date||'날짜 미정']||[]).push(x)});
+ const TY={일정:['📅','kev'],마감:['⏰','kdl'],할일:['✅','ktd'],준비물:['🎒','ktd']};
+ const card=x=>{const t=TY[x.type]||TY.일정;return`<div class="kkc ${t[1]}${x.cal||x.task?' kdone':''}"><div class="kkt">${x.time?`<time>${esc(x.time)}${x.end?'~'+esc(x.end):''}</time>`:'<time class="ad">종일</time>'}<b>${t[0]} ${esc(x.title)}</b></div>
+  ${x.place||x.who||x.note?`<div class="kkm">${x.place?`<span>📍 ${esc(x.place)}</span>`:''}${x.who?`<span>👤 ${esc(x.who)}</span>`:''}${x.note?`<span class="nt">📝 ${esc(x.note)}</span>`:''}</div>`:''}
+  <div class="kka">${x.cal?'<em>📅 캘린더에 넣음</em>':x.date?`<button data-act="kkcal" data-id="${esc(x.id)}">📅 캘린더</button>`:''}${x.task?'<em>✅ 할 일에 넣음</em>':`<button data-act="kktk" data-id="${esc(x.id)}">✅ 할 일</button>`}<button class="x" data-act="kkx" data-id="${esc(x.id)}" aria-label="지우기">✕</button></div></div>`};
+ box.innerHTML=`<div class="kkhd"><b>💬 카톡 일정 정리</b><button class="kksw" data-act="rtab" data-v="memo">💡 메모장 →</button></div>
+ <div class="kkin"><textarea id="kkSIn" rows="4" placeholder="카톡 대화를 길게 눌러 복사 → 여기에 붙여넣기\n(단체방 공지, 학부모 안내, 회의 공지 모두 OK)"></textarea>
+  <div class="bar"><span>${aiOn()?esc(aiLabel())+'가 날짜·시간·장소를 찾아요':'AI 키가 없으면 날짜·시간 규칙으로 찾아요'}</span><button class="btn" data-act="kkrun" id="kkSBtn">일정 정리하기</button></div></div>
+ ${up.length?`<div class="kkbar"><span>다가오는 일 <b>${up.length}</b></span><button data-act="kkall">📅 모두 캘린더에</button><button data-act="kkcopy">📋 정리본 복사</button></div>`:'<div class="none" style="padding:18px 4px">아직 정리된 일정이 없어요. 카톡 대화를 붙여넣어 보세요 🙂</div>'}
+ ${Object.keys(g).map(d=>`<div class="kkd${d===TODAY?' today':''}"><div class="kkdh">${d==='날짜 미정'?'📌 날짜 미정':`${kkDt(d)}${d===TODAY?' · 오늘':kkDays(d)===1?' · 내일':` · D-${kkDays(d)}`}`}</div>${g[d].map(card).join('')}</div>`).join('')}
+ ${past.length?`<details class="kkpast"><summary>지난 일정 ${past.length}개</summary>${past.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).map(x=>`<div class="kkpl">${kkDt(x.date)} ${esc(x.title)} <button class="x" data-act="kkx" data-id="${esc(x.id)}">✕</button></div>`).join('')}<button class="btn2" data-act="kkclean">지난 일정 모두 지우기</button></details>`:''}`}
+function kkSHeur(txt){const out=[],y=new Date().getFullYear();let ctx='';
+ String(txt).split(/\n/).forEach(line=>{let l=line.trim(),who='';if(!l)return;let m;
+  if((m=l.match(/^-+\s*(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/))){ctx=`${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;return}
+  if((m=l.match(/^\[([^\]]+)\]\s*\[[^\]]+\]\s*(.+)$/))){who=m[1];l=m[2]}else if((m=l.match(/^\d{4}[.\-년\s]+\d{1,2}[.\-월\s]+\d{1,2}[.일\s]*(?:오전|오후)?\s*\d{1,2}:\d{2},?\s*([^:]{1,20})\s*:\s*(.+)$/))){who=m[1];l=m[2]}
+  let date='';const d=new Date(TODAY+'T00:00');
+  if((m=l.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/))||(m=l.match(/(?:^|\s)(\d{1,2})[\/.](\d{1,2})(?:\s|\(|$)/))){let yy=y;if(+m[1]<new Date().getMonth()-2)yy++;date=`${yy}-${pad(+m[1])}-${pad(+m[2])}`}
+  else if(/모레/.test(l)){d.setDate(d.getDate()+2);date=iso(d)}else if(/내일/.test(l)){d.setDate(d.getDate()+1);date=iso(d)}else if(/오늘/.test(l))date=TODAY;
+  else if((m=l.match(/(다음\s*주|이번\s*주)?\s*([월화수목금토일])요일/))){const w=KW_.indexOf(m[2]);let add=(w-d.getDay()+7)%7;if(m[1]&&/다음/.test(m[1]))add+=add===0?7:7-(add>0?0:0);d.setDate(d.getDate()+add);date=iso(d)}
+  if(!date)return;let time='';if((m=l.match(/(오전|오후)?\s*(\d{1,2})\s*(?:시|:)\s*(\d{1,2}|반)?/))){let h=+m[2],mi=m[3]==='반'?30:+(m[3]||0);if(m[1]==='오후'&&h<12)h+=12;else if(!m[1]&&h>=1&&h<=7)h+=12;if(h<24&&mi<60)time=pad(h)+':'+pad(mi)}
+  const place=(l.match(/(?:장소\s*[:：]?\s*|@\s*)([^,\n]{2,20})/)||l.match(/([가-힣A-Za-z0-9]{0,10}(?:실|관|청|교|센터|강당|식당|카페|회의실|운동장|체육관))(?:에서)/)||[])[1]||'';
+  const type=/(까지|마감|제출|신청)/.test(l)?'마감':/(준비물|챙겨)/.test(l)?'준비물':'일정';
+  out.push({date,time,title:l.replace(/\s+/g,' ').slice(0,60),place:place.trim(),who:who.trim(),note:'',type})});return out}
+async function kkRun(){const t=$('#kkSIn'),txt=t&&t.value.trim();if(!txt){toast('카톡 대화를 먼저 붙여넣어 주세요 💬');return}const btn=$('#kkSBtn');if(btn){btn.disabled=true;btn.textContent='정리 중… ⏳'}
+ let items=[];
+ if(aiOn()){try{const r=await claudeCall([{role:'user',content:txt.slice(0,15000)}],{system:`너는 카카오톡 대화에서 일정·마감·할 일·준비물을 뽑아 정리하는 학교 선생님의 비서야. 오늘은 ${TODAY}(${KW_[new Date(TODAY+'T00:00').getDay()]}요일). "내일, 다음 주 수요일, 12/15" 같은 표현은 오늘 기준 실제 날짜로 바꿔. 같은 일정이 여러 번 나오면 하나로 합치고, 바뀐 내용(시간 변경·취소)은 마지막 내용을 따라. 잡담·인사는 빼. JSON 배열만 출력해. 형식: [{"date":"YYYY-MM-DD 또는 빈칸","time":"HH:MM 또는 빈칸","end":"HH:MM 또는 빈칸","title":"짧고 분명한 제목","place":"장소 또는 빈칸","who":"알린 사람·관련 사람 또는 빈칸","note":"준비물·복장·비용·주의사항 등 한 줄 또는 빈칸","type":"일정|마감|할일|준비물"}]`,tools:[]});
+  const m=String(r).match(/\[[\s\S]*\]/);items=m?JSON.parse(m[0]):[]}catch(e){toast(aiLabel()+'가 붐벼서 규칙으로 찾았어요');items=kkSHeur(txt)}}else items=kkSHeur(txt);
+ items=(items||[]).filter(x=>x&&x.title).slice(0,40);S.kks=S.kks||[];let n=0;
+ items.forEach(x=>{const it={id:uid(),date:okDate(x.date)?x.date:'',time:/^\d{1,2}:\d{2}$/.test(x.time||'')?x.time.padStart(5,'0'):'',end:/^\d{1,2}:\d{2}$/.test(x.end||'')?x.end.padStart(5,'0'):'',title:String(x.title).slice(0,80),place:String(x.place||'').slice(0,40),who:String(x.who||'').slice(0,20),note:String(x.note||'').slice(0,120),type:['일정','마감','할일','준비물'].includes(x.type)?x.type:'일정',at:Date.now()};
+  if(S.kks.some(o=>!o.hide&&o.date===it.date&&o.title===it.title))return;S.kks.push(it);n++});
+ if(t)t.value='';save();if(btn){btn.disabled=false;btn.textContent='일정 정리하기'}renderKk();toast(n?`일정 ${n}개를 정리했어요! 📅`:'새 일정을 찾지 못했어요 🤔')}
+async function kkToCal(x){if(!x||!x.date||x.cal)return;const desc=[x.note,x.who?'알림: '+x.who:'','(모아 노트 · 카톡 정리)'].filter(Boolean).join('\n'),title=(x.type==='마감'?'⏰ ':x.type==='준비물'?'🎒 ':'')+x.title;
+ if(gcal.on){await gAddEvent(x.date,x.time||null,title,{location:x.place,description:desc,end:x.end})}else{S.events.push({id:uid(),date:x.date,time:x.time||'종일',title,where:x.place||'',c:'#ff5d4f'})}x.cal=true;save()}
+function kkCopy(){const L=(S.kks||[]).filter(x=>!x.hide&&(!x.date||x.date>=TODAY)).sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.time||'').localeCompare(b.time||''));let cur='',out=['📅 일정 정리'];
+ L.forEach(x=>{const d=x.date?kkDt(x.date):'날짜 미정';if(d!==cur){out.push('','■ '+d);cur=d}out.push(`- ${x.time?x.time+(x.end?'~'+x.end:'')+' ':''}${x.title}${x.place?' @'+x.place:''}${x.note?' ('+x.note+')':''}`)});
+ navigator.clipboard.writeText(out.join('\n')).then(()=>toast('정리본을 복사했어요! 카톡에 붙여넣으세요 📋'),()=>toast('복사하지 못했어요'))}
 function fullToggle(){const f=curFile();if(!f)return;f.full=!f.full;S.savedAt=Date.now();save();renderMain();toast(f.full?'전체 너비로 넓혔어요 ↔':'기본 너비로 돌아왔어요')}
 function rightToggle(c){document.body.classList.toggle('rc',c);SET.rightC=c;saveSet();renderMain();if(c)toast('오른쪽 메뉴를 접었어요 · 오른쪽 위 📅 또는 ⌘/ 로 다시 펼쳐요')}
 function sideToggle(c){document.body.classList.toggle('sc',c);SET.sideC=c;saveSet();renderMain();if(c)toast('메뉴를 접었어요 · 왼쪽 위 ☰ 또는 ⌘\\ 로 다시 펼쳐요')}
@@ -3032,7 +3089,7 @@ function renderChat(){const box=$('#rAI');const f=curFile();
 const scrollMsgs=()=>{const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight};
 function ctxName(){if(S.cur.kind==='home')return'대시보드';if(S.cur.kind==='gfile')return S.cur.name||'Google 파일';const f=curFile();return f?f.title||'제목 없음':'아이디어 인박스'}
 function updCtx(){const t=$('#ctxT');if(t)t.textContent=ctxName()}
-function setTab(v){rtab=v;$('#rToday').hidden=v!=='today';$('#rAI').hidden=v!=='ai';$('#rNote').hidden=v!=='note';$('#rMemo').hidden=v!=='memo';if(v==='note')renderRNote();if(v==='memo')renderMemos();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+function setTab(v){rtab=v;$('#rToday').hidden=v!=='today';$('#rAI').hidden=v!=='ai';$('#rNote').hidden=v!=='note';$('#rMemo').hidden=v!=='memo';$('#rKk').hidden=v!=='kk';if(v==='note')renderRNote();if(v==='memo')renderMemos();if(v==='kk')renderKk();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='memo'&&b.dataset.v==='kk')));
  if(v==='ai'){renderChat();if(innerWidth>760)$('#askIn')?.focus()}}
 async function ask(q,show){q=stripName(String(q||'').trim());if(!q||busy)return;
  if(!aiOn()){openSettings();toast(aiProv()==='gemini'?'설정에서 Gemini 키를 넣어주세요 🔑':'설정에서 AI 키를 넣어주세요 🔑 (Gemini는 무료!)');return}
@@ -3206,7 +3263,12 @@ document.addEventListener('click',e=>{
   rtab:()=>setTab(b.dataset.v),chip:()=>{if(rtab!=='ai')setTab('ai');ask(b.dataset.q)},
   newchat:()=>{if(busy)return;chat=[];saveChat();renderChat()},aistop:()=>{ctrl&&ctrl.abort()},
   openai:()=>{setTab('ai');document.body.classList.add('sr')},
-  openside:()=>{if(innerWidth>760){sideToggle(false)}else document.body.classList.add('sl')},sidecol:()=>sideToggle(true),akq:()=>{const k=b.dataset.akk;if(AK_Q[k])akAsk(AK_Q[k][1],'🌱 아꿈선 '+AK_Q[k][0])},akopen:()=>{if(innerWidth>1100){if(document.body.classList.contains('rc'))rightToggle(false)}else document.body.classList.add('sr');setTab('ai')},dexp:()=>openExp(b),dclean:()=>docClean(),fullw:()=>fullToggle(),rightcol:()=>{if(innerWidth>1100)rightToggle(true);else document.body.classList.remove('sr')},openright:()=>{if(innerWidth>1100){rightToggle(false);return}setTab('today');document.body.classList.add('sr')},
+  openside:()=>{if(innerWidth>760){sideToggle(false)}else document.body.classList.add('sl')},sidecol:()=>sideToggle(true),kkrun:()=>kkRun(),kkcopy:()=>kkCopy(),
+ kkcal:()=>{const x=(S.kks||[]).find(k=>k.id===id);kkToCal(x).then(()=>{renderKk();toast(gcal.on?'Google 캘린더에 넣었어요 📅':'캘린더에 넣었어요 📅')}).catch(()=>{})},
+ kktk:()=>{const x=(S.kks||[]).find(k=>k.id===id);if(!x)return;x.task=true;save();addTask((x.time?x.time+' ':'')+x.title+(x.place?' @'+x.place:''),x.date||TODAY).then(()=>{renderKk();toast('할 일로 보냈어요 ✅')})},
+ kkx:()=>{const x=(S.kks||[]).find(k=>k.id===id);if(x){x.hide=true;save();renderKk()}},
+ kkclean:()=>{(S.kks||[]).forEach(x=>{if(x.date&&x.date<TODAY)x.hide=true});save();renderKk()},
+ kkall:async()=>{const L=(S.kks||[]).filter(x=>!x.hide&&x.date&&x.date>=TODAY&&!x.cal);if(!L.length){toast('캘린더에 넣을 새 일정이 없어요');return}if(!confirm(`일정 ${L.length}개를 캘린더에 넣을까요?`))return;let n=0;for(const x of L){try{await kkToCal(x);n++}catch(e){}}renderKk();toast(`${n}개를 캘린더에 넣었어요 📅`)},akq:()=>{const k=b.dataset.akk;if(AK_Q[k])akAsk(AK_Q[k][1],'🌱 아꿈선 '+AK_Q[k][0])},akopen:()=>{if(innerWidth>1100){if(document.body.classList.contains('rc'))rightToggle(false)}else document.body.classList.add('sr');setTab('ai')},dexp:()=>openExp(b),dclean:()=>docClean(),fullw:()=>fullToggle(),rightcol:()=>{if(innerWidth>1100)rightToggle(true);else document.body.classList.remove('sr')},openright:()=>{if(innerWidth>1100){rightToggle(false);return}setTab('today');document.body.classList.add('sr')},
   closeall:()=>document.body.classList.remove('sl','sr')})[a]?.();
 });
 document.addEventListener('keydown',e=>{
