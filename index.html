@@ -188,6 +188,8 @@ kbd{margin-left:auto;font:12px "IBM Plex Sans KR";color:var(--mute);border:1px s
 .none{color:var(--mute);font-size:13.5px;padding:6px 4px}
 .add{display:flex;gap:6px;margin-top:6px}
 .add input{flex:1;height:40px;border:1px dashed var(--line);border-radius:10px;background:none;padding:0 12px;font-size:16px}
+.addb{display:none;flex:none;height:40px;padding:0 16px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+@media(hover:none),(max-width:760px){.addb{display:block}}
 .add input:focus{border-style:solid;border-color:var(--acc);outline:none}
 .task{display:flex;align-items:flex-start;gap:10px;padding:8px 6px;border-radius:9px}
 .task:hover{background:var(--hover)}
@@ -1251,10 +1253,10 @@ function renderRight(){if(!booted||editingTask())return;
   <div class="g">${[...W].map(w=>`<div class="w">${w}</div>`).join('')}${cells}</div></div>
  <div class="sec">Google 캘린더<span>${sd.getMonth()+1}/${sd.getDate()} (${W[sd.getDay()]})</span></div>
  ${evs.map(e=>{const tag=e.link?'a':'div',attr=e.link?` href="${esc(e.link)}" target="_blank" rel="noopener"`:'';return`<${tag} class="ev${e.pend?' pend':''}"${attr}><time>${esc(e.time)}</time><div style="--c:${/^#[0-9a-f]{3,8}$/i.test(e.c)?e.c:'#3b7cf5'}">${esc(e.title)}${e.where?`<small>${esc(e.where)}</small>`:e.pend?'<small>저장 중…</small>':''}</div></${tag}>`}).join('')||'<div class="none">일정이 없어요 · 여유로운 날 ☕</div>'}
- <form class="add" id="evf"><input id="evIn" placeholder="${gcal.on?'+ 캘린더에 추가 (15:00 회의)':'+ 일정 (예: 15:00 팀 회의)'}" autocomplete="off"></form>
+ <form class="add" id="evf"><input id="evIn" placeholder="${gcal.on?'+ 캘린더에 추가 (15:00 회의)':'+ 일정 (예: 15:00 팀 회의)'}" enterkeyhint="done" autocomplete="off"><button type="submit" class="addb">추가</button></form>
  <div class="sec">${gtask.on?'Google Tasks':'할 일'}<span>${taskList().filter(t=>!t.done).length}개 남음</span></div>
  ${tasks.map(t=>`<div class="task${t.done?' done':''}"><button class="cb" data-act="tdone" data-id="${esc(t.id)}" aria-label="완료">${t.done?ic('check','i'):''}</button><div class="tt" data-act="tedit" data-id="${esc(t.id)}" title="눌러서 고치기">${esc(t.text)}${t.due?`<small class="${!t.done&&t.due<TODAY?'late':''}">${esc(dueLbl(t))}</small>`:''}</div><button class="x" data-act="tdel" data-id="${esc(t.id)}" aria-label="삭제">${ic('x','i')}</button></div>`).join('')}
- <form class="add" id="tf"><input id="tIn" placeholder="+ 할 일 추가 (선택한 날짜로)" autocomplete="off"></form>`;
+ <form class="add" id="tf"><input id="tIn" placeholder="+ 할 일 추가 (선택한 날짜로)" enterkeyhint="done" autocomplete="off"><button type="submit" class="addb">추가</button></form>`;
 }
 const render=()=>{renderSide();renderMain();renderRight();if(typeof renderRNote==='function'&&rtab==='note'){const n=$('#rNote');if(n)delete n.dataset.fid;renderRNote()}};
 const _rr=renderRight;renderRight=function(){_rr();appBadge();try{homeRefresh()}catch(e){}};
@@ -1698,10 +1700,10 @@ const B_={
   return`<div class="dch"><button class="ib" data-act="dmo" data-v="-1" aria-label="이전 달">${ic('arl')}</button><h2>${base.getFullYear()}년 ${base.getMonth()+1}월</h2><button class="ib" data-act="dmo" data-v="1" aria-label="다음 달">${ic('arr')}</button>${dmo?'<button class="btn2" data-act="dmo" data-v="0">오늘</button>':''}<span class="dhint">칸을 누르면 📅 일정 · 아래 「+ 할 일」은 할 일</span></div>
    <div class="mcal">${[...W7].map((w,i)=>`<div class="w${i===0?' sun':''}">${w}</div>`).join('')}${cells}</div>`},
  day:(D)=>{const sd=new Date(dsel+'T00:00'),ts=(D.byDay[dsel]||[]).slice().sort((a,b)=>a.done-b.done),es=(D.evDay[dsel]||[]).slice().sort((a,b)=>(a.time==='종일'?'00':a.time).localeCompare(b.time==='종일'?'00':b.time));
-  return`<h3>${sd.getMonth()+1}월 ${sd.getDate()}일 (${W7[sd.getDay()]})${dsel===TODAY?' · 오늘':''}</h3>${es.map(evLi).join('')}${ts.map(taskLi).join('')||(es.length?'':'<div class="none">이날은 비어 있어요</div>')}<form class="add" id="dayf"><input id="dayIn" placeholder="+ 이날 할 일 추가" autocomplete="off"></form><form class="add" id="dayef"><input id="dayEIn" placeholder="+ 이날 일정 (예: 15:00 학년 회의, 3시 반 상담)" autocomplete="off"></form>`},
+  return`<h3>${sd.getMonth()+1}월 ${sd.getDate()}일 (${W7[sd.getDay()]})${dsel===TODAY?' · 오늘':''}</h3>${es.map(evLi).join('')}${ts.map(taskLi).join('')||(es.length?'':'<div class="none">이날은 비어 있어요</div>')}<form class="add" id="dayf"><input id="dayIn" placeholder="+ 이날 할 일 추가" enterkeyhint="done" autocomplete="off"><button type="submit" class="addb">추가</button></form><form class="add" id="dayef"><input id="dayEIn" placeholder="+ 이날 일정 (예: 15:00 학년 회의, 3시 반 상담)" enterkeyhint="done" autocomplete="off"><button type="submit" class="addb">추가</button></form>`},
  goals:(D)=>`<h3>${D.base.getMonth()+1}월 목표 <span>${D.goals.filter(g=>g.done).length}/${D.goals.length}</span></h3>
   ${D.goals.map(g=>`<div class="task${g.done?' done':''}"><button class="cb" data-act="mgdone" data-id="${esc(g.id)}" aria-label="완료">${g.done?ic('check','i'):''}</button><div class="tt">${esc(g.text)}</div><button class="x" data-act="mgdel" data-id="${esc(g.id)}" aria-label="삭제">${ic('x','i')}</button></div>`).join('')||'<div class="none">이번 달에 이루고 싶은 걸 적어보세요</div>'}
-  <form class="add" id="mgf"><input id="mgIn" placeholder="+ 이번 달 목표 추가" autocomplete="off"></form>`,
+  <form class="add" id="mgf"><input id="mgIn" placeholder="+ 이번 달 목표 추가" enterkeyhint="done" autocomplete="off"><button type="submit" class="addb">추가</button></form>`,
  today:(D)=>{const ts=D.T_.filter(t=>!t.done&&t.due&&t.due<=TODAY);return`<h3>오늘까지 할 일 <span>${ts.length}개</span></h3>${ts.map(taskLi).join('')||'<div class="none">다 끝냈어요! 🎉</div>'}`},
  recent:()=>{const r=S.files.map(f=>({t:f.updated||0,name:f.title||'제목 없음',icon:f.type==='doc'?'note':f.type==='sheet'?'tbl':f.type,act:`data-act="open" data-id="${esc(f.id)}"`}));
   for(const d in gf.files)gf.files[d].forEach(it=>r.push({t:Date.parse(it.mod)||0,name:it.name,icon:it.mime===SHEET_MT?'sheet':'doc',act:`data-act="gopen" data-gid="${esc(it.id)}" data-did="${esc(d)}"`}));r.sort((a,b)=>b.t-a.t);
@@ -2749,7 +2751,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v50';
+const APP_VER='v51';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
@@ -3335,6 +3337,7 @@ document.addEventListener('focusout',e=>{const cid=e.target.dataset?.col;if(!cid
 document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.lc){const f=curFile();if(f&&f.type==='sheet'){const tab=lsTab(f),k=e.target.dataset.lc,p=parseKey(k);e.target.value=tab.cells[k]??'';ls.sel={r:p.r,c:p.c,r2:p.r,c2:p.c};lsMark();const r=$('#fref'),v=$('#fval');if(r)r.textContent=k;if(v)v.textContent=e.target.value}return}if(e.target.dataset&&(e.target.dataset.cin||e.target.dataset.cine)){daySelect(e.target.dataset.cin||e.target.dataset.cine,false);return}const gc=e.target.dataset?.gc;if(gc){const [i,j]=gc.split(',').map(Number);e.target.value=String((gs.forms[i]||[])[j]??'');gs.sel={r:i,c:j,r2:i,c2:j};markSel();fbarShow(e.target);return}const k=e.target.dataset?.k;if(k){const f=file(S.cur.id);e.target.value=f.cells[k]??''}});
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.lc){const f=curFile();if(f&&f.type==='sheet'){const tab=lsTab(f),k=e.target.dataset.lc;if(String(tab.cells[k]??'')===e.target.value)e.target.value=lsShow(tab,k)}return}const gc=e.target.dataset?.gc;if(gc){const [i,j]=gc.split(',').map(Number);if(e.target.value===String((gs.forms[i]||[])[j]??''))e.target.value=String((gs.vals[i]||[])[j]??'');return}if(e.target.dataset?.k){const f=file(S.cur.id);
  document.querySelectorAll('.grid input').forEach(i=>{if(i===document.activeElement&&i!==e.target)return;const v=cval(f.cells,i.dataset.k);i.value=fmt(v);i.className=v!==''&&!isNaN(v)?'num':''})}});
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.addb'))e.preventDefault()});
 document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id==='gmf'){const t=$('#gmT').value.trim();if(!t)return;(S.gm=S.gm||[]).push({id:uid(),title:t,no:$('#gmN').value.trim(),due:$('#gmD').value,status:'접수',t:Date.now()});save();renderMain();$('#gmT')?.focus();toast('공문을 추가했어요 📮');return}
  if(e.target.id==='dqf'){const v=$('#dqIn').value.trim();if(v){addIdea(v);renderMain();$('#dqIn')?.focus()}return}
