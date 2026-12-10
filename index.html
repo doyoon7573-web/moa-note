@@ -2759,7 +2759,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v51';
+const APP_VER='v52';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
