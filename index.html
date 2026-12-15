@@ -941,6 +941,7 @@ a.ytc img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin:0!i
 
 #ttool{display:none!important}.tbbar .sclr{display:inline-grid;place-items:center;width:30px;height:28px;border-radius:7px;cursor:pointer;position:relative}.tbbar .sclr:hover{background:var(--accs)}.tbbar .sclr input{position:absolute;opacity:0;width:0;height:0}
 .colTip{position:fixed;z-index:80;background:#1d1c22;color:#fff;font-size:12px;padding:2px 8px;border-radius:99px;pointer-events:none}
+.side .file.dz-before{box-shadow:inset 0 3px 0 var(--acc);border-radius:0}.side .file.dz-after{box-shadow:inset 0 -3px 0 var(--acc);border-radius:0}.side .file[draggable]{cursor:grab}.side .file[draggable]:active{cursor:grabbing}
 </style>
 </head>
 <body>
@@ -2775,7 +2776,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v54';
+const APP_VER='v55';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
@@ -3480,9 +3481,9 @@ document.addEventListener('dblclick',e=>{const bu=e.target.closest&&e.target.clo
 /* drag: files into folders, cards across columns */
 document.addEventListener('dragstart',e=>{const frw=e.target.closest?.('[data-fdrag]');if(frw){dragK='fo';e.dataTransfer.setData('text/plain',frw.dataset.fdrag);return}const bk=e.target.closest?.('.blks.design .blk');if(bk&&!e.target.closest('[contenteditable]')){dragK='b';e.dataTransfer.setData('text/plain',bk.dataset.bid);return}const g=e.target.closest?.('[data-gid]');if(g){dragK='g';e.dataTransfer.setData('text/plain',g.dataset.gid+'|'+g.dataset.did);return}const pc=e.target.closest?.('.pkc');if(pc){dragK='pk';e.dataTransfer.setData('text/plain',pc.dataset.pkc);return}const c=e.target.closest?.('.kc');if(c){dragK='c';e.dataTransfer.setData('text/plain',c.dataset.card);return}
  const r=e.target.closest?.('.file');if(r){dragK='f';e.dataTransfer.setData('text/plain',r.dataset.id)}});
-document.addEventListener('dragover',e=>{if(!dragK)return;const r=e.target.closest?.(dragK==='c'?'.col':dragK==='pk'?'.pkcol':dragK==='b'?'.blk':dragK==='fo'?'[data-folder],[data-froot]':dragK==='f'?'[data-folder],.file[data-id]':'[data-folder]');if(r){e.preventDefault();if(dragK==='fo'&&r.dataset.folder){const z=fZone(r,e);r.classList.remove('drop','dz-before','dz-after','dz-into');r.classList.add('dz-'+z);return}r.classList.add('drop')}});
+document.addEventListener('dragover',e=>{if(!dragK)return;const r=e.target.closest?.(dragK==='c'?'.col':dragK==='pk'?'.pkcol':dragK==='b'?'.blk':dragK==='fo'?'[data-folder],[data-froot]':dragK==='f'?'[data-folder],.file[data-id]':'[data-folder]');if(r){e.preventDefault();if(dragK==='f'&&r.classList.contains('file')&&r.dataset.id&&!r.closest('.favs')){const q=r.getBoundingClientRect(),z=e.clientY<q.top+q.height/2?'before':'after';document.querySelectorAll('.file.dz-before,.file.dz-after').forEach(x=>{if(x!==r)x.classList.remove('dz-before','dz-after')});r.classList.remove('drop','dz-before','dz-after');r.classList.add('dz-'+z);return}if(dragK==='fo'&&r.dataset.folder){const z=fZone(r,e);r.classList.remove('drop','dz-before','dz-after','dz-into');r.classList.add('dz-'+z);return}r.classList.add('drop')}});
 document.addEventListener('dragleave',e=>{e.target.closest?.('.col,[data-folder],.blk,.pkcol,[data-froot],.file')?.classList.remove('drop','dz-before','dz-after','dz-into')});
-document.addEventListener('dragend',()=>{dragK=null;document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'))});
+document.addEventListener('dragend',()=>{dragK=null;document.querySelectorAll('.drop,.dz-before,.dz-after,.dz-into').forEach(x=>x.classList.remove('drop','dz-before','dz-after','dz-into'))});
 document.addEventListener('drop',e=>{const id=e.dataTransfer.getData('text/plain');
  if(dragK==='fo'){dragK=null;const rt=e.target.closest('[data-froot]');if(rt){e.preventDefault();fToRoot(id);return}const t=e.target.closest('[data-folder]');if(!t)return;e.preventDefault();fDrop(id,t,e);return}
  if(dragK==='pk'){dragK=null;const col=e.target.closest('.pkcol');if(!col)return;e.preventDefault();const f=file(col.dataset.pkf),r=f&&pkFind(f,id),dest=f&&f.cols.find(x=>x.id===col.dataset.pkcol);if(!r||!dest)return;r.c.cards.splice(r.i,1);const tc=e.target.closest('.pkc');let at=dest.cards.length;if(tc&&tc.dataset.pkc!==id){const j=dest.cards.findIndex(k=>k.id===tc.dataset.pkc);if(j>=0)at=j}dest.cards.splice(at,0,r.k);touch(f);renderMain();rnRe();return}
@@ -3490,7 +3491,7 @@ document.addEventListener('drop',e=>{const id=e.dataTransfer.getData('text/plain
  if(dragK==='c'){const col=e.target.closest('.col');if(!col)return;e.preventDefault();const f=file(S.cur.id),r=kFind(f,id),dest=f.cols.find(x=>x.id===col.dataset.colid);if(!r||!dest)return;
   r.c.cards.splice(r.i,1);const tc=e.target.closest('.kc');let at=dest.cards.length;if(tc&&tc.dataset.card!==id){const j=dest.cards.findIndex(k=>k.id===tc.dataset.card);if(j>=0)at=j}
   dest.cards.splice(at,0,r.k);dragK=null;touch(f);renderMain();return}
- if(dragK==='f'){const tr=e.target.closest('.file[data-id]');if(tr&&!tr.closest('.favs')){dragK=null;e.preventDefault();const f=file(id),tf=file(tr.dataset.id);if(!f||!tf||f===tf)return;S.files.splice(S.files.indexOf(f),1);S.files.splice(S.files.indexOf(tf),0,f);const moved=f.folder!==tf.folder;f.folder=tf.folder;touch(f);render();toast(moved?'폴더로 옮기고 순서도 맞췄어요 📁':'순서를 바꿨어요 ↕️');return}}
+ if(dragK==='f'){const tr=e.target.closest('.file[data-id]');if(tr&&!tr.closest('.favs')){dragK=null;e.preventDefault();const after=tr.classList.contains('dz-after');document.querySelectorAll('.dz-before,.dz-after').forEach(x=>x.classList.remove('dz-before','dz-after'));const f=file(id),tf=file(tr.dataset.id);if(!f||!tf||f===tf)return;S.files.splice(S.files.indexOf(f),1);S.files.splice(S.files.indexOf(tf)+(after?1:0),0,f);const moved=f.folder!==tf.folder;f.folder=tf.folder;touch(f);render();toast(moved?'폴더로 옮기고 순서도 맞췄어요 📁':'순서를 바꿨어요 ↕️');return}}
  const r=e.target.closest?.('[data-folder]');if(!r)return;e.preventDefault();
  if(dragK==='g'){dragK=null;const [gid,from]=id.split('|');const fo=S.folders.find(x=>x.id===r.dataset.folder);if(!fo)return;
   (fo.did?Promise.resolve():ensureFolderMap()).then(()=>fo.did&&gMove(gid,from,fo.did)).catch(()=>toast('옮기지 못했어요 🥲'));return}
