@@ -975,6 +975,15 @@ a.ytc img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin:0!i
 .wklinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.wkl{position:relative}.wkl a{display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:var(--bg)}.wkl a:hover{border-color:var(--acc);background:var(--accs)}.wkl a span{font-size:22px}.wkl a small{font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wkl .x{position:absolute;top:6px;right:6px;opacity:0;color:var(--mute)}.wkl:hover .x{opacity:1}
 .wkla{display:flex;gap:6px;margin-top:8px}.wkla input{flex:1;height:34px;border:1px dashed var(--line);border-radius:9px;padding:0 9px;background:none}
 @media(max-width:760px){.wkq{display:none}.wkg{flex-wrap:wrap}.wkga{margin-left:auto}}
+/* v58 gongmun list */
+.gmlh{display:flex;align-items:center;gap:4px}.gmlh h3{font-size:16px;margin:0}.gmlh small{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:var(--mute);margin-left:4px}.gmlh .ib{text-decoration:none}.gmlh [hidden]{display:none}
+.gmlc{display:flex;flex-direction:column;gap:6px}#gmlTabs{display:flex;gap:6px}#gmlTabs button{padding:5px 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute)}#gmlTabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#gmlS{height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);font-size:14px;color:var(--ink);width:100%}
+#gmlBox{display:flex;flex-direction:column}.gml{padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}.gml:hover{background:var(--hover)}
+.gmlt{font-size:14.5px;font-weight:600;line-height:1.45;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}.gml.done .gmlt{font-weight:500;color:var(--mute)}
+.gmlm{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:12px;color:var(--mute)}.gmlm span{flex:none}.gmlm .gst{font-size:11px;padding:1px 7px}.gmlm .o{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gmlx{font-size:12px;color:var(--acc);font-weight:600;margin-top:3px}.gmle{font-size:13px;line-height:1.5;color:var(--mute);background:var(--side);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0}
+.gmlo{margin-top:10px;font-size:13px}.gmlo summary{cursor:pointer;color:var(--mute);padding:6px 2px}
 </style>
 </head>
 <body>
@@ -2786,7 +2795,7 @@ function backupAuto(){if(gReady()&&SET.lastBk!==TODAY&&booted&&!backupAuto.busy)
 /* ---------- connection lifecycle ---------- */
 let polling=false;
 let firstPull=null;
-function afterConnect(){if(!booted){bootP.then(afterConnect);return}if(!SET.gEmail)gfetch(`${DAPI}/about?fields=${encodeURIComponent('user(emailAddress)')}`).then(r=>{const m=r&&r.user&&r.user.emailAddress;if(m){SET.gEmail=m;saveSet()}}).catch(()=>{});syncUI();renderRight();firstPull=firstPull||pull();firstPull.then(()=>{loadGFiles();schAuto();setTimeout(backupAuto,15000);if(!SET.imgMig){let n=0;S.files.forEach(f=>{if(CK[f.type]&&!f.lz&&f.xid&&JSON.stringify(cOf(f)).includes('data:image/')){f.cu=0;n++}});SET.imgMig=1;saveSet();if(n){drv.dirty=true;schedulePush(3000)}}});loadCal();loadTasks();if(S.cur.kind==='gfile')renderMain();if(polling)return;polling=true;
+function afterConnect(){if(!booted){bootP.then(afterConnect);return}setTimeout(renderGmTab,0);if(!SET.gEmail)gfetch(`${DAPI}/about?fields=${encodeURIComponent('user(emailAddress)')}`).then(r=>{const m=r&&r.user&&r.user.emailAddress;if(m){SET.gEmail=m;saveSet()}}).catch(()=>{});syncUI();renderRight();firstPull=firstPull||pull();firstPull.then(()=>{loadGFiles();schAuto();setTimeout(backupAuto,15000);if(!SET.imgMig){let n=0;S.files.forEach(f=>{if(CK[f.type]&&!f.lz&&f.xid&&JSON.stringify(cOf(f)).includes('data:image/')){f.cu=0;n++}});SET.imgMig=1;saveSet();if(n){drv.dirty=true;schedulePush(3000)}}});loadCal();loadTasks();if(S.cur.kind==='gfile')renderMain();if(polling)return;polling=true;
  setInterval(()=>{if(document.visibilityState==='visible'&&gReady()&&!drv.dirty)pull()},20000);
  setInterval(()=>{if(document.visibilityState==='visible'&&gReady()){loadCal();loadTasks();loadGFiles();schAuto();backupAuto()}},60000);
  document.addEventListener('visibilitychange',()=>{if(!gReady())return;if(document.visibilityState==='hidden'){if(drv.dirty){clearTimeout(syncT);push()}}else{if(!drv.dirty)pull();loadCal();loadTasks()}});
@@ -2810,7 +2819,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v57';
+const APP_VER='v58';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
@@ -3052,8 +3061,40 @@ document.addEventListener('mouseover',e=>{if(!tbDrag||!(e.buttons&1))return;cons
 document.addEventListener('mouseup',()=>{if(tbDrag&&document.querySelectorAll('td.tsel').length>1){tbCur=tbDrag.t;tbBar()}tbDrag=null});
 document.addEventListener('selectionchange',()=>{if(document.querySelectorAll('td.tsel').length>1)return;clearTimeout(tbBar._t);tbBar._t=setTimeout(tbBar,60)});
 addEventListener('scroll',()=>{if(tbCur)tbBar()},true);
-function renderGmTab(force){const box=$('#rGm');if(!box||box.hidden)return;const a=document.activeElement;if(force!==true&&a&&box.contains(a)&&a.tagName==='INPUT'&&a.value)return;
- box.innerHTML=`<div class="kkhd"><b></b><span><button class="kksw" data-act="rtab" data-v="kk">💬 카톡 정리</button><button class="kksw" data-act="rtab" data-v="memo">💡 메모장</button></span></div><div class="dcard rgm">${B_.gongmun()}</div>`}
+/* v58 공문 탭: 구글 시트 「공문목록」을 그대로 나열 */
+let gml=null,gmlBusy=false,gmlTry=0,gmlErr='',gmlF='all',gmlQ='';
+try{gml=JSON.parse(localStorage.getItem('moa-gml')||'null')}catch(e){}
+function gmlRows(rows){const h=rows.findIndex(r=>(r||[]).some(x=>String(x).trim()==='제목'));if(h<0)return null;const H=rows[h].map(x=>String(x||'').trim()),ix=k=>H.findIndex(x=>k.test(x));
+ const c={no:ix(/문서번호/),who:ix(/담당/),cat:ix(/분류/),t:ix(/^제목/),org:ix(/발신/),at:ix(/기안|접수일/),st:ix(/상태/),due:ix(/마감/),memo:ix(/비고/)};
+ return rows.slice(h+1).map((r,n)=>{const o={n};Object.keys(c).forEach(k=>{o[k]=c[k]>=0?String((r||[])[c[k]]??'').trim():''});return o}).filter(o=>o.t)}
+async function gmlLoad(manual){if(gmlBusy)return;if(!gReady()){gmlErr='auth';gmlDraw();if(manual)toast('Google 연결이 필요해요');return}
+ gmlBusy=true;gmlTry=Date.now();gmlDraw();
+ try{const u=(wkS().gmSheet||'').trim();let id=(u.match(/\/d\/([\w-]{20,})/)||[])[1]||(/^[\w-]{30,}$/.test(u)?u:''),name='';
+  if(!id){const mt=` and mimeType='${SHEET_MT}'`,f=(await dFind(`name='2027년 공문목록 확인'${mt}`))[0]||(await dFind(`name contains '공문목록'${mt}`))[0];if(f){id=f.id;name=f.name}}
+  if(!id){gmlErr='none';return}
+  const r=await gfetch(`${SAPI}${encodeURIComponent(id)}/values/${encodeURIComponent('A1:Z5000')}`),L=gmlRows((r&&r.values)||[]);
+  if(!L){gmlErr='head';return}
+  gml={id,name:name||(gml&&gml.id===id&&gml.name)||'공문목록 시트',at:Date.now(),L};gmlErr='';try{localStorage.setItem('moa-gml',JSON.stringify(gml))}catch(e){}
+  if(manual)toast(`공문 ${L.length}건을 새로 불러왔어요 📮`)}
+ catch(e){gmlErr=e&&e.code==='auth'?'auth':'fail'}finally{gmlBusy=false;gmlDraw()}}
+const gmlDone=x=>/완료/.test(x.st);
+function gmlDraw(){const box=$('#gmlBox');if(!box)return;const all=(gml&&gml.L)||[],q=gmlQ.trim().toLowerCase(),open=all.filter(x=>!gmlDone(x)).length;
+ const at=x=>{const m=x.at.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);return m?`${m[1]}-${pad(+m[2])}-${pad(+m[3])}`:''},num=x=>+((x.no.match(/(\d+)\s*$/)||[])[1]||0);
+ const L=all.filter(x=>(gmlF==='all'||!gmlDone(x))&&(!q||[x.t,x.org,x.no,x.who,x.cat,x.memo].join(' ').toLowerCase().includes(q))).sort((a,b)=>at(b).localeCompare(at(a))||num(b)-num(a)||b.n-a.n);
+ const E={auth:'Google 연결이 끊겨 있어요. 왼쪽 위에서 연결하면 새 목록을 불러와요.',none:'드라이브에서 「2027년 공문목록 확인」 시트를 찾지 못했어요. 업무 허브 → 공문함에 시트 링크를 넣어 주세요.',head:'시트에서 「제목」 열을 찾지 못했어요. 첫 번째 탭의 열 이름을 확인해 주세요.',fail:'시트를 불러오지 못했어요. 잠시 후 🔄를 눌러 주세요.'}[gmlErr];
+ $('#gmlInfo').textContent=gmlBusy?'불러오는 중…':gml?`${new Date(gml.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} 기준`:'';
+ const lk=$('#gmlLink');lk.hidden=!gml;if(gml)lk.href='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(gml.id)+'/edit';
+ $('#gmlTabs').innerHTML=[['all','전체',all.length],['open','처리 전',open]].map(([k,l,n])=>`<button class="${gmlF===k?'on':''}" data-act="gmlf" data-gf="${k}">${l} <b>${n}</b></button>`).join('');
+ box.innerHTML=(E?`<div class="gmle">${E}</div>`:'')+(L.map(x=>{const d=at(x),s=gmlDone(x)?2:/처리|진행/.test(x.st)?1:0;return`<div class="gml${s===2?' done':''}" data-act="gmlcp" data-no="${esc(x.no)}" title="누르면 문서번호 복사"><div class="gmlt">${esc(x.t)}</div><div class="gmlm">${x.st?`<span class="gst s${s}">${esc(x.st)}</span>`:''}${d?`<span>${+d.slice(5,7)}/${+d.slice(8)}</span>`:''}${x.who?`<span>${esc(x.who)}</span>`:''}${x.org?`<span class="o">${esc(x.org)}</span>`:''}</div>${x.due||x.memo?`<div class="gmlx">${esc([x.due&&'마감 '+x.due,x.memo].filter(Boolean).join(' · '))}</div>`:''}</div>`}).join('')||(gmlBusy||E?'':`<div class="none">${all.length?'조건에 맞는 공문이 없어요':'목록이 비어 있어요'}</div>`))}
+function renderGmTab(force){const box=$('#rGm');if(!box||box.hidden)return;
+ if(!$('#gmlBox'))box.innerHTML=`<div class="kkhd"><b></b><span><button class="kksw" data-act="rtab" data-v="kk">💬 카톡 정리</button><button class="kksw" data-act="rtab" data-v="memo">💡 메모장</button></span></div>
+  <div class="gmlh"><h3>📮 공문 목록</h3><small id="gmlInfo"></small><a id="gmlLink" class="ib" target="_blank" rel="noopener" title="구글 시트 열기" aria-label="구글 시트 열기" hidden>📗</a><button class="ib" data-act="gmlre" title="새로 불러오기" aria-label="새로 불러오기">🔄</button></div>
+  <div class="gmlc"><div id="gmlTabs"></div><input id="gmlS" placeholder="🔍 제목·기관·담당 검색" autocomplete="off" aria-label="공문 검색"></div><div id="gmlBox"></div><details class="gmlo" id="gmlMine"><summary></summary><div></div></details>`;
+ gmlDraw();const D=$('#gmlMine'),n=(S.gm||[]).filter(x=>x.src!=='sheet'&&x.status!=='완료').length,a=document.activeElement;D.querySelector('summary').textContent=`✍️ 직접 적은 공문${n?` ${n}건`:''}`;
+ if(force===true||!(a&&D.contains(a)&&a.tagName==='INPUT'))D.querySelector('div').innerHTML=B_.gongmun();
+ if(!gmlBusy&&Date.now()-gmlTry>180000||(gmlErr==='auth'&&gReady()&&!gmlBusy))gmlLoad()}
+document.addEventListener('input',e=>{if(e.target.id==='gmlS'){gmlQ=e.target.value;gmlDraw()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderGmTab()});
 /* v57 🏫 업무 허브: 나이스·K-에듀파인 통합 관리 */
 const WK_REG={jne:'전남',gen:'광주',sen:'서울',pen:'부산',dge:'대구',ice:'인천',dje:'대전',use:'울산',sje:'세종',goe:'경기',kwe:'강원',cbe:'충북',cne:'충남',jbe:'전북',gbe:'경북',gne:'경남',jje:'제주'};
 function wkLinks(rc){rc=rc||'jne';return[{ic:'🏛',t:'업무포털',u:`https://${rc}.eduptl.kr`},{ic:'🎓',t:'나이스(NEIS)',u:`https://${rc}.neis.go.kr`},{ic:'💰',t:'K-에듀파인',u:`https://klef.${rc}.go.kr`},{ic:'🏠',t:'원격업무(EVPN)',u:rc==='gbe'?'https://evpn.gbe.kr':`https://evpn.${rc}.go.kr`},{ic:'👪',t:'나이스 학부모서비스',u:'https://parents.neis.go.kr'}]}
@@ -3542,7 +3583,7 @@ document.addEventListener('click',e=>{
   rtab:()=>setTab(b.dataset.v),chip:()=>{if(rtab!=='ai')setTab('ai');ask(b.dataset.q)},
   newchat:()=>{if(busy)return;chat=[];saveChat();renderChat()},aistop:()=>{ctrl&&ctrl.abort()},
   openai:()=>{setTab('ai');document.body.classList.add('sr')},
-  openside:()=>{if(innerWidth>760){sideToggle(false)}else document.body.classList.add('sl')},sidecol:()=>sideToggle(true),
+  openside:()=>{if(innerWidth>760){sideToggle(false)}else document.body.classList.add('sl')},sidecol:()=>sideToggle(true),gmlre:()=>gmlLoad(true),gmlf:()=>{gmlF=b.dataset.gf;gmlDraw()},gmlcp:()=>{const n=b.dataset.no;if(n)navigator.clipboard.writeText(n).then(()=>toast('문서번호를 복사했어요 📋 '+n),()=>{})},
  workview:()=>{S.cur={kind:'work'};save();render();if(innerWidth<=760)document.body.classList.remove('sl');const w=wkS();if(w.gmSheet&&Date.now()-(w.gmAt||0)>10*60e3)wkImportSheet(false).then(n=>{if(S.cur.kind==='work')renderWork()})},
  wktab:()=>{SET.wtab=b.dataset.wk;saveSet();if(S.cur.kind!=='work'){S.cur={kind:'work'};save();render()}else renderWork()},
  wkimp:()=>{const i=$('#wkSheet');if(i){wkS().gmSheet=i.value.trim();save()}wkImportSheet(true).then(()=>renderWork())},
