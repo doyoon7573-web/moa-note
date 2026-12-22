@@ -942,6 +942,7 @@ a.ytc img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin:0!i
 #ttool{display:none!important}.tbbar .sclr{display:inline-grid;place-items:center;width:30px;height:28px;border-radius:7px;cursor:pointer;position:relative}.tbbar .sclr:hover{background:var(--accs)}.tbbar .sclr input{position:absolute;opacity:0;width:0;height:0}
 .colTip{position:fixed;z-index:80;background:#1d1c22;color:#fff;font-size:12px;padding:2px 8px;border-radius:99px;pointer-events:none}
 .side .file.dz-before{box-shadow:inset 0 3px 0 var(--acc);border-radius:0}.side .file.dz-after{box-shadow:inset 0 -3px 0 var(--acc);border-radius:0}.side .file[draggable]{cursor:grab}.side .file[draggable]:active{cursor:grabbing}
+#rGm{flex:1;overflow-y:auto;margin:0 -16px;padding:2px 16px 40px;display:flex;flex-direction:column;gap:8px}.rgm{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.rgm h3{font-size:15px;margin:0 0 8px}.kkhd span{display:flex;gap:2px}
 </style>
 </head>
 <body>
@@ -987,7 +988,7 @@ a.ytc img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin:0!i
 <div class="app">
  <aside class="side" id="side"></aside>
  <main class="main" id="main"></main>
- <aside class="right" id="rpanel"><div class="rtop"><button class="claudebtn" data-act="claudeopen" title="Claude를 옆 창으로 열기 (⌘⇧L)"><span class="clg">✳</span>Claude 열기<small>옆 창</small></button><button class="ib rcol" data-act="rightcol" aria-label="오른쪽 메뉴 접기" title="오른쪽 메뉴 접기 (⌘/)">»</button></div><div class="tabs" role="tablist"><button class="on" data-act="rtab" data-v="today" role="tab"><svg class="i"><use href="#cal"/></svg>일정</button><button data-act="rtab" data-v="ai" role="tab"><svg class="i spk"><use href="#spark"/></svg>AI</button><button data-act="rtab" data-v="note" role="tab">📌 노트</button><button data-act="rtab" data-v="kk" role="tab">💬 카톡</button></div><div id="rToday"></div><div id="rAI" hidden></div><div id="rNote" hidden></div><div id="rMemo" hidden></div><div id="rKk" hidden></div></aside><input type="file" id="imgPick" accept="image/*" multiple hidden><input type="file" id="keepIn" accept=".zip,.json,application/zip,application/json" multiple hidden>
+ <aside class="right" id="rpanel"><div class="rtop"><button class="claudebtn" data-act="claudeopen" title="Claude를 옆 창으로 열기 (⌘⇧L)"><span class="clg">✳</span>Claude 열기<small>옆 창</small></button><button class="ib rcol" data-act="rightcol" aria-label="오른쪽 메뉴 접기" title="오른쪽 메뉴 접기 (⌘/)">»</button></div><div class="tabs" role="tablist"><button class="on" data-act="rtab" data-v="today" role="tab"><svg class="i"><use href="#cal"/></svg>일정</button><button data-act="rtab" data-v="ai" role="tab"><svg class="i spk"><use href="#spark"/></svg>AI</button><button data-act="rtab" data-v="note" role="tab">📌 노트</button><button data-act="rtab" data-v="gm" role="tab">📮 공문</button></div><div id="rToday"></div><div id="rAI" hidden></div><div id="rNote" hidden></div><div id="rMemo" hidden></div><div id="rKk" hidden></div><div id="rGm" hidden></div></aside><input type="file" id="imgPick" accept="image/*" multiple hidden><input type="file" id="keepIn" accept=".zip,.json,application/zip,application/json" multiple hidden>
 </div>
 
 <nav class="nav" id="nav">
@@ -2720,7 +2721,7 @@ document.addEventListener('keydown',e=>{const t=e.target;if(!t.closest||!t.close
 function scrollSnap(){const m=$('#main');if(!m)return null;const out=[];m.querySelectorAll('*').forEach(el=>{if(el.scrollTop>0||el.scrollLeft>0){const b=el.closest('[data-bid]');out.push({k:(b?b.dataset.bid:'')+'|'+el.className+'|'+(el.id||''),t:el.scrollTop,l:el.scrollLeft,top:!b})}});return{kind:S.cur.kind,id:S.cur.id,out}}
 function scrollRestore(sn){if(!sn||sn.kind!==S.cur.kind||sn.id!==S.cur.id)return;const m=$('#main');if(!m)return;const map=new Map(sn.out.map(o=>[o.k,o]));
  m.querySelectorAll('*').forEach(el=>{const b=el.closest('[data-bid]'),o=map.get((b?b.dataset.bid:'')+'|'+el.className+'|'+(el.id||''));if(o){el.scrollTop=o.t;el.scrollLeft=o.l;map.delete(o.k)}})}
-{const _rm=renderMain;let last='';renderMain=function(){edFlush();setTimeout(()=>{const ed=$('#ed'),f=curFile();if(ed&&f&&f.type==='doc'&&!ed.dataset.lk){ed.dataset.lk=1;if(linkify(ed)){f.body=ed.innerHTML;touch(f)}}},0);const key=S.cur.kind+'|'+(S.cur.id||''),sn=last===key?scrollSnap():null;_rm.apply(this,arguments);last=key;scrollRestore(sn)}}
+{const _rm=renderMain;let last='';renderMain=function(){edFlush();setTimeout(renderGmTab,0);setTimeout(()=>{const ed=$('#ed'),f=curFile();if(ed&&f&&f.type==='doc'&&!ed.dataset.lk){ed.dataset.lk=1;if(linkify(ed)){f.body=ed.innerHTML;touch(f)}}},0);const key=S.cur.kind+'|'+(S.cur.id||''),sn=last===key?scrollSnap():null;_rm.apply(this,arguments);last=key;scrollRestore(sn)}}
 /* ---------- v33: 휴지통 (자동으로 비우지 않음) + 매일 자동 백업 ---------- */
 const trash=()=>(S.trash=S.trash||[]);
 function trashFile(f){const o=Object.assign({},f);(CK[f.type]||[]).forEach(k=>delete o[k]);trash().unshift({kind:'file',delAt:Date.now(),f:o});S.files=S.files.filter(x=>x!==f)}
@@ -2776,7 +2777,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v55';
+const APP_VER='v56';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
@@ -2891,7 +2892,7 @@ function renderKk(){const box=$('#rKk');if(!box||rtab!=='kk')return;const a=docu
  const card=x=>{const t=TY[x.type]||TY.일정;return`<div class="kkc ${t[1]}${x.cal||x.task?' kdone':''}"><div class="kkt">${x.time?`<time>${esc(x.time)}${x.end?'~'+esc(x.end):''}</time>`:'<time class="ad">종일</time>'}<b>${t[0]} ${esc(x.title)}</b></div>
   ${x.place||x.who||x.note?`<div class="kkm">${x.place?`<span>📍 ${esc(x.place)}</span>`:''}${x.who?`<span>👤 ${esc(x.who)}</span>`:''}${x.note?`<span class="nt">📝 ${esc(x.note)}</span>`:''}</div>`:''}
   <div class="kka">${x.cal?'<em>📅 캘린더에 넣음</em>':x.date?`<button data-act="kkcal" data-id="${esc(x.id)}">📅 캘린더</button>`:''}${x.task?'<em>✅ 할 일에 넣음</em>':`<button data-act="kktk" data-id="${esc(x.id)}">✅ 할 일</button>`}<button class="x" data-act="kkx" data-id="${esc(x.id)}" aria-label="지우기">✕</button></div></div>`};
- box.innerHTML=`<div class="kkhd"><b>💬 카톡 일정 정리</b><button class="kksw" data-act="rtab" data-v="memo">💡 메모장 →</button></div>
+ box.innerHTML=`<div class="kkhd"><b>💬 카톡 일정 정리</b><span><button class="kksw" data-act="rtab" data-v="gm">📮 공문</button><button class="kksw" data-act="rtab" data-v="memo">💡 메모장</button></span></div>
  <div class="kkin"><textarea id="kkSIn" rows="4" placeholder="카톡 대화를 길게 눌러 복사 → 여기에 붙여넣기\n(단체방 공지, 학부모 안내, 회의 공지 모두 OK)"></textarea>
   <div class="bar"><span>${aiOn()?esc(aiLabel())+'가 날짜·시간·장소를 찾아요':'AI 키가 없으면 날짜·시간 규칙으로 찾아요'}</span><button class="btn" data-act="kkrun" id="kkSBtn">일정 정리하기</button></div></div>
  ${up.length?`<div class="kkbar"><span>다가오는 일 <b>${up.length}</b></span><button data-act="kkall">📅 모두 캘린더에</button><button data-act="kkcopy">📋 정리본 복사</button></div>`:'<div class="none" style="padding:18px 4px">아직 정리된 일정이 없어요. 카톡 대화를 붙여넣어 보세요 🙂</div>'}
@@ -3018,6 +3019,8 @@ document.addEventListener('mouseover',e=>{if(!tbDrag||!(e.buttons&1))return;cons
 document.addEventListener('mouseup',()=>{if(tbDrag&&document.querySelectorAll('td.tsel').length>1){tbCur=tbDrag.t;tbBar()}tbDrag=null});
 document.addEventListener('selectionchange',()=>{if(document.querySelectorAll('td.tsel').length>1)return;clearTimeout(tbBar._t);tbBar._t=setTimeout(tbBar,60)});
 addEventListener('scroll',()=>{if(tbCur)tbBar()},true);
+function renderGmTab(force){const box=$('#rGm');if(!box||box.hidden)return;const a=document.activeElement;if(force!==true&&a&&box.contains(a)&&a.tagName==='INPUT'&&a.value)return;
+ box.innerHTML=`<div class="kkhd"><b></b><span><button class="kksw" data-act="rtab" data-v="kk">💬 카톡 정리</button><button class="kksw" data-act="rtab" data-v="memo">💡 메모장</button></span></div><div class="dcard rgm">${B_.gongmun()}</div>`}
 function fullToggle(){const f=curFile();if(!f)return;f.full=!f.full;S.savedAt=Date.now();save();renderMain();toast(f.full?'전체 너비로 넓혔어요 ↔':'기본 너비로 돌아왔어요')}
 function rightToggle(c){document.body.classList.toggle('rc',c);SET.rightC=c;saveSet();renderMain();if(c)toast('오른쪽 메뉴를 접었어요 · 오른쪽 위 📅 또는 ⌘/ 로 다시 펼쳐요')}
 function sideToggle(c){document.body.classList.toggle('sc',c);SET.sideC=c;saveSet();renderMain();if(c)toast('메뉴를 접었어요 · 왼쪽 위 ☰ 또는 ⌘\\ 로 다시 펼쳐요')}
@@ -3212,7 +3215,7 @@ function renderChat(){const box=$('#rAI');const f=curFile();
 const scrollMsgs=()=>{const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight};
 function ctxName(){if(S.cur.kind==='home')return'대시보드';if(S.cur.kind==='gfile')return S.cur.name||'Google 파일';const f=curFile();return f?f.title||'제목 없음':'아이디어 인박스'}
 function updCtx(){const t=$('#ctxT');if(t)t.textContent=ctxName()}
-function setTab(v){rtab=v;$('#rToday').hidden=v!=='today';$('#rAI').hidden=v!=='ai';$('#rNote').hidden=v!=='note';$('#rMemo').hidden=v!=='memo';$('#rKk').hidden=v!=='kk';if(v==='note')renderRNote();if(v==='memo')renderMemos();if(v==='kk')renderKk();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='memo'&&b.dataset.v==='kk')));
+function setTab(v){rtab=v;$('#rToday').hidden=v!=='today';$('#rAI').hidden=v!=='ai';$('#rNote').hidden=v!=='note';$('#rMemo').hidden=v!=='memo';$('#rKk').hidden=v!=='kk';$('#rGm').hidden=v!=='gm';if(v==='gm')renderGmTab();if(v==='note')renderRNote();if(v==='memo')renderMemos();if(v==='kk')renderKk();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||((v==='memo'||v==='kk')&&b.dataset.v==='gm')));
  if(v==='ai'){renderChat();if(innerWidth>760)$('#askIn')?.focus()}}
 async function ask(q,show){q=stripName(String(q||'').trim());if(!q||busy)return;
  if(!aiOn()){openSettings();toast(aiProv()==='gemini'?'설정에서 Gemini 키를 넣어주세요 🔑':'설정에서 AI 키를 넣어주세요 🔑 (Gemini는 무료!)');return}
@@ -3460,7 +3463,7 @@ document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.l
  document.querySelectorAll('.grid input').forEach(i=>{if(i===document.activeElement&&i!==e.target)return;const v=cval(f.cells,i.dataset.k);i.value=fmt(v);i.className=v!==''&&!isNaN(v)?'num':''})}});
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.addb'))e.preventDefault()});
 document.addEventListener('submit',e=>{e.preventDefault();
- if(e.target.id==='gmf'){const t=$('#gmT').value.trim();if(!t)return;(S.gm=S.gm||[]).push({id:uid(),title:t,no:$('#gmN').value.trim(),due:$('#gmD').value,status:'접수',t:Date.now()});save();renderMain();$('#gmT')?.focus();toast('공문을 추가했어요 📮');return}
+ if(e.target.id==='gmf'){const F=e.target,q=k=>F.querySelector(k),t=q('#gmT').value.trim();if(!t)return;const inPanel=!!F.closest('#rGm');(S.gm=S.gm||[]).push({id:uid(),title:t,no:q('#gmN').value.trim(),due:q('#gmD').value,status:'접수',t:Date.now()});save();renderMain();renderGmTab(true);(inPanel?$('#rGm #gmT'):$('#gmT'))?.focus();toast('공문을 추가했어요 📮');return}
  if(e.target.id==='dqf'){const v=$('#dqIn').value.trim();if(v){addIdea(v);renderMain();$('#dqIn')?.focus()}return}
  if(e.target.id==='dayef'){const v=$('#dayEIn').value.trim();if(v){$('#dayEIn').value='';addEventQuick(dsel,v).then(()=>{renderMain();$('#dayEIn')?.focus()})}return}
  if(e.target.id==='dayf'){const v=$('#dayIn').value.trim();if(v){$('#dayIn').value='';addTask(v,dsel).then(()=>{renderMain();$('#dayIn')?.focus()})}return}
