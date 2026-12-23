@@ -957,7 +957,7 @@ a.ytc img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin:0!i
 .wkbar{height:8px;border-radius:99px;background:var(--side);overflow:hidden;display:flex}.wkbar i{background:var(--acc);display:block}.wkbar u{background:color-mix(in srgb,var(--acc) 35%,transparent);display:block}
 .wkt{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:13.5px}.wkt .cb{flex:none}.wkt .t{flex:1;min-width:0}.wkt .t small{display:block;font-size:11.5px;color:var(--mute)}.wkt.done .t{text-decoration:line-through;color:var(--mute)}
 .wkt .sys{flex:none;font-size:10.5px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:6px;padding:0 5px}.wkt .x{opacity:0;color:var(--mute)}.wkt:hover .x{opacity:1}
-.wkmon{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}.wkmc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.wkmc.now{border:2px solid var(--acc);box-shadow:0 4px 18px color-mix(in srgb,var(--acc) 15%,transparent)}.wkmc h3{display:flex;font-size:15px;margin:0 0 6px}.wkmc h3 span{margin-left:auto;font-size:12px;color:var(--mute)}
+.wkmon{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}.wkmc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.wkmc.wknow{border:2px solid var(--acc);box-shadow:0 4px 18px color-mix(in srgb,var(--acc) 15%,transparent)}.wkmc h3{display:flex;font-size:15px;margin:0 0 6px}.wkmc h3 span{margin-left:auto;font-size:12px;color:var(--mute)}
 .wkadd{display:flex;gap:4px;margin-top:6px}.wkadd select{font-size:12px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}.wkadd input{flex:1;border:1px dashed var(--line);border-radius:8px;padding:5px 8px;font-size:13px;background:none}
 .wkrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.wkrow input,.wkrow select{flex:1;min-width:120px;height:36px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--bg);font-size:14px}
 .wkf{margin:12px 0 8px}.wkf button{padding:6px 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap}.wkf button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.wkf select{flex:0 0 auto;min-width:110px}
@@ -2819,7 +2819,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v59';
+const APP_VER='v60';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
@@ -3174,7 +3174,7 @@ function wkBody(tab){const w=wkS(),mo=new Date().getMonth()+1;
    <div class="wkc" style="margin-top:12px">${B_.gongmun().replace(/<h3>.*?<\/h3>/,'<h3>✍️ 직접 추가</h3>').replace(/<div class="gmsum">[\s\S]*?<\/div>\s*/,'').replace(/<div class="gmr[\s\S]*?(?=<form)/,'')}</div>`}
  if(tab==='neis'){const months=[3,4,5,6,7,8,9,10,11,12,1,2],all=wkAllTasks();
   return`<div class="hint" style="margin-bottom:10px">${wkYear()}학년도 · 초등 담임·업무 기준 연간 흐름이에요 (참고용). 학교 일정에 맞게 <b>추가·숨기기</b> 해서 내 업무 달력으로 만들어 쓰세요. 체크는 학년도마다 새로 시작해요.</div>
-  <div class="wkmon">${months.map(m=>{const L=all.filter(t=>t.m===m),d=L.filter(t=>wkDone(t.id)).length;return`<div class="wkmc${m===mo?' now':''}"><h3>${m}월${m===mo?' · 이번 달':''}<span>${d}/${L.length}</span></h3>${L.map(t=>wkTaskRow(t,true)).join('')}
+  <div class="wkmon">${months.map(m=>{const L=all.filter(t=>t.m===m),d=L.filter(t=>wkDone(t.id)).length;return`<div class="wkmc${m===mo?' wknow':''}"><h3>${m}월${m===mo?' · 이번 달':''}<span>${d}/${L.length}</span></h3>${L.map(t=>wkTaskRow(t,true)).join('')}
    <form class="wkadd" data-wkm="${m}"><select>${Object.keys(WK_SYS).map(s=>`<option>${s}</option>`).join('')}</select><input placeholder="+ 내 업무 추가" autocomplete="off"></form></div>`}).join('')}</div>
   ${(w.neis.hide||[]).length?`<button class="btn2" data-act="wkunhide" style="margin-top:10px">숨긴 기본 업무 ${w.neis.hide.length}개 다시 보이기</button>`:''}`}
  if(tab==='bud'){const b=w.bud,bc=wkBudCalc(),tot=bc.reduce((a,l)=>a+(+l.amt||0),0),sp=bc.reduce((a,l)=>a+l.spent,0);
