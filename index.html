@@ -945,7 +945,7 @@ a.ytc img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin:0!i
 #rGm{flex:1;overflow-y:auto;margin:0 -16px;padding:2px 16px 40px;display:flex;flex-direction:column;gap:8px}.rgm{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.rgm h3{font-size:15px;margin:0 0 8px}.kkhd span{display:flex;gap:2px}
 
 /* v57 work hub */
-.wkw{padding:0 28px 60px}.wkt button.cb{width:20px;height:20px;border:1.8px solid var(--mute);border-radius:6px;flex:none;display:grid;place-items:center;color:#fff;background:none}.wkt.done button.cb{background:var(--acc);border-color:var(--acc)}.wkt button.cb svg{width:13px;height:13px}@media(max-width:760px){.wkw{padding:0 14px 60px}}
+.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 28px max(80px,env(safe-area-inset-bottom))}@media(max-width:760px){.scroll{padding-left:16px;padding-right:16px}}.wkt button.cb{width:20px;height:20px;border:1.8px solid var(--mute);border-radius:6px;flex:none;display:grid;place-items:center;color:#fff;background:none}.wkt.done button.cb{background:var(--acc);border-color:var(--acc)}.wkt button.cb svg{width:13px;height:13px}@media(max-width:760px){.wkw{padding:0 14px 60px}}
 .wkic{width:20px;text-align:center;font-size:15px}
 .wkq{font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:9px;border:1px solid var(--line);margin-left:6px;white-space:nowrap;color:var(--ink);text-decoration:none}.wkq:hover{background:var(--accs);color:var(--acc)}
 .wktabs{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 14px;border-bottom:1px solid var(--line);padding-bottom:8px}.wktabs button{padding:8px 13px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mute)}.wktabs button.on{background:var(--ink);color:var(--bg)}.wktabs button:not(.on):hover{background:var(--hover)}
@@ -2819,7 +2819,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v58';
+const APP_VER='v59';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
@@ -3147,11 +3147,11 @@ const WK_AI={
  nabi:['✏️ 생활기록부 문구','관찰한 모습을 키워드로 적어 주세요 (학생 이름·개인정보는 절대 넣지 마세요)','너는 초등학교 학교생활기록부 문구 도우미야. 교사가 준 관찰 키워드로 "행동특성 및 종합의견"에 쓸 수 있는 문장 후보 3가지를 써. 기재요령에 맞게 구체적 행동과 변화·성장 중심, 명사형 종결(~함, ~임)로, 부정적 표현은 성장 가능성으로 바꿔. 학생 이름·학교명·수상·사교육·부모 정보는 쓰지 마.'],
  hand:['🤝 업무 인수인계서','맡았던 업무와 메모를 적어 주세요','너는 학교 업무 인수인계서 작성 도우미야. 업무명, 연간 추진 시기표(월별), 관련 시스템 메뉴(나이스/K-에듀파인), 예산 사업과 잔액 확인 방법, 관련 공문 종류, 주의할 점, 연락처(빈칸) 순서로 표와 목록으로 정리해.']};
 function wkTab(){return SET.wtab||'home'}
-function renderWork(){const m=$('#main'),w=wkS(),tab=wkTab(),T=[['home','🏠 한눈에'],['gm','📮 공문함'],['neis','📋 연간 업무'],['bud','💰 예산·품의'],['ai','🤖 AI 도우미'],['link','🔗 바로가기']];
+function renderWork(){const m=$('#main'),w=wkS(),tab=wkTab(),old=m.querySelector('.scroll[data-wktab]'),top=old&&old.dataset.wktab===tab?old.scrollTop:0,T=[['home','🏠 한눈에'],['gm','📮 공문함'],['neis','📋 연간 업무'],['bud','💰 예산·품의'],['ai','🤖 AI 도우미'],['link','🔗 바로가기']];
  const links=w.links||wkLinks(w.region);
  m.innerHTML=`<div class="top"><button class="ib" data-act="openside" aria-label="메뉴" style="${innerWidth>760&&!document.body.classList.contains('sc')?'display:none':''}">${ic('menu')}</button><div class="crumb">🏫 업무 허브</div><div class="sp"></div>${links.slice(0,3).map(l=>`<a class="wkq" href="${esc(l.u)}" target="_blank" rel="noopener" title="${esc(l.t)} 열기">${l.ic} ${esc(l.t.replace(/\(.*\)/,''))}</a>`).join('')}</div>
- <div class="scroll"><div class="wrap wide wkw"><h1 class="ttl" style="margin-bottom:2px">🏫 업무 허브</h1><p class="hint" style="margin:0 0 12px">나이스 · K-에듀파인 · 공문 · 예산을 한곳에서. 업무포털에 들어가기 <b>전에</b> 여기서 할 일을 확인하고, 다녀와서 체크해요.</p>
- <div class="wktabs">${T.map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="wktab" data-wk="${k}">${l}</button>`).join('')}</div><div id="wkBody">${wkBody(tab)}</div></div></div>`}
+ <div class="scroll" data-wktab="${tab}"><div class="wrap wide wkw"><h1 class="ttl" style="margin-bottom:2px">🏫 업무 허브</h1><p class="hint" style="margin:0 0 12px">나이스 · K-에듀파인 · 공문 · 예산을 한곳에서. 업무포털에 들어가기 <b>전에</b> 여기서 할 일을 확인하고, 다녀와서 체크해요.</p>
+ <div class="wktabs">${T.map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="wktab" data-wk="${k}">${l}</button>`).join('')}</div><div id="wkBody">${wkBody(tab)}</div></div></div>`;if(top)m.querySelector('.scroll').scrollTop=top}
 function wkBody(tab){const w=wkS(),mo=new Date().getMonth()+1;
  if(tab==='home'){const g=wkGmOpen().sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),need=g.filter(x=>/제출|회신|신청/.test(x.memo+x.title)||x.due),tk=wkAllTasks().filter(t=>t.m===mo),left=tk.filter(t=>!wkDone(t.id)),bc=wkBudCalc();
   const todaySch=(()=>{try{const st=schSt('school'),win=schWin();return(st.items||[]).filter(schClean).filter(x=>x.date>=TODAY&&x.date<=win.sun).slice(0,6)}catch(e){return[]}})();
