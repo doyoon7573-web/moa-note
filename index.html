@@ -2185,7 +2185,7 @@ const fColor=fo=>{if(fo.color)return fo.color;if(fPar(fo))return fColor(S.folder
 let fFoc='',fArr=null,fOpenL=new Set(),fCurK='';
 function fAuto(){const L=S.folders,by=id=>L.find(x=>x.id===id),c=S.cur||{};
  if(fArr===L){const nw=L.filter(f=>f.open&&!fOpenL.has(f.id));if(nw.length)fFoc=nw.sort((a,b)=>fDepth(b)-fDepth(a))[0].id}
- const k=c.kind+'|'+(c.id||'');if(k!==fCurK){fCurK=k;const fo=c.kind==='file'?by((file(c.id)||{}).folder):c.kind==='gfile'&&c.did?L.find(x=>x.did===c.did):null;if(fo&&fFoc!==fo.id&&!fIsDesc(fo.id,fFoc))fFoc=fo.id}
+ const k=c.kind+'|'+(c.id||'')+'|'+(c.kind==='file'?(file(c.id)||{}).folder||'':c.did||'');if(k!==fCurK){fCurK=k;const fo=c.kind==='file'?by((file(c.id)||{}).folder):c.kind==='gfile'&&c.did?L.find(x=>x.did===c.did):null;if(fo&&fFoc!==fo.id&&!fIsDesc(fo.id,fFoc))fFoc=fo.id}
  if(!by(fFoc))fFoc='';const path=new Set();let p=fFoc,n=0;while(p&&n++<50){path.add(p);p=fPar(by(p))}
  L.forEach(f=>{f.open=!!f.pin||path.has(f.id)});fArr=L;fOpenL=new Set(L.filter(f=>f.open).map(f=>f.id))}
 function fToggle(id){const fo=S.folders.find(x=>x.id===id);if(!fo)return;const Y=()=>{const r=document.querySelector(`.side .row[data-folder="${CSS.escape(id)}"]`);return r?r.getBoundingClientRect().top:null},y=Y();
