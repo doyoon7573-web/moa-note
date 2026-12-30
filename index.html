@@ -1748,14 +1748,16 @@ function ensureFolderMap(){if(!gReady())return Promise.resolve();return mapP||(m
 async function listFolder(did){const q=`${dq(did)} in parents and trashed=false and (mimeType='${DOC_MT}' or mimeType='${SHEET_MT}' or mimeType='${SC_MT}')`;
  const r=await gfetch(`${DAPI}/files?pageSize=200&orderBy=name&fields=${encodeURIComponent('files(id,name,mimeType,modifiedTime,shortcutDetails)')}&q=${encodeURIComponent(q)}`);
  return((r&&r.files)||[]).map(gItem).filter(i=>i.mime===DOC_MT||i.mime===SHEET_MT)}
+/* 방금 넣은 파일은 구글 목록에 늦게 나와도 잠시 그대로 보여 주기 */
+const gKeepNew=(d,v)=>v.concat(gItems(d).filter(i=>i.t0&&Date.now()-i.t0<120000&&!v.some(x=>x.fid===i.fid)));
 async function loadGFiles(){if(!gReady()||gf.busy||!firstPull)return;gf.busy=true;
  try{await ensureFolderMap();const dids=[drv.folder,...S.folders.map(f=>f.did).filter(Boolean)];
   const res=await Promise.all(dids.map(d=>listFolder(d).then(v=>[d,v]).catch(()=>[d,null])));
-  res.forEach(([d,v])=>{if(v)gf.files[d]=v});cacheGF();renderSide();if(S.cur.kind==='gfile'){const h=gFind(S.cur.id);if(h&&h.item.name!==S.cur.name){S.cur.name=h.item.name;const t=$('#gttl');if(t&&document.activeElement!==t)t.value=h.item.name}}}
+  res.forEach(([d,v])=>{if(v)gf.files[d]=gKeepNew(d,v)});cacheGF();renderSide();if(S.cur.kind==='gfile'){const h=gFind(S.cur.id);if(h&&h.item.name!==S.cur.name){S.cur.name=h.item.name;const t=$('#gttl');if(t&&document.activeElement!==t)t.value=h.item.name}}}
  catch(e){if(e.code==='auth')syncUI()}finally{gf.busy=false}}
 function gRow(it,did){const on=S.cur.kind==='gfile'&&S.cur.id===it.id;
  return`<button class="row file${on?' on':''}" draggable="true" data-act="gopen" data-gid="${esc(it.id)}" data-did="${esc(did)}">${ic(it.mime===SHEET_MT?'sheet':'doc')}<span class="t" title="${esc(it.name)}">${esc(it.name)}</span>${it.shortcut?'<span class="n" title="바로가기">↗</span>':''}</button>`}
-function openG(id,did){const h=gFind(id);const it=h?h.item:null;if(!it)return;
+function openG(id,did){const own=gItems(did).find(i=>i.id===id),h=own?{did,item:own}:gFind(id);const it=h?h.item:null;if(!it)return;
  S.cur={kind:'gfile',id:it.id,fid:it.fid,mime:it.mime,name:it.name,did:h.did,shortcut:it.shortcut};document.body.classList.remove('sl','sr');save();renderSide();renderMain()}
 let gNewBusy=false;
 async function gNew(kind,fid){if(gNewBusy){toast('만드는 중이에요… ⏳');return}if(!gReady()){toast('먼저 Google을 연결해 주세요');if(clientId())connectNow();else openSettings();return}
@@ -2215,15 +2217,22 @@ function parseGUrl(u){u=String(u||'').trim();let m=u.match(/docs\.google\.com\/(
  m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]{15,})/);if(m)return{id:m[1],kind:'file',url:u};return null}
 const linkEmbed=f=>{const p=parseGUrl(f.url);if(!p)return'';if(p.kind==='sheet')return`https://docs.google.com/spreadsheets/d/${encodeURIComponent(p.id)}/edit`;if(p.kind==='doc')return`https://docs.google.com/document/d/${encodeURIComponent(p.id)}/edit`;if(p.kind==='presentation')return`https://docs.google.com/presentation/d/${encodeURIComponent(p.id)}/edit`;return`https://drive.google.com/file/d/${encodeURIComponent(p.id)}/preview`};
 async function addLink(url,folderAppId){const p=parseGUrl(url);if(!p){toast('구글 문서·시트 링크가 아니에요');return}
- if(gReady()){try{const meta=await gfetch(`${DAPI}/files/${encodeURIComponent(p.id)}?supportsAllDrives=true&fields=id,name,mimeType`);
-  if(meta&&(meta.mimeType===DOC_MT||meta.mimeType===SHEET_MT)){await ensureFolderMap();const fo=S.folders.find(x=>x.id===folderAppId),did=(fo&&fo.did)||drv.folder;
-   await gfetch(`${DAPI}/files?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:meta.name,mimeType:SC_MT,parents:[did],shortcutDetails:{targetId:meta.id}})});
-   gf.files[did]=await listFolder(did).catch(()=>gItems(did));cacheGF();if(fo)fo.open=true;openG(meta.id,did);toast(`「${meta.name}」을(를) 폴더에 넣었어요 🔗`);return}
+ if(gReady()){toast('링크를 넣는 중… 🔗');try{const meta=await gfetch(`${DAPI}/files/${encodeURIComponent(p.id)}?supportsAllDrives=true&fields=id,name,mimeType`);
+  if(meta&&(meta.mimeType===DOC_MT||meta.mimeType===SHEET_MT)){const fo=S.folders.find(x=>x.id===folderAppId);if(fo?!fo.did:!drv.folder)await ensureFolderMap();const did=fo?fo.did:drv.folder;if(!did)throw new Error('폴더 준비 안 됨');
+   if(gItems(did).some(i=>i.id===meta.id)){if(fo){fo.open=true;fFoc=fo.id}openG(meta.id,did);toast(`「${meta.name}」은(는) 이미 이 폴더에 있어요 👀`);return}
+   const sc=await gfetch(`${DAPI}/files?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:meta.name,mimeType:SC_MT,parents:[did],shortcutDetails:{targetId:meta.id}})});
+   (gf.files[did]=gf.files[did]||[]).unshift({id:String(meta.id),fid:String(sc.id),name:String(meta.name),mime:meta.mimeType,shortcut:true,mod:new Date().toISOString(),t0:Date.now()});cacheGF();if(fo){fo.open=true;fFoc=fo.id}openG(meta.id,did);toast(`「${meta.name}」을(를) ${fo?`「${fo.name}」 폴더에 `:''}넣었어요 🔗`);return}
   var nm=meta&&meta.name}catch(e){}}
+ const had=S.files.find(x=>x.type==='link'&&(x.folder||'')===(folderAppId||'')&&(parseGUrl(x.url)||{}).id===p.id);if(had){openFile(had.id);toast('이미 이 폴더에 있는 링크예요 👀');return}
  const f={id:uid(),type:'link',folder:folderAppId||'',title:nm||(p.kind==='sheet'?'공유 스프레드시트':p.kind==='doc'?'공유 문서':'공유 파일'),url:p.url,kind:p.kind,updated:Date.now()};
- S.files.unshift(f);const fo=S.folders.find(x=>x.id===f.folder);if(fo)fo.open=true;openFile(f.id);toast('링크 노트로 넣었어요 🔗')}
-function openLinkBox(fid){closeModal();const sel=$('#lkTo');sel.innerHTML=`<option value="">폴더 없음</option>`+fTree().map(({fo:f})=>`<option value="${esc(f.id)}"${(typeof fid==='string'&&fid?fid:(curFile()||{}).folder)===f.id?' selected':''}>${esc(fLabel(f))}</option>`).join('');
+ S.files.unshift(f);const fo=S.folders.find(x=>x.id===f.folder);if(fo){fo.open=true;fFoc=fo.id}openFile(f.id);toast(`${fo?`「${fo.name}」 폴더에 `:''}링크 노트로 넣었어요 🔗`)}
+let lkFix='';
+/* 폴더의 +에서 열면 그 폴더로 정해져서, 붙여넣는 순간 바로 들어가요. 아래 버튼에서 열면 지금 펼쳐 보는 폴더가 골라져 있어요 */
+function openLinkBox(fid){closeModal();const by=x=>S.folders.some(f=>f.id===x)&&x;lkFix=(typeof fid==='string'&&by(fid))||'';const cur=lkFix||by(fFoc)||by((curFile()||{}).folder)||'';
+ $('#lkTo').innerHTML=`<option value="">폴더 없음</option>`+fTree().map(({fo:f})=>`<option value="${esc(f.id)}"${cur===f.id?' selected':''}>${esc(fLabel(f))}</option>`).join('');
+ const fo=S.folders.find(x=>x.id===lkFix);$('#lkm b').textContent=fo?`🔗 「${fo.name}」에 공유 링크 넣기`:'🔗 구글 문서·시트 공유 링크 넣기';$('#lkm .hint').textContent=fo?'링크를 붙여넣으면 이 폴더에 바로 들어가요':'내가 볼 수 있는 파일이면 드라이브 바로가기로, 아니면 링크 노트로 넣어요';
  $('#lkIn').value='';$('#mscrim').classList.add('show');$('#lkm').classList.add('show');$('#lkIn').focus()}
+document.addEventListener('paste',e=>{if(e.target.id!=='lkIn'||!lkFix)return;const v=(e.clipboardData&&e.clipboardData.getData('text')||'').trim();if(!parseGUrl(v))return;e.preventDefault();const to=$('#lkTo').value;closeModal();addLink(v,to)});
 
 /* ---------- 폴더 이모지 ---------- */
 const FEMO=['📁','📂','🗂️','📚','📝','📊','📅','🏫','👩‍🏫','🧑‍💼','💼','🏠','❤️','⭐','🔥','🌱','🎨','🎵','✈️','🍀','💡','🧪','📌','🎯','✅','📮','🧾','💰','🛒','🏃','☕','🐶','🌸','🌙','☀️','🎉'];
@@ -3129,7 +3138,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v69';
+const APP_VER='v70';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
