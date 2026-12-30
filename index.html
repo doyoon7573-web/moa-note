@@ -1079,7 +1079,7 @@ body.sc{--rw:min(var(--rwp),max(260px,calc(100vw - 360px)))}
 .lcv{position:absolute;inset:0;z-index:1;box-sizing:border-box;padding:5px 6px;font:13px/16px Arial,"IBM Plex Sans KR",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow:hidden;pointer-events:none;background:none!important}
 .lgrid table.nw .lcv{white-space:pre;overflow-wrap:normal}
 .lcb{position:relative;color:transparent;text-decoration:none}
-.ldn{color:var(--mute);text-decoration:line-through}
+.ldn{color:var(--mute);text-decoration:line-through}.lsk{text-decoration:line-through}
 .lck{position:absolute;left:-1px;top:0;width:14px;height:14px;min-height:0;padding:0;border:1.5px solid var(--mute);border-radius:4px;background:var(--card);color:#fff;font:700 10px/11px Arial,sans-serif;text-align:center;cursor:pointer;pointer-events:auto}
 .lck::before{content:'';position:absolute;inset:-2px -3px -2px -5px}
 .lck:hover{border-color:var(--sheet)}.lck.on{background:var(--sheet);border-color:var(--sheet)}
@@ -2062,9 +2062,22 @@ function lsRender0(f){const r=lsRoot(),right=!!(r&&r.closest('#rNote'));const ke
  if(S.cur.kind==='file'&&S.cur.id===f.id)keep($('#main'),renderMain);if(rtab==='note'&&rNoteId()===f.id)keep($('#rNote'),rnRe);lsR=document.querySelector((right?'#rNote':'#main')+' .lsw')}
 /* 체크칸: 줄 맨 앞의 ☐(할 일) ☑(한 일) 글자. 한 칸에 줄마다 하나씩 넣을 수 있어요 */
 const lsAct=()=>{const a=document.activeElement;return a&&a.dataset&&a.dataset.lc?a:null};
-const lsLines=(v,k)=>String(v).split('\n').map((l,i)=>{const m=LCK.exec(l);if(!m)return esc(l);const d=m[1]==='☑',r=esc(l.slice(m[0].length));return`<span class="lcb">${m[1]}<button class="lck${d?' on':''}" data-ckk="${k}" data-ln="${i}" tabindex="-1" aria-label="${d?'완료 취소':'완료'}">${d?'✓':''}</button></span>${m[0].slice(1)}${d?`<span class="ldn">${r}</span>`:r}`}).join('\n');
+/* v72 고른 글자만 취소선: fmt.sr={t:글, r:[[시작,끝]…]}. 글이 바뀌면 달라진 부분을 찾아 자리를 옮겨요 */
+const srNorm=(R,v)=>{const O=[];R.map(([a,b])=>[Math.max(0,a),Math.min(v.length,b)]).filter(([a,b])=>b>a).sort((x,y)=>x[0]-y[0]).forEach(([a,b])=>{const l=O[O.length-1];if(l&&a<=l[1])l[1]=Math.max(l[1],b);else O.push([a,b])});return O};
+function srEdit(R,o,n,ce){let q=0;const m=Math.min(o.length,n.length,ce===undefined?1e9:n.length-ce);if(ce!==undefined)while(q<m&&o[o.length-1-q]===n[n.length-1-q])q++;let p=0;while(p<Math.min(o.length,n.length)-q&&o[p]===n[p])p++;if(ce===undefined)while(q<Math.min(o.length,n.length)-p&&o[o.length-1-q]===n[n.length-1-q])q++;
+ const oe=o.length-q,ne=n.length-q,d=ne-oe;return srNorm(R.map(([a,b])=>[a>=oe?a+d:a<=p?a:ne,b<=p?b:b>=oe?b+d:p]),n)}
+function srMap(R,o,n,ce){if(o===n||!R.length)return R;const A=o.split('\n'),B=n.split('\n');if(ce!==undefined||A.length!==B.length||A.length<2)return srEdit(R,o,n,ce);const O=[];let x=0,y=0;A.forEach((l,i)=>{const m=B[i],e=x+l.length;srEdit(R.filter(([a,b])=>b>x&&a<e).map(([a,b])=>[Math.max(a,x)-x,Math.min(b,e)-x]),l,m).forEach(([a,b])=>O.push([a+y,b+y]));x=e+1;y+=m.length+1});return srNorm(O,n)}
+const srOf=(tab,k,v)=>{const o=((tab.fmt||{})[k]||{}).sr;return o&&v&&v[0]!=='='?srMap(o.r,o.t,v):[]};
+/* 지금 쓰는 칸은 아직 저장 전이라 입력칸에 자리를 들고 있어요 */
+const srEl=(tab,t)=>t._sr?srMap(t._sr.r,t._sr.t,t.value):srOf(tab,t.dataset.lc,t.value);
+function srPut(tab,k,R,v){tab.fmt=tab.fmt||{};const o=tab.fmt[k]=tab.fmt[k]||{};if(R.length)o.sr={t:v,r:R};else delete o.sr}
+function srCut(R,a,b){const O=[];R.forEach(([x,y])=>{if(y<=a||x>=b)O.push([x,y]);else{if(x<a)O.push([x,a]);if(y>b)O.push([b,y])}});return O}
+/* 블록 씌운 글자만 넣거나 빼기 */
+function lsStrike(f,a){const tab=lsTab(f),k=a.dataset.lc,v=a.value,x=a.selectionStart,y=a.selectionEnd,P=[];let q=0;v.split('\n').forEach(l=>{const m=LCK.exec(l),h=m?m[0].length:0,t=l.slice(h),lead=t.length-t.trimStart().length,p=Math.max(x,q+h+lead),z=Math.min(y,q+h+t.trimEnd().length);if(z>p)P.push([p,z]);q+=l.length+1});if(!P.length)return;
+ const fm=(tab.fmt=tab.fmt||{})[k]=(tab.fmt||{})[k]||{};lsSnap(f);let R=srOf(tab,k,v);if(fm.s){R=[[0,v.length]];delete fm.s}const all=P.every(([p,z])=>R.some(([m,n])=>m<=p&&n>=z));P.forEach(([p,z])=>{R=all?srCut(R,p,z):R.concat([[p,z]])});srPut(tab,k,srNorm(R,v),v);a._sr=null;touch(f);lsRefresh(f)}
+const lsLines=(v,k,sr)=>{let q=0;return String(v).split('\n').map((l,i)=>{const m=LCK.exec(l),h=m?m[0].length:0,o=q+h,t=l.slice(h);q+=l.length+1;let r='',p=0;(sr||[]).forEach(([a,b])=>{a=Math.max(0,a-o);b=Math.min(t.length,b-o);if(b>a){r+=esc(t.slice(p,a))+'<span class="lsk">'+esc(t.slice(a,b))+'</span>';p=b}});r+=esc(t.slice(p));if(!m)return r;const d=m[1]==='☑';return`<span class="lcb">${m[1]}<button class="lck${d?' on':''}" data-ckk="${k}" data-ln="${i}" tabindex="-1" aria-label="${d?'완료 취소':'완료'}">${d?'✓':''}</button></span>${m[0].slice(1)}${d?`<span class="ldn">${esc(t)}</span>`:r}`}).join('\n')};
 const lsHasCk=v=>/^[☐☑]/m.test(v)&&v[0]!=='=';
-function lsLay(t){const td=t.parentElement;let o=td.querySelector('.lcv');const on=lsHasCk(t.value);t.classList.toggle('bx',on);if(!on){if(o)o.remove();return}if(!o){o=document.createElement('div');o.className='lcv';td.append(o)}o.style.cssText=t.style.cssText;o.style.height='';o.innerHTML=lsLines(t.value,t.dataset.lc)}
+function lsLay(t){const td=t.parentElement;let o=td.querySelector('.lcv');const w=t.closest('.lsw'),wf=w&&file(w.dataset.sf),sr=wf&&wf.type==='sheet'?srEl(lsTab(wf),t):[],on=lsHasCk(t.value)||sr.length>0;t.classList.toggle('bx',on);if(!on){if(o)o.remove();return}if(!o){o=document.createElement('div');o.className='lcv';td.append(o)}o.style.cssText=t.style.cssText;o.style.height='';o.innerHTML=lsLines(t.value,t.dataset.lc,sr)}
 /* 칸 글 바꾸기: 브라우저의 입력으로 넣어서 커서와 한글 입력이 자연스럽게 */
 function lsEdit(a,x,y,txt,p,q){a.setSelectionRange(x,y);if(x!==y||txt){if(!document.execCommand(txt?'insertText':'delete',false,txt)){a.setRangeText(txt,x,y,'end');a.dispatchEvent(new Event('input',{bubbles:true}))}}if(p!==undefined)a.setSelectionRange(p,q===undefined?p:q)}
 const lsLn=(v,p)=>{const a=p>0?v.lastIndexOf('\n',p-1)+1:0;let z=v.indexOf('\n',p);if(z<0)z=v.length;const t=v.slice(a,z),m=LCK.exec(t);return{a,z,t,n:m?m[0].length:0}};
@@ -2079,9 +2092,9 @@ function lsCk(){const f=lsFile();if(!f||f.type!=='sheet')return;const a=lsAct(),
  if(!L.length){toast('체크칸을 넣을 글이 있는 칸을 골라 주세요');return}lsSnap(f);const all=L.every(k=>String(tab.cells[k]??'').split('\n').every(t=>!t.trim()||LCK.test(t)));
  L.forEach(k=>lsPut(tab,k,String(tab.cells[k]??'').split('\n').map(t=>all?t.replace(LCK,''):LCK.test(t)||(!t.trim()&&!one)?t:'☐ '+t).join('\n')));touch(f);lsRefresh(f)}
 /* 지금 쓰고 있는 칸까지 값을 맞추기 */
-function lsPut(tab,k,v){if(v==='')delete tab.cells[k];else tab.cells[k]=v;const a=lsAct();if(a&&a.dataset.lc===k&&a.value!==v){const p=a.selectionStart;a.value=v;a.setSelectionRange(Math.min(p,v.length),Math.min(p,v.length))}}
+function lsPut(tab,k,v){const os=((tab.fmt||{})[k]||{}).sr;if(os)srPut(tab,k,v[0]==='='?[]:srMap(os.r,os.t,v),v);if(v==='')delete tab.cells[k];else tab.cells[k]=v;const a=lsAct();if(a&&a.dataset.lc===k&&a.value!==v){const p=a.selectionStart;a.value=v;a.setSelectionRange(Math.min(p,v.length),Math.min(p,v.length))}}
 function lsTick(k,ln,f){const a=lsAct();if(a)lsCommit(a);const tab=lsTab(f),T=String(tab.cells[k]??'').split('\n');if(!T[ln]||!LCK.test(T[ln]))return;lsSnap(f);T[ln]=(T[ln][0]==='☑'?'☐':'☑')+T[ln].slice(1);lsPut(tab,k,T.join('\n'));touch(f);lsRefresh(f)}
-function lsCommit(el){const w=el.closest('.lsw'),f=w&&file(w.dataset.sf);if(!f||f.type!=='sheet')return;const tab=lsTab(f),k=el.dataset.lc;if(String(tab.cells[k]??'')===el.value)return;lsSnap(f);if(el.value==='')delete tab.cells[k];else tab.cells[k]=el.value;touch(f);lsRefresh(f)}
+function lsCommit(el){const w=el.closest('.lsw'),f=w&&file(w.dataset.sf);if(!f||f.type!=='sheet')return;const tab=lsTab(f),k=el.dataset.lc;if(String(tab.cells[k]??'')===el.value){el._sr=null;return}lsSnap(f);if(((tab.fmt||{})[k]||{}).sr)srPut(tab,k,el.value[0]==='='?[]:srEl(tab,el),el.value);el._sr=null;if(el.value==='')delete tab.cells[k];else tab.cells[k]=el.value;touch(f);lsRefresh(f)}
 function lsNL(){const a=lsAct();if(!a){toast('줄을 바꿀 칸을 먼저 눌러 주세요');return}const L=lsLn(a.value,a.selectionStart);
  if(L.n&&L.t.slice(L.n).trim()===''&&a.selectionStart===a.selectionEnd)lsEdit(a,L.a,L.z,'');else lsEdit(a,a.selectionStart,a.selectionEnd,'\n'+(L.n&&a.selectionStart-L.a>=L.n?'☐ ':''));lsFit(lsRoot(),a.closest('tr'))}
 /* 백스페이스: 네모 바로 뒤에서 누르면 네모까지 한 번에 */
@@ -2147,17 +2160,17 @@ function lsAgenda(f,tab){const{mr,mc}=lsDim(tab),h=lsHead(tab),H=lsHid(tab),nm=c
  const L=/날짜|일자|일시|마감|기한|날자/.test(nm(best)),G={};let last='';for(let r=0;r<mr;r++){if(r===h)continue;const C=[];for(let c=0;c<mc;c++)if(c!==best&&(lsShow(tab,ckey(c,r))!==''||lsIm(tab,ckey(c,r)).length))C.push(c);const own=lsShow(tab,ckey(best,r)),d=lsDate(tab,ckey(best,r),L);if(d)last=d;else if(own||!C.length)last='';if(H.has(r)||!d&&!C.length&&!own)continue;if(r<h&&!d)continue;if(!C.length&&r<h)continue;(G[last]=G[last]||[]).push({r,C,own:d?'':own})}
  const n=new Date(TODAY+'T00:00'),D=x=>{const d=new Date(n);d.setDate(d.getDate()+x);return iso(d)},w=-n.getDay(),inR=d=>rg==='all'||!!d&&(rg==='today'?d===TODAY:rg==='week'?d>=D(w)&&d<=D(w+6):rg==='next'?d>=D(w+7)&&d<=D(w+13):rg==='month'?d.slice(0,7)===TODAY.slice(0,7):d<TODAY);
  const K=Object.keys(G).filter(inR).sort((a,b)=>(a==='')-(b==='')||(a<b?-1:1));
- return`<div class="lag">${bar}${K.map(d=>{const x=d&&new Date(d+'T00:00'),df=d&&Math.round((x-n)/864e5);return`<div class="lagd${df===0?' t':d&&df<0?' p':''}">${d?`${x.getFullYear()!==n.getFullYear()?x.getFullYear()+'년 ':''}${x.getMonth()+1}월 ${x.getDate()}일 (${W7[x.getDay()]}) <small>${df===0?'오늘':df===1?'내일':df>0?df+'일 뒤':-df+'일 전'}</small>`:'날짜 없음'}</div>`+G[d].map(o=>`<div class="lagi" data-act="lagopen" data-r="${o.r}" data-c="${o.C.length?o.C[0]:best}" title="눌러서 표에서 고치기">${o.own?`<div class="x">${esc(o.own)}</div>`:''}${o.C.map(c=>`<div>${nm(c)&&o.C.length>1?`<small>${esc(nm(c))}</small>`:''}<div class="x">${lsLines(lsShow(tab,ckey(c,o.r)),ckey(c,o.r))}</div>${lsImH(tab,ckey(c,o.r))}</div>`).join('')||(o.own?'':'<div class="x" style="color:var(--mute)">내용 없음</div>')}</div>`).join('')}).join('')||'<div class="none">이 기간에는 적힌 게 없어요</div>'}</div>`}
+ return`<div class="lag">${bar}${K.map(d=>{const x=d&&new Date(d+'T00:00'),df=d&&Math.round((x-n)/864e5);return`<div class="lagd${df===0?' t':d&&df<0?' p':''}">${d?`${x.getFullYear()!==n.getFullYear()?x.getFullYear()+'년 ':''}${x.getMonth()+1}월 ${x.getDate()}일 (${W7[x.getDay()]}) <small>${df===0?'오늘':df===1?'내일':df>0?df+'일 뒤':-df+'일 전'}</small>`:'날짜 없음'}</div>`+G[d].map(o=>`<div class="lagi" data-act="lagopen" data-r="${o.r}" data-c="${o.C.length?o.C[0]:best}" title="눌러서 표에서 고치기">${o.own?`<div class="x">${esc(o.own)}</div>`:''}${o.C.map(c=>`<div>${nm(c)&&o.C.length>1?`<small>${esc(nm(c))}</small>`:''}<div class="x">${lsLines(lsShow(tab,ckey(c,o.r)),ckey(c,o.r),srOf(tab,ckey(c,o.r),String(lsShow(tab,ckey(c,o.r)))))}</div>${lsImH(tab,ckey(c,o.r))}</div>`).join('')||(o.own?'':'<div class="x" style="color:var(--mute)">내용 없음</div>')}</div>`).join('')}).join('')||'<div class="none">이 기간에는 적힌 게 없어요</div>'}</div>`}
 function lsBody(f,side){Promise.resolve().then(()=>document.querySelectorAll(`.lsw[data-sf="${f.id}"]`).forEach(w=>lsFit(w)));const tab=lsTab(f),{mr,mc}=lsDim(tab),dv=lsDV[f.id],H=lsHid(tab),F=tab.flt;
  const R=Math.min(500,side?Math.max(mr+6,16):Math.max(mr+20,50)),C=Math.min(52,side?Math.max(mc+1,4):Math.max(mc+3,12));
  let h='<colgroup><col style="width:44px">'+Array.from({length:C},(_,j)=>`<col style="width:${(tab.cw||{})[j]||104}px">`).join('')+'</colgroup><tr><th></th>'+Array.from({length:C},(_,j)=>`<th data-c="${j}">${colName(j)}</th>`).join('')+'</tr>';
- for(let i=0;i<R;i++){h+=`<tr${H.has(i)?' class="lhid"':''}><th>${i+1}</th>`;for(let j=0;j<C;j++){const k=ckey(j,i),v=lsShow(tab,k),n=typeof lsVal(tab,k)==='number';const st=lsStyle(tab,k),bx=lsHasCk(v),fb=F&&F.r===i&&j<mc;h+=`<td${fb?' class="lfh"':''}>${fb?`<button class="lfb${(F.x[j]||[]).length?' on':''}" data-act="lfopen" data-c="${j}" tabindex="-1" aria-label="${colName(j)}열 필터">▼</button>`:''}<textarea rows="1" data-lc="${k}" class="${n?'num':''}${bx?' bx':''}" style="${st}" spellcheck="false" aria-label="${k}">${v[0]==='\n'?'\n':''}${esc(v)}</textarea>${bx?`<div class="lcv" style="${st}">${lsLines(v,k)}</div>`:''}${lsImH(tab,k)}</td>`}h+='</tr>'}
+ for(let i=0;i<R;i++){h+=`<tr${H.has(i)?' class="lhid"':''}><th>${i+1}</th>`;for(let j=0;j<C;j++){const k=ckey(j,i),v=lsShow(tab,k),n=typeof lsVal(tab,k)==='number';const st=lsStyle(tab,k),sr=srOf(tab,k,v),bx=lsHasCk(v)||sr.length>0,fb=F&&F.r===i&&j<mc;h+=`<td${fb?' class="lfh"':''}>${fb?`<button class="lfb${(F.x[j]||[]).length?' on':''}" data-act="lfopen" data-c="${j}" tabindex="-1" aria-label="${colName(j)}열 필터">▼</button>`:''}<textarea rows="1" data-lc="${k}" class="${n?'num':''}${bx?' bx':''}" style="${st}" spellcheck="false" aria-label="${k}">${v[0]==='\n'?'\n':''}${esc(v)}</textarea>${bx?`<div class="lcv" style="${st}">${lsLines(v,k,sr)}</div>`:''}${lsImH(tab,k)}</td>`}h+='</tr>'}
  const B=(k,l,t)=>`<button data-act="lfmt" data-k="${k}" title="${t}" aria-label="${t}">${l}</button>`;
  const CK=B('ck','☑ 체크','커서가 있는 줄에 체크칸 넣기·빼기 (Ctrl+4) · 네모를 누르면 가운데 줄')+B('nl','⏎ 줄바꿈','칸 안에서 줄바꿈 (Alt+Enter)')+`<label class="sclr" style="font-weight:400" title="고른 칸에 이미지 넣기 · 복사한 이미지는 칸에서 Ctrl+V">🖼 이미지<input type="file" accept="image/*" multiple data-limg="1" aria-label="칸에 이미지 넣기"></label>`,FL=`<button data-act="lfmt" data-k="flt" class="${F?'on':''}" title="제목 줄의 ▼로 골라 보기">▼ 필터</button><button data-act="lfmt" data-k="dv" class="${dv?'on':''}" title="날짜 순서대로 모아 보기">${dv?'▦ 표로 보기':'📅 날짜별'}</button>`,tabs=`<div class="sheettabs">${f.tabs.map((t,i)=>t.hd?'':`<span class="ltw${i===f.tab?' on':''}" data-lt="${i}" draggable="true"><button class="${i===f.tab?'on':''}" data-act="ltab" data-i="${i}" title="두 번 누르면 이름 바꾸기 · 끌면 자리 옮기기">${esc(t.name)}</button>${i===f.tab?`<button class="ltv" data-act="ltmenu" data-i="${i}" aria-label="${esc(t.name)} 메뉴" title="이름 바꾸기 · 복제 · 이동 · 숨기기">▼</button>`:''}</span>`).join('')}<button class="add" data-act="laddtab" aria-label="시트 추가" title="시트 추가">+</button>${f.tabs.some(t=>t.hd)?`<button class="lthid" data-act="lthid" title="숨긴 시트 나타내기">🙈 숨긴 시트 ${f.tabs.filter(t=>t.hd).length}</button>`:''}</div>`,
   tw=44+Array.from({length:C},(_,j)=>(tab.cw||{})[j]||104).reduce((a,b)=>a+b,0),grid=`<div class="grid sgrid lgrid"><table class="gt${tab.nw?' nw':''}" style="width:${tw}px">${h}</table></div>`;
  if(dv)return`<div class="lsw${side?' lside':''}" data-sf="${esc(f.id)}"><div class="stool">${B('undo','↶','실행 취소')}${FL}</div>${lsAgenda(f,tab)}${tabs}</div>`;
- if(side)return`<div class="lsw lside" data-sf="${esc(f.id)}"><div class="stool">${B('undo','↶','실행 취소')}${FL}${CK}${B('b','<b>B</b>','굵게')}${B('s','<s>S</s>','취소선')}</div>${grid}${tabs}</div>`;
- return`<div class="lsw" data-sf="${esc(f.id)}"><div class="stool">${B('undo','↶','실행 취소 (⌘Z)')}<i class="sp"></i>${FL}<i class="sp"></i>${CK}${B('wrap',tab.nw?'긴 글 펼치기':'긴 글 한 줄로','칸보다 긴 글을 여러 줄로 펼칠지, 한 줄로 자를지')}<i class="sp"></i>${B('b','<b>B</b>','굵게 (⌘B)')}${B('i','<i>I</i>','기울임 (⌘I)')}${B('u','<u>U</u>','밑줄')}${B('s','<s>S</s>','취소선')}
+ if(side)return`<div class="lsw lside" data-sf="${esc(f.id)}"><div class="stool">${B('undo','↶','실행 취소')}${FL}${CK}${B('b','<b>B</b>','굵게')}${B('s','<s>S</s>','취소선 · 글자를 블록 씌우면 그 글자만')}</div>${grid}${tabs}</div>`;
+ return`<div class="lsw" data-sf="${esc(f.id)}"><div class="stool">${B('undo','↶','실행 취소 (⌘Z)')}<i class="sp"></i>${FL}<i class="sp"></i>${CK}${B('wrap',tab.nw?'긴 글 펼치기':'긴 글 한 줄로','칸보다 긴 글을 여러 줄로 펼칠지, 한 줄로 자를지')}<i class="sp"></i>${B('b','<b>B</b>','굵게 (⌘B)')}${B('i','<i>I</i>','기울임 (⌘I)')}${B('u','<u>U</u>','밑줄')}${B('s','<s>S</s>','취소선 · 글자를 블록 씌우면 그 글자만')}
   <label class="sclr" title="글자색"><span style="border-bottom:3px solid #e8453c">A</span><input type="color" data-lk="fg" value="#e8453c"></label><label class="sclr" title="채우기 색">${ic('fill')}<input type="color" data-lk="bg" value="#fff2a8"></label>${B('nobg','✕','채우기 지우기')}<i class="sp"></i>
   ${B('L','⇤','왼쪽 정렬')}${B('C','↔','가운데 정렬')}${B('R','⇥','오른쪽 정렬')}<i class="sp"></i>
   <select data-lk="nf" aria-label="숫자 서식"><option value="">서식</option><option value="gen">일반</option><option value="num">1,000</option><option value="won">₩ 통화</option><option value="pct">%</option><option value="date">날짜</option></select><i class="sp"></i>
@@ -2207,18 +2220,20 @@ function lsShift(tab,dim,at,n){const move=o=>{const out={};Object.keys(o||{}).fo
 function lFmt(k,val){const f=lsFile();if(!f||f.type!=='sheet')return;{const a=lsAct();if(a)lsCommit(a)}const tab=lsTab(f),b=lsBox();
  if(k==='undo'){let i=lsHist.length-1;while(i>=0&&lsHist[i].id!==f.id)i--;if(i<0){toast('되돌릴 게 없어요');return}const o=lsHist.splice(i,1)[0];f.tabs=JSON.parse(o.t);f.tabs.forEach((t,j)=>{if(o.im[j])t.imgs=o.im[j]});touch(f);lsRender(f);return}
  if(k==='nl')return lsNL();if(k==='ck')return lsCk();
+ if(k==='s'&&!lsDV[f.id]&&b.r1===b.r2&&b.c1===b.c2){const a=lsAct();if(a&&a.selectionEnd>a.selectionStart&&a.value[0]!=='='&&typeof lsVal(tab,a.dataset.lc)!=='number')return lsStrike(f,a)}
  if(k==='dv'){const a=lsAct();if(a)lsCommit(a);if(lsDV[f.id])delete lsDV[f.id];else lsDV[f.id]={rg:'all'};lfClose();lsRender(f);return}
  if(k==='flt'){const a=lsAct();if(a)lsCommit(a);if(tab.flt)delete tab.flt;else{tab.flt={r:lsHead(tab),x:{}};delete lsDV[f.id];toast('제목 줄의 ▼를 눌러 골라 보세요')}lfClose();touch(f);lsRender(f);return}
  if(lsDV[f.id])return;const H=lsHid(tab);if(k==='wrap'){tab.nw=!tab.nw;touch(f);lsRender(f);return}
  lsSnap(f);tab.fmt=tab.fmt||{};const each=fn=>{for(let i=b.r1;i<=b.r2;i++)if(!H.has(i))for(let j=b.c1;j<=b.c2;j++){const key=ckey(j,i);fn(tab.fmt[key]=tab.fmt[key]||{},key)}};
  const first=tab.fmt[ckey(b.c1,b.r1)]||{};
- if(['b','i','u','s'].includes(k)){const p={b:'b',i:'it',u:'u',s:'s'}[k],on=!first[p];each(x=>x[p]=on)}
+ if(k==='s'){let any=false;each(x=>{if(x.s||x.sr)any=true});each(x=>{delete x.sr;if(any)delete x.s;else x.s=true})}
+ else if(['b','i','u'].includes(k)){const p={b:'b',i:'it',u:'u',s:'s'}[k],on=!first[p];each(x=>x[p]=on)}
  else if(k==='fg')each(x=>x.fg=val);else if(k==='bg')each(x=>x.bg=val);else if(k==='nobg')each(x=>delete x.bg);
  else if(k==='L'||k==='C'||k==='R')each(x=>x.al={L:'left',C:'center',R:'right'}[k]);
  else if(k==='nf')each(x=>{if(val==='gen'||!val)delete x.nf;else x.nf=val});
  else if(k==='rowadd')lsShift(tab,'r',b.r2+1,1);else if(k==='rowdel'){for(let i=b.r2;i>=b.r1;i--)if(!H.has(i))lsShift(tab,'r',i,-1);lsImGc(tab)}
  else if(k==='coladd')lsShift(tab,'c',b.c2+1,1);else if(k==='coldel'){lsShift(tab,'c',b.c1,-(b.c2-b.c1+1));lsImGc(tab)}
- else if(k==='clr'){each((x,key)=>{delete tab.cells[key];delete x.im});lsImGc(tab)}
+ else if(k==='clr'){each((x,key)=>{delete tab.cells[key];delete x.im;delete x.sr});lsImGc(tab)}
  else if(k==='sum'||k==='avg'){const fx=(a,z)=>k==='sum'?`=SUM(${a}:${z})`:`=ROUND(AVERAGE(${a}:${z}),1)`;
   if(b.c1===b.c2){if(b.r1===b.r2){toast('합계·평균을 낼 칸들을 드래그로 선택해 주세요');return}const full=key=>tab.cells[key]!=null&&tab.cells[key]!=='';let r=b.r2+1;while(full(ckey(b.c1,r)))r++;tab.cells[ckey(b.c1,r)]=fx(ckey(b.c1,b.r1),ckey(b.c1,b.r2))}
   else{const full=key=>tab.cells[key]!=null&&tab.cells[key]!=='';let c=b.c2+1;while(Array.from({length:b.r2-b.r1+1},(_,i)=>ckey(c,b.r1+i)).some(full))c++;for(let r=b.r1;r<=b.r2;r++)tab.cells[ckey(c,r)]=fx(ckey(b.c1,r),ckey(b.c2,r))}
@@ -2583,7 +2598,7 @@ function shiftF(s,dr,dc){return String(s).replace(/(^|[^A-Za-z$])(\$?)([A-Z]{1,2
 function lsFillDo(b,to){const f=lsFile();if(!f||f.type!=='sheet')return;const tab=lsTab(f),H=lsHid(tab);lsSnap(f);
  const num=v=>v!==undefined&&v!==''&&typeof v!=='object'&&String(v)[0]!=='='&&!isNaN(+v);
  const put=(k,src,dr,dc,i,ser)=>{if(ser)tab.cells[k]=String(ser.a+ser.s*i);else{const v=tab.cells[src];if(v===undefined||v==='')delete tab.cells[k];else tab.cells[k]=typeof v==='string'&&v[0]==='='?shiftF(v,dr,dc):v}
-  const fm=(tab.fmt||{})[src];if(fm){tab.fmt=tab.fmt||{};tab.fmt[k]=Object.assign({},fm)}};
+  const fm=(tab.fmt||{})[src];if(fm){tab.fmt=tab.fmt||{};tab.fmt[k]=Object.assign({},fm,fm.im?{im:fm.im.map(x=>({...x}))}:{})}};
  if(to.r2>b.r2){const h=b.r2-b.r1+1;for(let c=b.c1;c<=b.c2;c++){const src=[];for(let r=b.r1;r<=b.r2;r++)src.push(tab.cells[ckey(c,r)]);
    const ser=h>=2&&src.every(num)?{a:+src[0],s:(+src[h-1]-+src[0])/(h-1)}:null;
    for(let r=b.r2+1;r<=to.r2;r++){if(H.has(r))continue;const i=r-b.r1,sr=b.r1+i%h;put(ckey(c,r),ckey(c,sr),r-sr,0,i,ser)}}}
@@ -3175,7 +3190,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v71';
+const APP_VER='v72';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
@@ -4081,7 +4096,7 @@ document.addEventListener('input',e=>{
  if(t.dataset&&t.dataset.btext){dashSaveText(t);return}
  if(t.dataset&&t.dataset.dtitle!==undefined){dashState().title=t.textContent.trim();save();return}
  if(t.id==='dEmoji'){dashState().emoji=t.value.trim();save();return}
- if(t.dataset&&t.dataset.lc){const q=parseKey(t.dataset.lc);if(ls.sel.r!==ls.sel.r2||ls.sel.c!==ls.sel.c2){ls.sel={r:q.r,c:q.c,r2:q.r,c2:q.c};lsMark();lsBar(t.dataset.lc)}lsLay(t);lsBar(null,t.value);lsFit(lsRoot(),t.closest('tr'));return}
+ if(t.dataset&&t.dataset.lc){const q=parseKey(t.dataset.lc);if(ls.sel.r!==ls.sel.r2||ls.sel.c!==ls.sel.c2){ls.sel={r:q.r,c:q.c,r2:q.r,c2:q.c};lsMark();lsBar(t.dataset.lc)}{const F=lsFile(),tb=F&&F.type==='sheet'&&lsTab(F),os=tb&&((tb.fmt||{})[t.dataset.lc]||{}).sr;if(os){const p=t._sr||os;t._sr={t:t.value,r:srMap(p.r,p.t,t.value,t.selectionEnd)}}}lsLay(t);lsBar(null,t.value);lsFit(lsRoot(),t.closest('tr'));return}
  if(t.dataset&&t.dataset.tt){const [d,i]=t.dataset.tt.split(',').map(Number);S.tt.days[d]=S.tt.days[d]||[];S.tt.days[d][i]=t.value;save();return}
  if(t.dataset&&t.dataset.ttp){const [i,k]=t.dataset.ttp.split(',');S.tt.periods[+i][k]=t.value;save();return}
  if(t.id==='pkIn'){clearTimeout(pickT);pickT=setTimeout(pickSearch,300);return}
