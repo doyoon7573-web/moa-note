@@ -1073,10 +1073,30 @@ body.sc{--rw:min(var(--rwp),max(260px,calc(100vw - 360px)))}
 .lgrid textarea.num{text-align:right;font-variant-numeric:tabular-nums}
 .lgrid textarea:focus{box-shadow:inset 0 0 0 2px #1a73e8}
 .lgrid table.gt td{position:relative;vertical-align:top}
-.lgrid td.ck textarea{padding-left:27px}
-.lck{position:absolute;left:6px;top:5px;z-index:2;width:16px;height:16px;min-height:0;padding:0;border:1.5px solid var(--mute);border-radius:4px;background:var(--card);color:#fff;font:700 11px/13px Arial,sans-serif;text-align:center;cursor:pointer}
-.lck::before{content:'';position:absolute;inset:-6px}
+/* v67 체크칸은 글 안의 ☐ ☑ 글자. 위에 겹친 .lcv가 네모와 가운데 줄을 그려요 */
+.lgrid textarea.bx{color:transparent!important;caret-color:var(--ink);text-decoration:none!important}
+.lgrid textarea.bx::selection{color:transparent;background:color-mix(in srgb,#1a73e8 30%,transparent)}
+.lcv{position:absolute;inset:0;z-index:1;box-sizing:border-box;padding:5px 6px;font:13px/16px Arial,"IBM Plex Sans KR",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow:hidden;pointer-events:none;background:none!important}
+.lgrid table.nw .lcv{white-space:pre;overflow-wrap:normal}
+.lcb{position:relative;color:transparent;text-decoration:none}
+.ldn{color:var(--mute);text-decoration:line-through}
+.lck{position:absolute;left:-1px;top:0;width:14px;height:14px;min-height:0;padding:0;border:1.5px solid var(--mute);border-radius:4px;background:var(--card);color:#fff;font:700 10px/11px Arial,sans-serif;text-align:center;cursor:pointer;pointer-events:auto}
+.lck::before{content:'';position:absolute;inset:-2px -3px -2px -5px}
 .lck:hover{border-color:var(--sheet)}.lck.on{background:var(--sheet);border-color:var(--sheet)}
+.lgrid tr.lhid{display:none}
+.lgrid td.lfh textarea,.lgrid td.lfh .lcv{padding-right:24px}
+.lfb{position:absolute;right:2px;top:3px;z-index:2;width:20px;height:20px;min-height:0;padding:0;border-radius:5px;font-size:10px;line-height:20px;color:var(--mute);background:var(--side);text-align:center}.lfb:hover,.lfb.on{background:var(--sheet);color:#fff}
+.lfp{position:fixed;z-index:96;width:250px;max-height:min(380px,80vh);display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow);font-size:14px}
+.lfp .r{display:flex;gap:6px}.lfp .btn2{flex:1;min-height:32px;white-space:nowrap}.lfp .l{overflow:auto;min-height:0}
+.lfp label{display:flex;align-items:center;gap:8px;min-height:34px;padding:2px 6px;border-radius:8px;cursor:pointer;overflow-wrap:anywhere}.lfp label:hover{background:var(--hover)}.lfp input{width:17px;height:17px;flex:none}.lfp label span{flex:1;min-width:0}.lfp label small{color:var(--mute)}
+.stool button.on{background:color-mix(in srgb,var(--sheet) 18%,var(--card));font-weight:700}
+.lag{border:1px solid var(--line);border-radius:12px 12px 0 0;padding:12px;background:var(--card);overflow:auto}.lside .lag{max-height:calc(100dvh - 380px)}
+.lagr{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}.lagr button{min-height:30px;padding:0 11px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--ink);white-space:nowrap}.lagr button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lagd{display:flex;align-items:center;gap:7px;margin:14px 0 6px;font-weight:700;font-size:15px}.lagd small{font-weight:600;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--side);color:var(--mute)}.lagd.t{color:var(--acc)}.lagd.t small{background:var(--acc);color:#fff}.lagd.p{color:var(--mute)}
+.lagi{padding:8px 11px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;display:grid;gap:6px}.lagi:hover{border-color:var(--mute)}
+.lagi small{display:block;color:var(--mute);font-size:12px}.lagi .x{font:14px/21px Arial,"IBM Plex Sans KR",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}.lagi .lck{top:0;width:16px;height:16px;line-height:13px}.lagi .lcb{margin-right:4px}
+.dch{flex-wrap:wrap}.dch h2{white-space:nowrap}.dch .btn2{white-space:nowrap}.mcal .wkl{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--mute);padding:6px 2px 0}.mcal .wkl.on{color:var(--acc)}
+.mcal .dn.m1{width:auto;padding:0 6px;white-space:nowrap}
 .lside .stool{margin-bottom:6px}.lside .grid{max-height:calc(100dvh - 380px);overflow:auto;border-radius:12px 12px 0 0}.lside .sheettabs{margin-bottom:8px}
 #rsz{display:none}
 @media(min-width:1101px){#rsz{display:block;position:fixed;top:0;bottom:0;right:calc(var(--rw) - 5px);width:10px;z-index:25;cursor:col-resize;touch-action:none}
@@ -1625,7 +1645,7 @@ const gcal={on:false,cached:false,events:[],pending:[],state:'off',msg:''};
 try{const c=JSON.parse(localStorage.getItem('moa-gcal')||'null');if(c&&Array.isArray(c.events)){gcal.events=c.events;gcal.cached=true}}catch(e){}
 const evList=()=>gcal.on||gcal.cached?gcal.events.concat(gcal.pending):S.events;
 /* 오른쪽 달력(mo)과 대시보드 달력(dmo)에서 보는 달, 이번 달, 그다음 두 달까지 한꺼번에 */
-function calRange(){const n=new Date(),lo=Math.min(0,mo,dmo),hi=Math.max(0,mo,dmo);return{min:new Date(n.getFullYear(),n.getMonth()+lo,-6).toISOString(),max:new Date(n.getFullYear(),n.getMonth()+hi+3,8).toISOString()}}
+function calRange(){const n=new Date(),lo=Math.min(0,mo,dmo),hi=Math.max(0,mo,dmo);return{min:new Date(n.getFullYear(),n.getMonth()+lo,-14).toISOString(),max:new Date(n.getFullYear(),n.getMonth()+hi+3,8).toISOString()}}
 const calXs=()=>Array.isArray(S.calX)?S.calX.filter(c=>c&&c.id):[];
 async function calFetch(id,r){const out=[];let pt='',n=0;do{const d=await gfetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(id)}/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${encodeURIComponent(r.min)}&timeMax=${encodeURIComponent(r.max)}${pt?'&pageToken='+encodeURIComponent(pt):''}`);out.push(...((d&&d.items)||[]));pt=(d&&d.nextPageToken)||''}while(pt&&++n<8);return out}
 function normEvents(items){const out=[];(items||[]).forEach(e=>{if(!e||e.status==='cancelled')return;
@@ -1881,15 +1901,15 @@ const B_={
  stats:(D)=>{const late=D.T_.filter(t=>!t.done&&t.due&&t.due<TODAY).length;return`<div class="dstats">
   <div class="stat"><b>${(D.evDay[TODAY]||[]).length}</b><span>오늘 일정</span></div><div class="stat"><b>${(D.byDay[TODAY]||[]).filter(t=>!t.done).length}</b><span>오늘 할 일</span></div>
   <div class="stat${late?' warn':''}"><b>${late}</b><span>지난 할 일</span></div><div class="stat"><b>${D.pct}<small>%</small></b><span>${D.base.getMonth()+1}월 달성률</span><i class="bar"><i style="width:${D.pct}%"></i></i></div></div>`},
- calendar:(D)=>{const base=D.base,start=new Date(base);start.setDate(1-base.getDay());let cells='';
-  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(i>=35&&d.getMonth()!==base.getMonth())break;const k=iso(d),ts=(D.byDay[k]||[]).slice().sort((a,b)=>a.done-b.done),tk=x=>x==='종일'?'00':x,es=(D.evDay[k]||[]).slice().sort((a,b)=>tk(a.time).localeCompare(tk(b.time))),ed=false;
+ calendar:(D)=>{const base=D.base,roll=!dmo&&!SET.calm,n0=new Date(TODAY+'T00:00'),start=roll?new Date(n0):new Date(base);if(roll)start.setDate(start.getDate()-start.getDay()-7);else start.setDate(1-base.getDay());const end=new Date(start);end.setDate(end.getDate()+41);let cells='';
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(!roll&&i>=35&&d.getMonth()!==base.getMonth())break;const m1=roll&&(!i||d.getDate()===1);if(roll&&i<21&&i%7===0)cells+=`<div class="wkl${i===7?' on':''}">${['저번 주','이번 주','다음 주부터'][i/7]}</div>`;const k=iso(d),ts=(D.byDay[k]||[]).slice().sort((a,b)=>a.done-b.done),tk=x=>x==='종일'?'00':x,es=(D.evDay[k]||[]).slice().sort((a,b)=>tk(a.time).localeCompare(tk(b.time))),ed=false;
    const list=[...es.map(e=>({e})),...ts.map(t=>({t}))],shown=999,more=0;
-   cells+=`<div class="dc${d.getMonth()!==base.getMonth()?' o':''}${k===TODAY?' t':''}${k===dsel?' s':''}${ed?' ed':''}" data-act="dcell" data-d="${k}" role="button" tabindex="0" aria-label="${d.getMonth()+1}월 ${d.getDate()}일, 할 일 ${ts.length}개"><span class="dn">${d.getDate()}</span>
+   cells+=`<div class="dc${!roll&&d.getMonth()!==base.getMonth()?' o':''}${k===TODAY?' t':''}${k===dsel?' s':''}${ed?' ed':''}" data-act="dcell" data-d="${k}" role="button" tabindex="0" aria-label="${d.getMonth()+1}월 ${d.getDate()}일, 할 일 ${ts.length}개"><span class="dn${m1?' m1':''}">${m1?d.getMonth()+1+'/':''}${d.getDate()}</span>
     ${list.filter(x=>x.e).map(x=>`<span class="chipe${x.e.pend?' pend':''}${x.e.ro?' ro':''}"${x.e.ro&&/^#[0-9a-f]{6}$/i.test(x.e.cc||'')?` style="--ec:${x.e.cc}"`:''} data-act="eedit" data-id="${esc(x.e.id)}" title="${x.e.ro?esc(x.e.cal):'눌러서 고치기'}">${esc(x.e.time==='종일'?'':x.e.time+' ')}${esc(x.e.title)}</span>`).join('')}<input class="cin cine" data-cine="${k}" placeholder="+ 일정" autocomplete="off" enterkeyhint="done" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 구글 캘린더 일정 쓰기">
     ${list.filter(x=>x.t).map(x=>x.e?'':`<span class="chipt${x.t.done?' done':''}" data-act="tdone" data-id="${esc(x.t.id)}" title="눌러서 완료">${x.t.done?'✓ ':'○ '}${esc(x.t.text)}</span>`).join('')}
     ${more>0?`<span class="more">+${more}</span>`:''}<input class="cin" data-cin="${k}" placeholder="+ 할 일" autocomplete="off" enterkeyhint="done" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 할 일 쓰기">
     ${ts.length||es.length?`<span class="dots">${ts.length?'<i></i>':''}${es.length?'<i class="e"></i>':''}</span>`:''}</div>`}
-  return`<div class="dch"><button class="ib" data-act="dmo" data-v="-1" aria-label="이전 달">${ic('arl')}</button><h2>${base.getFullYear()}년 ${base.getMonth()+1}월</h2><button class="ib" data-act="dmo" data-v="1" aria-label="다음 달">${ic('arr')}</button>${dmo?'<button class="btn2" data-act="dmo" data-v="0">오늘</button>':''}<button class="btn2 calxb" data-act="calx" title="가족·학교·구독 캘린더도 함께 보기">🗂 다른 캘린더${calXs().length?' '+calXs().length:''}</button><span class="dhint">칸을 누르면 📅 일정 · 아래 「+ 할 일」은 할 일</span></div>
+  return`<div class="dch"><button class="ib" data-act="dmo" data-v="-1" aria-label="이전 달">${ic('arl')}</button><h2>${roll?`${start.getMonth()+1}월 ${start.getDate()}일 ~ ${end.getMonth()+1}월 ${end.getDate()}일`:`${base.getFullYear()}년 ${base.getMonth()+1}월`}</h2><button class="ib" data-act="dmo" data-v="1" aria-label="다음 달">${ic('arr')}</button>${dmo?'':`<button class="btn2" data-act="calm">${roll?'월별로 보기':'저번 주부터 보기'}</button>`}${dmo?'<button class="btn2" data-act="dmo" data-v="0">오늘</button>':''}<button class="btn2 calxb" data-act="calx" title="가족·학교·구독 캘린더도 함께 보기">🗂 다른 캘린더${calXs().length?' '+calXs().length:''}</button><span class="dhint">칸을 누르면 📅 일정 · 아래 「+ 할 일」은 할 일</span></div>
    <div class="mcal">${[...W7].map((w,i)=>`<div class="w${i===0?' sun':''}">${w}</div>`).join('')}${cells}</div>`},
  day:(D)=>{const sd=new Date(dsel+'T00:00'),ts=(D.byDay[dsel]||[]).slice().sort((a,b)=>a.done-b.done),es=(D.evDay[dsel]||[]).slice().sort((a,b)=>(a.time==='종일'?'00':a.time).localeCompare(b.time==='종일'?'00':b.time));
   return`<h3>${sd.getMonth()+1}월 ${sd.getDate()}일 (${W7[sd.getDay()]})${dsel===TODAY?' · 오늘':''}</h3>${es.map(evLi).join('')}${ts.map(taskLi).join('')||(es.length?'':'<div class="none">이날은 비어 있어요</div>')}<form class="add" id="dayf"><input id="dayIn" placeholder="+ 이날 할 일 추가" enterkeyhint="done" autocomplete="off"><button type="submit" class="addb">추가</button></form><form class="add" id="dayef"><input id="dayEIn" placeholder="+ 이날 일정 (예: 15:00 학년 회의, 3시 반 상담)" enterkeyhint="done" autocomplete="off"><button type="submit" class="addb">추가</button></form>`},
@@ -1959,12 +1979,15 @@ function lsMatch(v,c){const m=String(c).match(/^(>=|<=|<>|>|<|=)?(.*)$/),op=m[1]
  const a=num?v:String(v??''),b=num?n:x;return op==='>'?a>b:op==='<'?a<b:op==='>='?a>=b:op==='<='?a<=b:op==='<>'?a!=b:a==b}
 const ckey=(c,r)=>colName(c)+(r+1);
 function parseKey(k){const m=/^([A-Z]+)(\d+)$/.exec(k);if(!m)return null;let c=0;for(const ch of m[1])c=c*26+(ch.charCodeAt(0)-64);return{c:c-1,r:+m[2]-1}}
-function lsTab(f){if(!f.tabs){f.tabs=[{name:'시트1',cells:f.cells||{},fmt:{}}];f.tab=0;delete f.cells}if(!(f.tab<f.tabs.length))f.tab=0;return f.tabs[f.tab]}
+const LCK=/^([☐☑]) ?/;
+/* v66의 체크 표시를 글 안의 네모로 옮기기 (날짜·숫자에 잘못 붙은 건 빼기) */
+function lsMig(tab){const F=tab.fmt;if(!F)return tab;for(const k in F){const o=F[k];if(!o||o.ck===undefined)continue;const v=String((tab.cells||{})[k]??'');if(v&&v[0]!=='='&&!LCK.test(v)&&isNaN(Number(v.replace(/,/g,''))))tab.cells[k]=(o.ck?'☑ ':'☐ ')+v;delete o.ck}return tab}
+function lsTab(f){if(!f.tabs){f.tabs=[{name:'시트1',cells:f.cells||{},fmt:{}}];f.tab=0;delete f.cells}if(!(f.tab<f.tabs.length))f.tab=0;return lsMig(f.tabs[f.tab])}
 function lsVal(tab,key,seen){const raw=tab.cells[key];if(raw==null||raw==='')return null;const s=String(raw);
  if(s[0]!=='='){const n=Number(s.replace(/,/g,''));return s.trim()!==''&&!isNaN(n)?n:s}
  seen=seen||new Set();if(seen.has(key))return'#순환';seen.add(key);
  try{const strs=[];let ex=s.slice(1).replace(/"([^"]*)"/g,(m,x)=>{strs.push(x);return`§${strs.length-1}§`}).toUpperCase();
-  const get=k=>{const v=lsVal(tab,k,new Set(seen));return typeof v==='string'&&v[0]==='#'?NaN:v};
+  const get=k=>{let v=lsVal(tab,k,new Set(seen));if(typeof v==='string'&&LCK.test(v)){const x=v.replace(LCK,'').replace(/,/g,'').trim();if(x&&!isNaN(x))v=+x}return typeof v==='string'&&v[0]==='#'?NaN:v};
   ex=ex.replace(/\$?([A-Z]{1,2})\$?(\d+)\s*:\s*\$?([A-Z]{1,2})\$?(\d+)/g,(m,c1,r1,c2,r2)=>{const a=parseKey(c1+r1),b=parseKey(c2+r2),out=[];for(let r=Math.min(a.r,b.r);r<=Math.max(a.r,b.r);r++)for(let c=Math.min(a.c,b.c);c<=Math.max(a.c,b.c);c++)out.push(get(ckey(c,r)));return JSON.stringify(out)});
   ex=ex.replace(/([A-Z가-힣]+)\s*\(/g,(m,n)=>{if(!LF[n])throw new Error('#이름?');return`F.${n}(`});
   ex=ex.replace(/(^|[^A-Z.$])\$?([A-Z]{1,2})\$?(\d+)(?![\d(])/g,(m,p,c,r)=>{const v=get(c+r);return p+(v===null?'0':JSON.stringify(v))});
@@ -1992,28 +2015,84 @@ function lsFit(root,only){const rows=only?[only]:[...root.querySelectorAll('tr')
 const lsFitAll=()=>document.querySelectorAll('.lsw').forEach(w=>lsFit(w));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>lsFitAll());
 /* 다시 그리기: 이 시트를 보여 주는 곳 모두, 보던 자리 그대로 */
-function lsRender(f){const r=lsRoot(),right=!!(r&&r.closest('#rNote'));const keep=(box,fn)=>{const q=()=>[box.querySelector('.page,.rnbody'),box.querySelector('.lgrid')],o=q().map(x=>x&&[x.scrollTop,x.scrollLeft]);fn();q().forEach((x,i)=>{if(x&&o[i]){x.scrollTop=o[i][0];x.scrollLeft=o[i][1]}})};
+let lsBusy=false;
+function lsRender(f){lsBusy=true;try{lsRender0(f)}finally{lsBusy=false}}
+function lsRender0(f){const r=lsRoot(),right=!!(r&&r.closest('#rNote'));const keep=(box,fn)=>{const q=()=>[box.querySelector('.page,.rnbody'),box.querySelector('.lgrid')],o=q().map(x=>x&&[x.scrollTop,x.scrollLeft]);fn();q().forEach((x,i)=>{if(x&&o[i]){x.scrollTop=o[i][0];x.scrollLeft=o[i][1]}})};
  if(S.cur.kind==='file'&&S.cur.id===f.id)keep($('#main'),renderMain);if(rtab==='note'&&rNoteId()===f.id)keep($('#rNote'),rnRe);lsR=document.querySelector((right?'#rNote':'#main')+' .lsw')}
-/* 체크칸: fmt.ck 0 = 안 함, 1 = 했음(가운데 줄) */
-function lsCk(mode,key){const f=lsFile();if(!f||f.type!=='sheet')return;const a=document.activeElement;if(a&&a.dataset&&a.dataset.lc)lsCommit(a);const tab=lsTab(f),b=lsBox(),K=[];tab.fmt=tab.fmt||{};if(key)K.push(key);else for(let i=b.r1;i<=b.r2;i++)for(let j=b.c1;j<=b.c2;j++)K.push(ckey(j,i));
- let L=K;if(!key&&K.length>1){const w=K.filter(k=>tab.cells[k]!=null&&tab.cells[k]!=='');if(w.length)L=w}
- lsSnap(f);const has=k=>(tab.fmt[k]||{}).ck!==undefined,all=L.every(has),done=L.every(k=>(tab.fmt[k]||{}).ck===1);
- L.forEach(k=>{const o=tab.fmt[k]=tab.fmt[k]||{};if(mode==='btn'){if(all)delete o.ck;else if(!has(k))o.ck=0}else if(!all){if(!has(k))o.ck=0}else o.ck=done?0:1});touch(f);lsRefresh(f)}
+/* 체크칸: 줄 맨 앞의 ☐(할 일) ☑(한 일) 글자. 한 칸에 줄마다 하나씩 넣을 수 있어요 */
+const lsAct=()=>{const a=document.activeElement;return a&&a.dataset&&a.dataset.lc?a:null};
+const lsLines=(v,k)=>String(v).split('\n').map((l,i)=>{const m=LCK.exec(l);if(!m)return esc(l);const d=m[1]==='☑',r=esc(l.slice(m[0].length));return`<span class="lcb">${m[1]}<button class="lck${d?' on':''}" data-ckk="${k}" data-ln="${i}" tabindex="-1" aria-label="${d?'완료 취소':'완료'}">${d?'✓':''}</button></span>${m[0].slice(1)}${d?`<span class="ldn">${r}</span>`:r}`}).join('\n');
+const lsHasCk=v=>/^[☐☑]/m.test(v)&&v[0]!=='=';
+function lsLay(t){const td=t.parentElement;let o=td.querySelector('.lcv');const on=lsHasCk(t.value);t.classList.toggle('bx',on);if(!on){if(o)o.remove();return}if(!o){o=document.createElement('div');o.className='lcv';td.append(o)}o.style.cssText=t.style.cssText;o.style.height='';o.innerHTML=lsLines(t.value,t.dataset.lc)}
+/* 칸 글 바꾸기: 브라우저의 입력으로 넣어서 커서와 한글 입력이 자연스럽게 */
+function lsEdit(a,x,y,txt,p,q){a.setSelectionRange(x,y);if(x!==y||txt){if(!document.execCommand(txt?'insertText':'delete',false,txt)){a.setRangeText(txt,x,y,'end');a.dispatchEvent(new Event('input',{bubbles:true}))}}if(p!==undefined)a.setSelectionRange(p,q===undefined?p:q)}
+const lsLn=(v,p)=>{const a=p>0?v.lastIndexOf('\n',p-1)+1:0;let z=v.indexOf('\n',p);if(z<0)z=v.length;const t=v.slice(a,z),m=LCK.exec(t);return{a,z,t,n:m?m[0].length:0}};
+/* 커서가 네모 앞이나 가운데에 끼지 않게 */
+function lsCaret(a,back){if(!a||!a.isConnected||a.selectionStart!==a.selectionEnd)return;const p=a.selectionStart,L=lsLn(a.value,p);if(L.n&&p-L.a<L.n){const to=back&&L.a>0?L.a-1:L.a+L.n;a.setSelectionRange(to,to)}}
+function lsCk(){const f=lsFile();if(!f||f.type!=='sheet')return;const a=lsAct(),b=lsBox(),one=b.r1===b.r2&&b.c1===b.c2;
+ if(a&&one){const v=a.value;if(v[0]==='='){toast('수식 칸에는 체크칸을 넣을 수 없어요');return}
+  const s0=a.selectionStart,s1=a.selectionEnd,A=lsLn(v,s0).a,Z=lsLn(v,s1).z,T=v.slice(A,Z).split('\n'),all=T.every(t=>LCK.test(t));
+  const N=T.map(t=>all?t.replace(LCK,''):LCK.test(t)?t:'☐ '+t),d=N[0].length-T[0].length,out=N.join('\n'),p=Math.max(A,s0+d),q=Math.max(p,s1+out.length-(Z-A));
+  lsEdit(a,A,Z,out,p,s0===s1?p:q);lsCommit(a);lsFit(lsRoot(),a.closest('tr'));return}
+ if(a)lsCommit(a);const tab=lsTab(f),H=lsHid(tab),L=[];for(let i=b.r1;i<=b.r2;i++)for(let j=b.c1;j<=b.c2;j++){const k=ckey(j,i),v=String(tab.cells[k]??'');if(H.has(i)||v[0]==='=')continue;if(!one&&(v===''||typeof lsVal(tab,k)==='number'||lsDate(tab,k)))continue;L.push(k)}
+ if(!L.length){toast('체크칸을 넣을 글이 있는 칸을 골라 주세요');return}lsSnap(f);const all=L.every(k=>String(tab.cells[k]??'').split('\n').every(t=>!t.trim()||LCK.test(t)));
+ L.forEach(k=>lsPut(tab,k,String(tab.cells[k]??'').split('\n').map(t=>all?t.replace(LCK,''):LCK.test(t)||(!t.trim()&&!one)?t:'☐ '+t).join('\n')));touch(f);lsRefresh(f)}
+/* 지금 쓰고 있는 칸까지 값을 맞추기 */
+function lsPut(tab,k,v){if(v==='')delete tab.cells[k];else tab.cells[k]=v;const a=lsAct();if(a&&a.dataset.lc===k&&a.value!==v){const p=a.selectionStart;a.value=v;a.setSelectionRange(Math.min(p,v.length),Math.min(p,v.length))}}
+function lsTick(k,ln,f){const a=lsAct();if(a)lsCommit(a);const tab=lsTab(f),T=String(tab.cells[k]??'').split('\n');if(!T[ln]||!LCK.test(T[ln]))return;lsSnap(f);T[ln]=(T[ln][0]==='☑'?'☐':'☑')+T[ln].slice(1);lsPut(tab,k,T.join('\n'));touch(f);lsRefresh(f)}
 function lsCommit(el){const w=el.closest('.lsw'),f=w&&file(w.dataset.sf);if(!f||f.type!=='sheet')return;const tab=lsTab(f),k=el.dataset.lc;if(String(tab.cells[k]??'')===el.value)return;lsSnap(f);if(el.value==='')delete tab.cells[k];else tab.cells[k]=el.value;touch(f);lsRefresh(f)}
-function lsNL(){const a=document.activeElement;if(!a||!a.dataset||!a.dataset.lc){toast('줄을 바꿀 칸을 먼저 눌러 주세요');return}if(!document.execCommand('insertText',false,'\n')){a.setRangeText('\n',a.selectionStart,a.selectionEnd,'end');lsBar(null,a.value)}lsFit(lsRoot(),a.closest('tr'))}
+function lsNL(){const a=lsAct();if(!a){toast('줄을 바꿀 칸을 먼저 눌러 주세요');return}const L=lsLn(a.value,a.selectionStart);
+ if(L.n&&L.t.slice(L.n).trim()===''&&a.selectionStart===a.selectionEnd)lsEdit(a,L.a,L.z,'');else lsEdit(a,a.selectionStart,a.selectionEnd,'\n'+(L.n&&a.selectionStart-L.a>=L.n?'☐ ':''));lsFit(lsRoot(),a.closest('tr'))}
+/* 백스페이스: 네모 바로 뒤에서 누르면 네모까지 한 번에 */
+function lsBack(a){if(a.selectionStart!==a.selectionEnd)return false;const p=a.selectionStart,L=lsLn(a.value,p);if(!L.n||p-L.a>L.n)return false;lsEdit(a,p===L.a&&L.a>0?L.a-1:L.a,L.a+L.n,'');return true}
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.lck'))e.preventDefault()},true);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.lck');if(!b)return;e.preventDefault();e.stopPropagation();lsCk('toggle',b.dataset.ckk)},true);
-function lsStyle(tab,key){const f=(tab.fmt||{})[key];if(!f)return'';let s='';if(f.b)s+='font-weight:700;';if(f.it)s+='font-style:italic;';if(f.s||f.u||f.ck===1)s+=`text-decoration:${f.s||f.ck===1?'line-through ':''}${f.u?'underline':''};`;if(f.ck===1)s+='color:var(--mute);';else if(f.fg)s+=`color:${f.fg};`;if(f.bg)s+=`background:${f.bg};`;if(f.al)s+=`text-align:${f.al};`;return s}
-const lsCkB=(tab,k)=>{const c=((tab.fmt||{})[k]||{}).ck;return c===undefined?'':`<button class="lck${c?' on':''}" data-ckk="${k}" tabindex="-1" aria-label="${c?'완료 취소':'완료'}">${c?'✓':''}</button>`};
-function lsBody(f,side){Promise.resolve().then(()=>document.querySelectorAll(`.lsw[data-sf="${f.id}"]`).forEach(w=>lsFit(w)));const tab=lsTab(f);let mr=0,mc=0;Object.keys(tab.cells).forEach(k=>{if(tab.cells[k]===''||tab.cells[k]==null)return;const p=parseKey(k);if(p){mr=Math.max(mr,p.r+1);mc=Math.max(mc,p.c+1)}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.lck');if(!b)return;e.preventDefault();e.stopPropagation();const w=b.closest('.lsw'),f=w&&file(w.dataset.sf);if(f)lsTick(b.dataset.ckk,+b.dataset.ln,f)},true);
+function lsStyle(tab,key){const f=(tab.fmt||{})[key];if(!f)return'';let s='';if(f.b)s+='font-weight:700;';if(f.it)s+='font-style:italic;';if(f.s||f.u)s+=`text-decoration:${f.s?'line-through ':''}${f.u?'underline':''};`;if(f.fg)s+=`color:${f.fg};`;if(f.bg)s+=`background:${f.bg};`;if(f.al)s+=`text-align:${f.al};`;return s}
+/* ---------- v67: 필터 · 날짜별 보기 ---------- */
+const lsDim=tab=>{let mr=0,mc=0;Object.keys(tab.cells).forEach(k=>{if(tab.cells[k]===''||tab.cells[k]==null)return;const p=parseKey(k);if(p){mr=Math.max(mr,p.r+1);mc=Math.max(mc,p.c+1)}});return{mr,mc}};
+const lsPlain=v=>String(v).replace(/^[☐☑] ?/gm,'').trim();
+/* 제목 줄: 글자가 두 칸 이상 적힌 첫 줄 */
+function lsHead(tab){const{mr,mc}=lsDim(tab);for(let r=0;r<Math.min(mr,15);r++){let n=0;for(let c=0;c<mc;c++){const k=ckey(c,r),v=lsVal(tab,k);if(typeof v==='string'&&v&&!lsDate(tab,k))n++}if(n>1)return r}return 0}
+const lsFv=(tab,c,r)=>lsPlain(lsShow(tab,ckey(c,r)));
+function lsHid(tab){const H=new Set(),F=tab.flt;if(!F||!F.x)return H;const C=Object.keys(F.x).filter(c=>F.x[c].length);if(!C.length)return H;const{mr}=lsDim(tab);for(let r=F.r+1;r<mr;r++)if(C.some(c=>F.x[c].includes(lsFv(tab,+c,r))))H.add(r);return H}
+function lsFltShift(tab,dim,at,n){const F=tab.flt;if(!F)return;if(dim==='r'){if(n<0&&F.r>=at&&F.r<at-n)delete tab.flt;else if(F.r>=at)F.r+=n;return}const x={};Object.keys(F.x).forEach(c=>{c=+c;if(n<0&&c>=at&&c<at-n)return;x[c>=at?c+n:c]=F.x[c]});F.x=x}
+let lfPop=null;
+const lfClose=()=>{const p=document.querySelector('.lfp');if(p)p.remove();lfPop=null};
+function lfOpen(btn){const f=lsFile(),c=+btn.dataset.c;if(lfPop&&lfPop.c===c&&lfPop.id===f.id){lfClose();return}lfClose();lfPop={id:f.id,c};const q=btn.getBoundingClientRect(),p=document.createElement('div');p.className='lfp';p.setAttribute('role','dialog');p.setAttribute('aria-label','필터');document.body.append(p);lfDraw();const h=p.offsetHeight;p.style.left=Math.max(8,Math.min(innerWidth-258,q.right-250))+'px';p.style.top=Math.max(8,Math.min(innerHeight-h-8,q.bottom+4))+'px'}
+function lfDraw(){const p=document.querySelector('.lfp'),f=lfPop&&file(lfPop.id);if(!p||!f)return;const tab=lsTab(f),F=tab.flt;if(!F){lfClose();return}const N=new Map(),{mr}=lsDim(tab),c=lfPop.c;for(let r=F.r+1;r<mr;r++){const v=lsFv(tab,c,r);N.set(v,(N.get(v)||0)+1)}
+ const V=[...N.keys()].sort((a,b)=>(a==='')-(b==='')||a.localeCompare(b,'ko',{numeric:true})),X=F.x[c]||[],l=p.querySelector('.l'),st=l?l.scrollTop:0;lfPop.v=V;
+ p.innerHTML=`<b>${esc(lsFv(tab,c,F.r)||colName(c)+'열')} 필터</b><div class="r"><button class="btn2" data-lfa="all">모두 보기</button><button class="btn2" data-lfa="none">모두 끄기</button></div><div class="l">${V.map((v,i)=>`<label><input type="checkbox" data-lfv="${i}"${X.includes(v)?'':' checked'}><span>${v?esc(v.length>60?v.slice(0,60)+'…':v):'(빈 칸)'}</span><small>${N.get(v)}</small></label>`).join('')||'<div class="none">아래에 내용이 없어요</div>'}</div>`;p.querySelector('.l').scrollTop=st}
+function lfSet(fn){const f=lfPop&&file(lfPop.id);if(!f)return;const F=lsTab(f).flt;if(!F)return;F.x[lfPop.c]=fn(F.x[lfPop.c]||[]);if(!F.x[lfPop.c].length)delete F.x[lfPop.c];touch(f);lsRender(f);lfDraw()}
+document.addEventListener('mousedown',e=>{if(lfPop&&!e.target.closest('.lfp,.lfb'))lfClose()},true);
+document.addEventListener('keydown',e=>{if(lfPop&&e.key==='Escape')lfClose()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lfa]');if(b&&lfPop)lfSet(()=>b.dataset.lfa==='all'?[]:lfPop.v.slice())});
+document.addEventListener('change',e=>{const i=e.target.dataset&&e.target.dataset.lfv;if(i===undefined||!lfPop)return;const v=lfPop.v[+i],on=e.target.checked;lfSet(x=>on?x.filter(y=>y!==v):[...x,v])});
+/* 날짜 읽기: 20261230 · 2026-12-30 · 2026년 12월 30일 · 12/30 · 12월 30일. 연도가 없으면 오늘과 가까운 해로 */
+function lsDate(tab,k,loose){const raw=String(tab.cells[k]??'');if(!raw)return'';if((((tab.fmt||{})[k]||{}).nf)==='date'&&typeof lsVal(tab,k)==='number'&&lsVal(tab,k)<1e6)return lsShow(tab,k);const s=lsPlain(raw[0]==='='?lsShow(tab,k):raw);
+ const ok=(y,m,d)=>{const x=new Date(y,m-1,d);return y>1949&&y<2101&&x.getMonth()===m-1&&x.getDate()===d?iso(x):''};let m;
+ if(m=/^(\d{4})(\d{2})(\d{2})(?!\d)/.exec(s))return ok(+m[1],+m[2],+m[3]);if(m=/^(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})(?!\d)/.exec(s))return ok(+m[1],+m[2],+m[3]);
+ if(loose&&(m=/^(\d{2})(\d{2})(\d{2})(?!\d)/.exec(s)))return ok(2000+ +m[1],+m[2],+m[3]);
+ if((m=/^(\d{1,2})\s*(?:월\s*|\/\s*)(\d{1,2})(?!\d)/.exec(s))||loose&&(m=/^(\d{1,2})\s*[.\-]\s*(\d{1,2})(?!\d)/.exec(s))){const n=new Date(TODAY+'T00:00');let y=n.getFullYear();const df=(new Date(y,m[1]-1,+m[2])-n)/864e5;if(df<-200)y++;else if(df>200)y--;return ok(y,+m[1],+m[2])}return''}
+const lsDV={};
+const LDR={all:'전체',today:'오늘',week:'이번 주',next:'다음 주',month:'이번 달',past:'지난 날짜'};
+function lsAgenda(f,tab){const{mr,mc}=lsDim(tab),h=lsHead(tab),H=lsHid(tab),nm=c=>lsFv(tab,c,h);let best=-1,bs=0;
+ for(let c=0;c<mc;c++){const w=/날짜|일자|일시|마감|기한|날자/.test(nm(c));let n=0;for(let r=0;r<mr;r++)if(r!==h&&lsDate(tab,ckey(c,r),w))n++;if(n&&w)n+=1000;if(n>bs){bs=n;best=c}}
+ const rg=lsDV[f.id].rg||'all',bar=`<div class="lagr">${Object.keys(LDR).map(k=>`<button class="${k===rg?'on':''}" data-act="lagr" data-v="${k}">${LDR[k]}</button>`).join('')}</div>`;
+ if(best<0)return`<div class="lag"><div class="none">날짜가 적힌 칸을 찾지 못했어요. 한 열에 20261230, 12/30, 12월 30일처럼 적어 주세요</div></div>`;
+ const L=/날짜|일자|일시|마감|기한|날자/.test(nm(best)),G={};let last='';for(let r=0;r<mr;r++){if(r===h)continue;const C=[];for(let c=0;c<mc;c++)if(c!==best&&lsShow(tab,ckey(c,r))!=='')C.push(c);const own=lsShow(tab,ckey(best,r)),d=lsDate(tab,ckey(best,r),L);if(d)last=d;else if(own||!C.length)last='';if(H.has(r)||!d&&!C.length&&!own)continue;if(r<h&&!d)continue;if(!C.length&&r<h)continue;(G[last]=G[last]||[]).push({r,C,own:d?'':own})}
+ const n=new Date(TODAY+'T00:00'),D=x=>{const d=new Date(n);d.setDate(d.getDate()+x);return iso(d)},w=-n.getDay(),inR=d=>rg==='all'||!!d&&(rg==='today'?d===TODAY:rg==='week'?d>=D(w)&&d<=D(w+6):rg==='next'?d>=D(w+7)&&d<=D(w+13):rg==='month'?d.slice(0,7)===TODAY.slice(0,7):d<TODAY);
+ const K=Object.keys(G).filter(inR).sort((a,b)=>(a==='')-(b==='')||(a<b?-1:1));
+ return`<div class="lag">${bar}${K.map(d=>{const x=d&&new Date(d+'T00:00'),df=d&&Math.round((x-n)/864e5);return`<div class="lagd${df===0?' t':d&&df<0?' p':''}">${d?`${x.getFullYear()!==n.getFullYear()?x.getFullYear()+'년 ':''}${x.getMonth()+1}월 ${x.getDate()}일 (${W7[x.getDay()]}) <small>${df===0?'오늘':df===1?'내일':df>0?df+'일 뒤':-df+'일 전'}</small>`:'날짜 없음'}</div>`+G[d].map(o=>`<div class="lagi" data-act="lagopen" data-r="${o.r}" data-c="${o.C.length?o.C[0]:best}" title="눌러서 표에서 고치기">${o.own?`<div class="x">${esc(o.own)}</div>`:''}${o.C.map(c=>`<div>${nm(c)&&o.C.length>1?`<small>${esc(nm(c))}</small>`:''}<div class="x">${lsLines(lsShow(tab,ckey(c,o.r)),ckey(c,o.r))}</div></div>`).join('')||(o.own?'':'<div class="x" style="color:var(--mute)">내용 없음</div>')}</div>`).join('')}).join('')||'<div class="none">이 기간에는 적힌 게 없어요</div>'}</div>`}
+function lsBody(f,side){Promise.resolve().then(()=>document.querySelectorAll(`.lsw[data-sf="${f.id}"]`).forEach(w=>lsFit(w)));const tab=lsTab(f),{mr,mc}=lsDim(tab),dv=lsDV[f.id],H=lsHid(tab),F=tab.flt;
  const R=Math.min(500,side?Math.max(mr+6,16):Math.max(mr+20,50)),C=Math.min(52,side?Math.max(mc+1,4):Math.max(mc+3,12));
  let h='<colgroup><col style="width:44px">'+Array.from({length:C},(_,j)=>`<col style="width:${(tab.cw||{})[j]||104}px">`).join('')+'</colgroup><tr><th></th>'+Array.from({length:C},(_,j)=>`<th data-c="${j}">${colName(j)}</th>`).join('')+'</tr>';
- for(let i=0;i<R;i++){h+=`<tr><th>${i+1}</th>`;for(let j=0;j<C;j++){const k=ckey(j,i),v=lsShow(tab,k),n=typeof lsVal(tab,k)==='number';const cb=lsCkB(tab,k);h+=`<td${cb?' class="ck"':''}>${cb}<textarea rows="1" data-lc="${k}" class="${n?'num':''}" style="${lsStyle(tab,k)}" spellcheck="false" aria-label="${k}">${v[0]==='\n'?'\n':''}${esc(v)}</textarea></td>`}h+='</tr>'}
+ for(let i=0;i<R;i++){h+=`<tr${H.has(i)?' class="lhid"':''}><th>${i+1}</th>`;for(let j=0;j<C;j++){const k=ckey(j,i),v=lsShow(tab,k),n=typeof lsVal(tab,k)==='number';const st=lsStyle(tab,k),bx=lsHasCk(v),fb=F&&F.r===i&&j<mc;h+=`<td${fb?' class="lfh"':''}>${fb?`<button class="lfb${(F.x[j]||[]).length?' on':''}" data-act="lfopen" data-c="${j}" tabindex="-1" aria-label="${colName(j)}열 필터">▼</button>`:''}<textarea rows="1" data-lc="${k}" class="${n?'num':''}${bx?' bx':''}" style="${st}" spellcheck="false" aria-label="${k}">${v[0]==='\n'?'\n':''}${esc(v)}</textarea>${bx?`<div class="lcv" style="${st}">${lsLines(v,k)}</div>`:''}</td>`}h+='</tr>'}
  const B=(k,l,t)=>`<button data-act="lfmt" data-k="${k}" title="${t}" aria-label="${t}">${l}</button>`;
- const CK=B('ck','☑ 체크','체크칸 넣기·빼기 (Ctrl+4) · 체크하면 가운데 줄')+B('nl','⏎ 줄바꿈','칸 안에서 줄바꿈 (Alt+Enter)'),tabs=`<div class="sheettabs">${f.tabs.map((t,i)=>`<button class="${i===f.tab?'on':''}" data-act="ltab" data-i="${i}">${esc(t.name)}</button>`).join('')}<button class="add" data-act="laddtab" aria-label="시트 추가" title="시트 추가">+</button></div>`,
+ const CK=B('ck','☑ 체크','커서가 있는 줄에 체크칸 넣기·빼기 (Ctrl+4) · 네모를 누르면 가운데 줄')+B('nl','⏎ 줄바꿈','칸 안에서 줄바꿈 (Alt+Enter)'),FL=`<button data-act="lfmt" data-k="flt" class="${F?'on':''}" title="제목 줄의 ▼로 골라 보기">▼ 필터</button><button data-act="lfmt" data-k="dv" class="${dv?'on':''}" title="날짜 순서대로 모아 보기">${dv?'▦ 표로 보기':'📅 날짜별'}</button>`,tabs=`<div class="sheettabs">${f.tabs.map((t,i)=>`<button class="${i===f.tab?'on':''}" data-act="ltab" data-i="${i}">${esc(t.name)}</button>`).join('')}<button class="add" data-act="laddtab" aria-label="시트 추가" title="시트 추가">+</button></div>`,
   tw=44+Array.from({length:C},(_,j)=>(tab.cw||{})[j]||104).reduce((a,b)=>a+b,0),grid=`<div class="grid sgrid lgrid"><table class="gt${tab.nw?' nw':''}" style="width:${tw}px">${h}</table></div>`;
- if(side)return`<div class="lsw lside" data-sf="${esc(f.id)}"><div class="stool">${B('undo','↶','실행 취소')}${CK}${B('b','<b>B</b>','굵게')}${B('s','<s>S</s>','취소선')}</div>${grid}${tabs}</div>`;
- return`<div class="lsw" data-sf="${esc(f.id)}"><div class="stool">${B('undo','↶','실행 취소 (⌘Z)')}<i class="sp"></i>${CK}${B('wrap',tab.nw?'긴 글 펼치기':'긴 글 한 줄로','칸보다 긴 글을 여러 줄로 펼칠지, 한 줄로 자를지')}<i class="sp"></i>${B('b','<b>B</b>','굵게 (⌘B)')}${B('i','<i>I</i>','기울임 (⌘I)')}${B('u','<u>U</u>','밑줄')}${B('s','<s>S</s>','취소선')}
+ if(dv)return`<div class="lsw${side?' lside':''}" data-sf="${esc(f.id)}"><div class="stool">${B('undo','↶','실행 취소')}${FL}</div>${lsAgenda(f,tab)}${tabs}</div>`;
+ if(side)return`<div class="lsw lside" data-sf="${esc(f.id)}"><div class="stool">${B('undo','↶','실행 취소')}${FL}${CK}${B('b','<b>B</b>','굵게')}${B('s','<s>S</s>','취소선')}</div>${grid}${tabs}</div>`;
+ return`<div class="lsw" data-sf="${esc(f.id)}"><div class="stool">${B('undo','↶','실행 취소 (⌘Z)')}<i class="sp"></i>${FL}<i class="sp"></i>${CK}${B('wrap',tab.nw?'긴 글 펼치기':'긴 글 한 줄로','칸보다 긴 글을 여러 줄로 펼칠지, 한 줄로 자를지')}<i class="sp"></i>${B('b','<b>B</b>','굵게 (⌘B)')}${B('i','<i>I</i>','기울임 (⌘I)')}${B('u','<u>U</u>','밑줄')}${B('s','<s>S</s>','취소선')}
   <label class="sclr" title="글자색"><span style="border-bottom:3px solid #e8453c">A</span><input type="color" data-lk="fg" value="#e8453c"></label><label class="sclr" title="채우기 색">${ic('fill')}<input type="color" data-lk="bg" value="#fff2a8"></label>${B('nobg','✕','채우기 지우기')}<i class="sp"></i>
   ${B('L','⇤','왼쪽 정렬')}${B('C','↔','가운데 정렬')}${B('R','⇥','오른쪽 정렬')}<i class="sp"></i>
   <select data-lk="nf" aria-label="숫자 서식"><option value="">서식</option><option value="gen">일반</option><option value="num">1,000</option><option value="won">₩ 통화</option><option value="pct">%</option><option value="date">날짜</option></select><i class="sp"></i>
@@ -2022,8 +2101,8 @@ function lsBody(f,side){Promise.resolve().then(()=>document.querySelectorAll(`.l
  <div class="fbar"><b id="fref">A1</b><span id="fval"><i>끌어서 범위 선택 · 오른쪽 아래 ■ 끌면 채우기 · 열 이름 경계 끌면 너비 조절 · ⌘C/⌘V 범위 복사</i></span></div>
  ${grid}
  ${tabs}
- <p class="hint">수식: =SUM(B2:B9) · =AVERAGE · =MIN · =MAX · =COUNT · =ROUND · =IF(A1>10,"많음","적음") · =SUMIF · =COUNTIF · =TODAY() · 사칙연산 + − × ÷ ^ %<br>칸 안 줄바꿈 Alt+Enter · 체크칸 Ctrl+4 (한 번 더 누르면 완료)</p></div>`}
-function lsRefresh(f){const tab=lsTab(f);document.querySelectorAll(`.lsw[data-sf="${f.id}"]`).forEach(w=>{w.querySelectorAll('[data-lc]').forEach(inp=>{const k=inp.dataset.lc,td=inp.parentElement,cb=lsCkB(tab,k),o=td.querySelector('.lck'),h=inp.style.height;inp.style.cssText=lsStyle(tab,k);inp.style.height=h;if((o?o.outerHTML:'')!==cb){if(o)o.remove();if(cb)td.insertAdjacentHTML('afterbegin',cb);td.classList.toggle('ck',!!cb)}if(inp===document.activeElement)return;const v=lsShow(tab,k);if(inp.value!==v)inp.value=v;inp.className=typeof lsVal(tab,k)==='number'?'num':''});lsFit(w)})}
+ <p class="hint">수식: =SUM(B2:B9) · =AVERAGE · =MIN · =MAX · =COUNT · =ROUND · =IF(A1>10,"많음","적음") · =SUMIF · =COUNTIF · =TODAY() · 사칙연산 + − × ÷ ^ %<br>칸 안 줄바꿈 Alt+Enter · 체크칸 Ctrl+4 (한 번 더 누르면 없어져요) · 네모를 누르면 완료</p></div>`}
+function lsRefresh(f){if(lsDV[f.id]){lsRender(f);return}const tab=lsTab(f);document.querySelectorAll(`.lsw[data-sf="${f.id}"]`).forEach(w=>{w.querySelectorAll('[data-lc]').forEach(inp=>{const k=inp.dataset.lc,h=inp.style.height;inp.style.cssText=lsStyle(tab,k);inp.style.height=h;if(inp!==document.activeElement){const v=lsShow(tab,k);if(inp.value!==v)inp.value=v;inp.className=typeof lsVal(tab,k)==='number'?'num':''}lsLay(inp)});lsFit(w)})}
 const lsBox=()=>{const s=ls.sel;return{r1:Math.min(s.r,s.r2),r2:Math.max(s.r,s.r2),c1:Math.min(s.c,s.c2),c2:Math.max(s.c,s.c2)}};
 function lsMark(){const b=lsBox();document.querySelectorAll('.lgrid td.sel,.lgrid td.fh').forEach(x=>x.classList.remove('sel','fh'));const fe=lsEl(ckey(b.c2,b.r2));if(fe)fe.parentElement.classList.add('fh');if(b.r1===b.r2&&b.c1===b.c2)return;
  for(let i=b.r1;i<=b.r2;i++)for(let j=b.c1;j<=b.c2;j++){const el=lsEl(ckey(j,i));if(el)el.parentElement.classList.add('sel')}lsBar(`${ckey(b.c1,b.r1)}:${ckey(b.c2,b.r2)}`)}
@@ -2031,30 +2110,33 @@ const lsHist=[];
 function lsSnap(f){lsHist.push({id:f.id,t:JSON.stringify(f.tabs)});if(lsHist.length>40)lsHist.shift()}
 function lsShift(tab,dim,at,n){const move=o=>{const out={};Object.keys(o||{}).forEach(k=>{const p=parseKey(k);if(!p)return;let {r,c}=p;const v=dim==='r'?r:c;
   if(n<0&&v>=at&&v<at-n)return;if(v>=at){dim==='r'?r+=n:c+=n}out[ckey(c,r)]=o[k]});return out};
- tab.cells=move(tab.cells);tab.fmt=move(tab.fmt);
+ tab.cells=move(tab.cells);tab.fmt=move(tab.fmt);lsFltShift(tab,dim,at,n);
  const fix=s=>String(s).replace(/(^|[^A-Z])([A-Z]{1,2})(\d+)/g,(m,p,cc,rr)=>{const q=parseKey(cc+rr);if(!q)return m;let {r,c}=q;const v=dim==='r'?r:c;if(v>=at){if(n<0&&v<at-n)return p+'#REF';dim==='r'?r+=n:c+=n}return p+ckey(c,r)});
  Object.keys(tab.cells).forEach(k=>{const s=tab.cells[k];if(typeof s==='string'&&s[0]==='=')tab.cells[k]=fix(s)})}
-function lFmt(k,val){const f=lsFile();if(!f||f.type!=='sheet')return;const tab=lsTab(f),b=lsBox();
+function lFmt(k,val){const f=lsFile();if(!f||f.type!=='sheet')return;{const a=lsAct();if(a)lsCommit(a)}const tab=lsTab(f),b=lsBox();
  if(k==='undo'){let i=lsHist.length-1;while(i>=0&&lsHist[i].id!==f.id)i--;if(i<0){toast('되돌릴 게 없어요');return}f.tabs=JSON.parse(lsHist.splice(i,1)[0].t);touch(f);lsRender(f);return}
- if(k==='nl')return lsNL();if(k==='ck')return lsCk('btn');if(k==='wrap'){tab.nw=!tab.nw;touch(f);lsRender(f);return}
- lsSnap(f);tab.fmt=tab.fmt||{};const each=fn=>{for(let i=b.r1;i<=b.r2;i++)for(let j=b.c1;j<=b.c2;j++){const key=ckey(j,i);fn(tab.fmt[key]=tab.fmt[key]||{},key)}};
+ if(k==='nl')return lsNL();if(k==='ck')return lsCk();
+ if(k==='dv'){const a=lsAct();if(a)lsCommit(a);if(lsDV[f.id])delete lsDV[f.id];else lsDV[f.id]={rg:'all'};lfClose();lsRender(f);return}
+ if(k==='flt'){const a=lsAct();if(a)lsCommit(a);if(tab.flt)delete tab.flt;else{tab.flt={r:lsHead(tab),x:{}};delete lsDV[f.id];toast('제목 줄의 ▼를 눌러 골라 보세요')}lfClose();touch(f);lsRender(f);return}
+ if(lsDV[f.id])return;const H=lsHid(tab);if(k==='wrap'){tab.nw=!tab.nw;touch(f);lsRender(f);return}
+ lsSnap(f);tab.fmt=tab.fmt||{};const each=fn=>{for(let i=b.r1;i<=b.r2;i++)if(!H.has(i))for(let j=b.c1;j<=b.c2;j++){const key=ckey(j,i);fn(tab.fmt[key]=tab.fmt[key]||{},key)}};
  const first=tab.fmt[ckey(b.c1,b.r1)]||{};
  if(['b','i','u','s'].includes(k)){const p={b:'b',i:'it',u:'u',s:'s'}[k],on=!first[p];each(x=>x[p]=on)}
  else if(k==='fg')each(x=>x.fg=val);else if(k==='bg')each(x=>x.bg=val);else if(k==='nobg')each(x=>delete x.bg);
  else if(k==='L'||k==='C'||k==='R')each(x=>x.al={L:'left',C:'center',R:'right'}[k]);
  else if(k==='nf')each(x=>{if(val==='gen'||!val)delete x.nf;else x.nf=val});
- else if(k==='rowadd')lsShift(tab,'r',b.r2+1,1);else if(k==='rowdel')lsShift(tab,'r',b.r1,-(b.r2-b.r1+1));
+ else if(k==='rowadd')lsShift(tab,'r',b.r2+1,1);else if(k==='rowdel'){for(let i=b.r2;i>=b.r1;i--)if(!H.has(i))lsShift(tab,'r',i,-1)}
  else if(k==='coladd')lsShift(tab,'c',b.c2+1,1);else if(k==='coldel')lsShift(tab,'c',b.c1,-(b.c2-b.c1+1));
- else if(k==='clr')each((x,key)=>{delete tab.cells[key];delete x.ck});
+ else if(k==='clr')each((x,key)=>{delete tab.cells[key]});
  else if(k==='sum'||k==='avg'){const fx=(a,z)=>k==='sum'?`=SUM(${a}:${z})`:`=ROUND(AVERAGE(${a}:${z}),1)`;
   if(b.c1===b.c2){if(b.r1===b.r2){toast('합계·평균을 낼 칸들을 드래그로 선택해 주세요');return}const full=key=>tab.cells[key]!=null&&tab.cells[key]!=='';let r=b.r2+1;while(full(ckey(b.c1,r)))r++;tab.cells[ckey(b.c1,r)]=fx(ckey(b.c1,b.r1),ckey(b.c1,b.r2))}
   else{const full=key=>tab.cells[key]!=null&&tab.cells[key]!=='';let c=b.c2+1;while(Array.from({length:b.r2-b.r1+1},(_,i)=>ckey(c,b.r1+i)).some(full))c++;for(let r=b.r1;r<=b.r2;r++)tab.cells[ckey(c,r)]=fx(ckey(b.c1,r),ckey(b.c2,r))}
   toast(k==='sum'?'합계를 넣었어요 Σ':'평균을 넣었어요 📊')}
- else if(k==='sortA'||k==='sortZ'){let mr=0,mc=0;Object.keys(tab.cells).forEach(key=>{const p=parseKey(key);if(p&&tab.cells[key]!==''){mr=Math.max(mr,p.r+1);mc=Math.max(mc,p.c+1)}});
-  const rows=[];for(let r=1;r<mr;r++){const row={c:{},f:{}};for(let c=0;c<mc;c++){const key=ckey(c,r);if(tab.cells[key]!=null)row.c[c]=tab.cells[key];if(tab.fmt[key])row.f[c]=tab.fmt[key]}row.v=lsVal(tab,ckey(b.c1,r));rows.push(row)}
+ else if(k==='sortA'||k==='sortZ'){const h0=(tab.flt?tab.flt.r:0)+1;let mr=0,mc=0;Object.keys(tab.cells).forEach(key=>{const p=parseKey(key);if(p&&tab.cells[key]!==''){mr=Math.max(mr,p.r+1);mc=Math.max(mc,p.c+1)}});
+  const rows=[];for(let r=h0;r<mr;r++){const row={c:{},f:{}};for(let c=0;c<mc;c++){const key=ckey(c,r);if(tab.cells[key]!=null)row.c[c]=tab.cells[key];if(tab.fmt[key])row.f[c]=tab.fmt[key]}row.v=lsVal(tab,ckey(b.c1,r));rows.push(row)}
   rows.sort((x,y)=>{const a=x.v,bb=y.v;if(a===null)return 1;if(bb===null)return -1;const d=typeof a==='number'&&typeof bb==='number'?a-bb:String(a).localeCompare(String(bb),'ko');return k==='sortA'?d:-d});
-  for(let r=1;r<mr;r++)for(let c=0;c<mc;c++){const key=ckey(c,r);delete tab.cells[key];delete tab.fmt[key]}
-  rows.forEach((row,i)=>{Object.keys(row.c).forEach(c=>tab.cells[ckey(+c,i+1)]=row.c[c]);Object.keys(row.f).forEach(c=>tab.fmt[ckey(+c,i+1)]=row.f[c])})}
+  for(let r=h0;r<mr;r++)for(let c=0;c<mc;c++){const key=ckey(c,r);delete tab.cells[key];delete tab.fmt[key]}
+  rows.forEach((row,i)=>{Object.keys(row.c).forEach(c=>tab.cells[ckey(+c,i+h0)]=row.c[c]);Object.keys(row.f).forEach(c=>tab.fmt[ckey(+c,i+h0)]=row.f[c])})}
  touch(f);if(['rowadd','rowdel','coladd','coldel','sortA','sortZ','clr','sum','avg'].includes(k))lsRender(f);else lsRefresh(f)}
 
 /* ---------- 자체 문서 (Google Docs-like toolbar) ---------- */
@@ -2400,13 +2482,13 @@ const calMode=()=>SET.calMode==='ev'?'ev':'task';
 /* ---------- v12: 시트 끌기 (범위 선택 · 채우기 · 열 너비) ---------- */
 let lsDrag=null;
 function shiftF(s,dr,dc){return String(s).replace(/(^|[^A-Za-z$])(\$?)([A-Z]{1,2})(\$?)(\d+)/g,(m,p,ac,cc,ar,rr)=>{const q=parseKey(cc+rr);if(!q)return m;const c=ac?q.c:q.c+dc,r=ar?q.r:q.r+dr;if(c<0||r<0)return p+'#REF';return p+ac+colName(c)+ar+(r+1)})}
-function lsFillDo(b,to){const f=lsFile();if(!f||f.type!=='sheet')return;const tab=lsTab(f);lsSnap(f);
+function lsFillDo(b,to){const f=lsFile();if(!f||f.type!=='sheet')return;const tab=lsTab(f),H=lsHid(tab);lsSnap(f);
  const num=v=>v!==undefined&&v!==''&&typeof v!=='object'&&String(v)[0]!=='='&&!isNaN(+v);
  const put=(k,src,dr,dc,i,ser)=>{if(ser)tab.cells[k]=String(ser.a+ser.s*i);else{const v=tab.cells[src];if(v===undefined||v==='')delete tab.cells[k];else tab.cells[k]=typeof v==='string'&&v[0]==='='?shiftF(v,dr,dc):v}
   const fm=(tab.fmt||{})[src];if(fm){tab.fmt=tab.fmt||{};tab.fmt[k]=Object.assign({},fm)}};
  if(to.r2>b.r2){const h=b.r2-b.r1+1;for(let c=b.c1;c<=b.c2;c++){const src=[];for(let r=b.r1;r<=b.r2;r++)src.push(tab.cells[ckey(c,r)]);
    const ser=h>=2&&src.every(num)?{a:+src[0],s:(+src[h-1]-+src[0])/(h-1)}:null;
-   for(let r=b.r2+1;r<=to.r2;r++){const i=r-b.r1,sr=b.r1+i%h;put(ckey(c,r),ckey(c,sr),r-sr,0,i,ser)}}}
+   for(let r=b.r2+1;r<=to.r2;r++){if(H.has(r))continue;const i=r-b.r1,sr=b.r1+i%h;put(ckey(c,r),ckey(c,sr),r-sr,0,i,ser)}}}
  else if(to.c2>b.c2){const w=b.c2-b.c1+1;for(let r=b.r1;r<=b.r2;r++){const src=[];for(let c=b.c1;c<=b.c2;c++)src.push(tab.cells[ckey(c,r)]);
    const ser=w>=2&&src.every(num)?{a:+src[0],s:(+src[w-1]-+src[0])/(w-1)}:null;
    for(let c=b.c2+1;c<=to.c2;c++){const i=c-b.c1,sc=b.c1+i%w;put(ckey(c,r),ckey(sc,r),0,c-sc,i,ser)}}}
@@ -2418,7 +2500,7 @@ document.addEventListener('mousedown',e=>{if(e.button!==0)return;const t=e.targe
  if(t.matches&&t.matches('.lgrid td.fh')&&e.offsetX>t.clientWidth-12&&e.offsetY>t.clientHeight-12){e.preventDefault();lsDrag={fill:true,b:lsBox(),to:null};return}
  const th=t.closest&&t.closest('.lgrid th[data-c]');if(th&&e.offsetX>th.clientWidth-8){e.preventDefault();lsDrag={col:+th.dataset.c,x:e.clientX,w:th.getBoundingClientRect().width};document.body.classList.add('colres');return}
  const gc=t.closest&&t.closest('[data-gc]');if(gc&&!e.shiftKey){const [i,j]=gc.dataset.gc.split(',').map(Number);lsDrag={g:true,r:i,c:j};return}
- const lc=t.closest&&t.closest('[data-lc]');if(lc&&!e.shiftKey){const p=parseKey(lc.dataset.lc);lsDrag={sel:true,r:p.r,c:p.c}}},true);
+ const lc=t.closest&&t.closest('[data-lc]');if(lc&&!e.shiftKey){const p=parseKey(lc.dataset.lc);if(e.button===0&&lc===document.activeElement){ls.sel={r:p.r,c:p.c,r2:p.r,c2:p.c};lsMark();lsBar(lc.dataset.lc,lc.value)}lsDrag={sel:true,r:p.r,c:p.c}}},true);
 document.addEventListener('mousemove',e=>{if(!lsDrag)return;if(!(e.buttons&1)){lsUp();return}
  if(lsDrag.col!==undefined){const w=Math.max(40,Math.round(lsDrag.w+e.clientX-lsDrag.x));const Q=lsRoot(),col=Q&&Q.querySelectorAll('colgroup col')[lsDrag.col+1];if(col){col.style.width=w+'px';const tb=Q.querySelector('table.gt');if(tb){let s=0;Q.querySelectorAll('colgroup col').forEach(c=>s+=parseFloat(c.style.width)||0);tb.style.width=s+'px'}}lsDrag.nw=w;return}
  const el=document.elementFromPoint(e.clientX,e.clientY);
@@ -2430,8 +2512,10 @@ function lsUp(){const d=lsDrag;lsDrag=null;document.body.classList.remove('colre
  if(d.col!==undefined&&d.nw){const f=lsFile();if(f&&f.type==='sheet'){const tab=lsTab(f);tab.cw=tab.cw||{};tab.cw[d.col]=d.nw;touch(f);lsRender(f)}}
  if(d.fill){lsPrev(null);if(d.to)lsFillDo(d.b,d.to)}}
 document.addEventListener('mouseup',lsUp);
-document.addEventListener('copy',e=>{const a=document.activeElement;if(!a||!a.dataset||!a.dataset.lc)return;const b=lsBox();if(b.r1===b.r2&&b.c1===b.c2)return;const f=lsFile(),tab=lsTab(f);const rows=[];
- for(let r=b.r1;r<=b.r2;r++){const row=[];for(let c=b.c1;c<=b.c2;c++){const v=String(lsShow(tab,ckey(c,r))??'');row.push(/[\n\t"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v)};rows.push(row.join('\t'))}e.clipboardData.setData('text/plain',rows.join('\n'));e.preventDefault();toast(`${(b.r2-b.r1+1)*(b.c2-b.c1+1)}칸 복사했어요`)});
+document.addEventListener('keyup',e=>{const t=e.target;if(t.dataset&&t.dataset.lc&&!e.shiftKey&&['ArrowLeft','Home','ArrowUp','ArrowDown'].includes(e.key))lsCaret(t,e.key==='ArrowLeft')});
+document.addEventListener('click',e=>{const t=e.target;if(t.dataset&&t.dataset.lc)lsCaret(t)});
+document.addEventListener('copy',e=>{const a=document.activeElement;if(!a||!a.dataset||!a.dataset.lc)return;const b=lsBox();if(b.r1===b.r2&&b.c1===b.c2)return;const f=lsFile(),tab=lsTab(f),H=lsHid(tab);const rows=[];
+ for(let r=b.r1;r<=b.r2;r++){if(H.has(r))continue;const row=[];for(let c=b.c1;c<=b.c2;c++){const v=String(lsShow(tab,ckey(c,r))??'');row.push(/[\n\t"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v)};rows.push(row.join('\t'))}e.clipboardData.setData('text/plain',rows.join('\n'));e.preventDefault();toast(`${(b.r2-b.r1+1)*(b.c2-b.c1+1)}칸 복사했어요`)});
 /* 따옴표로 묶인 여러 줄 칸(엑셀·구글 시트)도 한 칸으로 읽기 */
 function lsTSV(t){t=t.replace(/\r\n?/g,'\n').replace(/\n$/,'');const R=[[]];let i=0;while(i<=t.length){let v='';if(t[i]==='"'){let j=i+1,ok=false,b='';while(j<t.length){if(t[j]==='"'){if(t[j+1]==='"'){b+='"';j+=2;continue}ok=true;j++;break}b+=t[j++]}if(ok&&(j>=t.length||t[j]==='\t'||t[j]==='\n')){v=b;i=j}else{while(i<t.length&&t[i]!=='\t'&&t[i]!=='\n')v+=t[i++]}}else while(i<t.length&&t[i]!=='\t'&&t[i]!=='\n')v+=t[i++];
   R[R.length-1].push(v);if(i>=t.length)break;if(t[i]==='\n')R.push([]);i++}return R}
@@ -2993,7 +3077,7 @@ function openClaude(){const url='https://claude.ai/new';const mobile=innerWidth<
  const W=Math.min(560,Math.round(screen.availWidth*.38)),H=screen.availHeight,L=(screen.availLeft||0)+screen.availWidth-W,Tp=screen.availTop||0;
  claudeWin=window.open(url,'moaClaude',`popup=yes,width=${W},height=${H},left=${L},top=${Tp}`);
  if(!claudeWin){window.open(url,'_blank');toast('팝업이 막혀서 새 탭으로 열었어요')}else toast('Claude를 오른쪽 옆 창으로 열었어요 ✳ 모아 노트 창은 왼쪽으로 붙여 쓰세요')}
-const APP_VER='v66';
+const APP_VER='v67';
 function strikeLine(ed){const sl=getSelection();if(!sl.rangeCount||!ed.contains(sl.anchorNode))return;
  if(sl.isCollapsed){let n=sl.anchorNode;n=n.nodeType===1?n:n.parentElement;const blk=n.closest('li,p,h1,h2,h3,h4,blockquote,div:not(.ed):not(.rned)');const tgt=blk&&ed.contains(blk)&&blk!==ed?blk:null;if(tgt){const r=document.createRange();r.selectNodeContents(tgt);sl.removeAllRanges();sl.addRange(r)}}
  document.execCommand('strikeThrough');sl.collapseToEnd();ed.dispatchEvent(new Event('input',{bubbles:true}));if(ed.dataset.rdoc){const f=file(ed.dataset.rdoc);if(f){f.body=ed.innerHTML;touch(f)}}}
@@ -3571,7 +3655,7 @@ function mdDoc(s){let out='',list=null;const close=()=>{if(list){out+='</ul>';li
 function fdump(f){
  if(f.type==='doc'){const d=new DOMParser().parseFromString(f.body||'','text/html').body;d.querySelectorAll('li').forEach(li=>li.prepend(li.classList.contains('done')?'- [x] ':li.closest('ul.check')?'- [ ] ':'- '));d.querySelectorAll('p,h1,h2,li,blockquote,div,br').forEach(e=>e.append('\n'));return d.textContent.replace(/\n{3,}/g,'\n\n').trim()}
  if(f.type==='link')return'공유 링크: '+(f.url||'');
- if(f.type==='sheet'){const tab=lsTab(f);let mr=0,mc=0;Object.keys(tab.cells).forEach(k=>{const p=parseKey(k);if(p){mr=Math.max(mr,p.r+1);mc=Math.max(mc,p.c+1)}});const rows=[];for(let r=0;r<mr;r++){const v=[];for(let c=0;c<mc;c++)v.push((q=>q===1?'[완료] ':q===0?'[할 일] ':'')(((tab.fmt||{})[ckey(c,r)]||{}).ck)+lsShow(tab,ckey(c,r)));if(v.some(x=>x!==''))rows.push((r+1)+': '+v.join(' | '))}return`(${tab.name})\n`+rows.join('\n')}
+ if(f.type==='sheet'){const tab=lsTab(f);let mr=0,mc=0;Object.keys(tab.cells).forEach(k=>{const p=parseKey(k);if(p){mr=Math.max(mr,p.r+1);mc=Math.max(mc,p.c+1)}});const rows=[];for(let r=0;r<mr;r++){const v=[];for(let c=0;c<mc;c++)v.push(String(lsShow(tab,ckey(c,r))).replace(/^☑ ?/gm,'[완료] ').replace(/^☐ ?/gm,'[할 일] '));if(v.some(x=>x!==''))rows.push((r+1)+': '+v.join(' | '))}return`(${tab.name})\n`+rows.join('\n')}
  if(f.type==='outline')return f.items.map(o=>'  '.repeat(o.d)+'- '+(o.done?'[x] ':'')+o.text).join('\n');
  if(f.type==='mind'){const out=[],w=(n,d)=>{out.push('  '.repeat(d)+'- '+n.text);f.nodes.filter(k=>k.p===n.id).forEach(k=>w(k,d+1))};const r=f.nodes.find(n=>!n.p);if(r)w(r,0);return out.join('\n')}
  return f.cols.map(c=>'## '+c.name+'\n'+c.cards.map(k=>'- '+k.text).join('\n')).join('\n')}
@@ -3722,7 +3806,8 @@ document.addEventListener('click',e=>{
   gopen:()=>openG(b.dataset.gid,b.dataset.did),greload:()=>{S.cur.mime===SHEET_MT?loadSheet(true):loadDoc();loadGFiles()},gtrash:()=>gTrash(b),gappend:gAppend,
   gtab:()=>{gs.tab=b.dataset.t;loadSheet(false)},gimport:openPick,lkadd:()=>{const v=$('#lkIn').value,to=$('#lkTo').value;closeModal();addLink(v,to)},femopick:()=>setFemo(b.dataset.e),aiprov:()=>{SET.ai=b.dataset.v;saveSet();aiSegUI();if(S.cur.kind==='home')renderMain();toast((SET.ai==='gemini'?'Gemini':'Claude')+'로 바꿨어요 ✨')},femoset:()=>setFemo($('#femoIn').value),
   pklink:()=>{const did=$('#pkTo').value,fo=S.folders.find(x=>x.did===did);const v=$('#pkIn').value;closeModal();addLink(v,fo?fo.id:'')},
-  lfmt:()=>lFmt(b.dataset.k),ltab:()=>{const f=lsFile();f.tab=+b.dataset.i;ls.sel={r:0,c:0,r2:0,c2:0};touch(f);lsRender(f)},
+  lfmt:()=>lFmt(b.dataset.k),lfopen:()=>lfOpen(b),lagr:()=>{const f=lsFile();if(f&&lsDV[f.id]){lsDV[f.id].rg=b.dataset.v;lsRender(f)}},
+  lagopen:()=>{const f=lsFile();if(!f)return;delete lsDV[f.id];lsRender(f);const n=lsEl(ckey(+b.dataset.c,+b.dataset.r));if(n){n.focus();n.scrollIntoView({block:'center'})}},ltab:()=>{const f=lsFile();f.tab=+b.dataset.i;ls.sel={r:0,c:0,r2:0,c2:0};touch(f);lsRender(f)},
   laddtab:()=>{const f=lsFile();lsTab(f);f.tabs.push({name:'시트'+(f.tabs.length+1),cells:{},fmt:{}});f.tab=f.tabs.length-1;touch(f);lsRender(f)},
   gmstat:()=>{const x=(S.gm||[]).find(g=>g.id===id);if(x){x.status=GM_ST[(GM_ST.indexOf(x.status)+1)%3];save();renderMain();if(x.status==='완료')toast('공문 처리 완료! 📮')}},
   pkedit:()=>{e.stopPropagation();openPkPop(b,b.dataset.f,id)},pkfolder:()=>{const f=file(b.dataset.f);if(!f)return;const fo=pkFolder(f,true);fo.open=true;let p=fPar(fo);while(p){const x=S.folders.find(y=>y.id===p);if(!x)break;x.open=true;p=fPar(x)}save();renderSide();if(innerWidth<=760)document.body.classList.add('sl');setTimeout(()=>{const el=document.querySelector(`.side [data-folder="${fo.id}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1500)}},50);renderMain()},kstep:()=>{const r=kOf(b.dataset.f);if(!r)return;const i=r.f.cols.indexOf(r.c),nx=r.f.cols[(i+1)%r.f.cols.length];r.c.cards.splice(r.c.cards.indexOf(r.k),1);nx.cards.push(r.k);touch(r.f);renderMain();toast(`「${nx.name}」(으)로 옮겼어요 ${colEmo(nx.name)}`)},
@@ -3745,7 +3830,7 @@ document.addEventListener('click',e=>{
   badd:()=>{const t=b.dataset.t,ds=dashState();ds.blocks.push({id:uid(),type:t,w:['calendar','quick','stats','divider','text','image'].includes(t)?'full':'half',html:t==='check'?'<ul class="check"><li><br></li></ul>':t==='text'?'<h2>제목</h2><p><br></p>':undefined});save();renderMain();setTimeout(()=>{const s=document.querySelector('.blk:last-child');s&&s.scrollIntoView({behavior:'smooth',block:'center'})},50)},
   dcover:()=>{dashState().cover=b.dataset.v;save();renderMain()},
   dtitlereset:()=>{dashState().title='';save();renderMain()},
-  dsel:()=>{dsel=b.dataset.d;renderMain();if(innerWidth<=980)$('#dayIn')?.scrollIntoView({block:'center',behavior:'smooth'})},dmo:()=>{dmo=+b.dataset.v?dmo+ +b.dataset.v:0;renderMain();if(gReady())loadCal()},calx:()=>openCalX(),
+  dsel:()=>{dsel=b.dataset.d;renderMain();if(innerWidth<=980)$('#dayIn')?.scrollIntoView({block:'center',behavior:'smooth'})},calm:()=>{SET.calm=!SET.calm;saveSet();renderMain()},dmo:()=>{dmo=+b.dataset.v?dmo+ +b.dataset.v:0;renderMain();if(gReady())loadCal()},calx:()=>openCalX(),
   mgdone:()=>{const g=mGoals(iso(homeMonth()).slice(0,7)).find(x=>x.id===id);if(g){g.done=!g.done;save();renderMain();if(g.done)toast('목표 달성! 🎉')}},
   mgdel:()=>{const k=iso(homeMonth()).slice(0,7);S.monthly[k]=mGoals(k).filter(x=>x.id!==id);save();renderMain()},gaddtab:gAddTab,gview:()=>{SET.gview=b.dataset.v;saveSet();renderMain()},pkadd:()=>pickAdd(b,false),pkmove:()=>pickAdd(b,true),newfolder:newFolder,ideas:()=>go('ideas'),
   pal:openPal,quick:openQuick,closemodal:closeModal,
@@ -3861,7 +3946,7 @@ document.addEventListener('input',e=>{
  if(t.dataset&&t.dataset.btext){dashSaveText(t);return}
  if(t.dataset&&t.dataset.dtitle!==undefined){dashState().title=t.textContent.trim();save();return}
  if(t.id==='dEmoji'){dashState().emoji=t.value.trim();save();return}
- if(t.dataset&&t.dataset.lc){lsBar(null,t.value);lsFit(lsRoot(),t.closest('tr'));return}
+ if(t.dataset&&t.dataset.lc){const q=parseKey(t.dataset.lc);if(ls.sel.r!==ls.sel.r2||ls.sel.c!==ls.sel.c2){ls.sel={r:q.r,c:q.c,r2:q.r,c2:q.c};lsMark();lsBar(t.dataset.lc)}lsLay(t);lsBar(null,t.value);lsFit(lsRoot(),t.closest('tr'));return}
  if(t.dataset&&t.dataset.tt){const [d,i]=t.dataset.tt.split(',').map(Number);S.tt.days[d]=S.tt.days[d]||[];S.tt.days[d][i]=t.value;save();return}
  if(t.dataset&&t.dataset.ttp){const [i,k]=t.dataset.ttp.split(',');S.tt.periods[+i][k]=t.value;save();return}
  if(t.id==='pkIn'){clearTimeout(pickT);pickT=setTimeout(pickSearch,300);return}
@@ -3885,7 +3970,7 @@ document.addEventListener('change',e=>{const tg=e.target,dd=tg.dataset||{};
  if(dd.tbg){tOp('bg',tg.value);return}
  if(dd.dmsel){const b=dashState().blocks.find(x=>x.id===dd.dmsel);if(b){b.fid=tg.value;dmSel=null;save();renderMain()}return}
  if(dd.pksel){const b=dashState().blocks.find(x=>x.id===dd.pksel);if(b){b.fid=tg.value;save();renderMain()}return}
- if(dd.lc){lsCommit(tg);return}
+ if(dd.lc){if(!lsBusy)lsCommit(tg);return}
  if(dd.lk){lFmt(dd.lk,tg.value);if(dd.lk==='nf')tg.value='';return}
  if(dd.ccmd){doCmd(dd.ccmd,tg.value);if(tg.tagName==='SELECT')tg.value='';return}
  if(dd.dimg){const fl=tg.files&&tg.files[0];if(fl)resizeImg(fl).then(u=>{if(u.length>900000){toast('이미지가 너무 커요');return}edRestore();document.execCommand('insertImage',false,u);const f=curFile();if(f){f.body=$('#ed').innerHTML;touch(f)}});tg.value='';return}
@@ -3899,8 +3984,8 @@ document.addEventListener('mousedown',e=>{if(e.target.closest('.tools button,.st
  const g=e.target.closest&&e.target.closest('[data-gc]');if(g&&e.shiftKey){e.preventDefault();const [i,j]=g.dataset.gc.split(',').map(Number);gs.sel.r2=i;gs.sel.c2=j;markSel()}});
 document.addEventListener('focusout',e=>{const cid=e.target.dataset?.col;if(!cid)return;const f=file(S.cur.id),c=f&&f.cols.find(x=>x.id===cid);
  if(c&&!c.name.trim()){if(!c.cards.length){f.cols=f.cols.filter(x=>x!==c);toast('열을 삭제했어요')}else c.name='제목 없음';touch(f);setTimeout(renderMain,0)}});
-document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.lc){const f=lsFile();if(f&&f.type==='sheet'){const tab=lsTab(f),k=e.target.dataset.lc,p=parseKey(k),raw=String(tab.cells[k]??'');if(e.target.value!==raw)e.target.value=raw;ls.sel={r:p.r,c:p.c,r2:p.r,c2:p.c};lsMark();lsBar(k,raw)}return}if(e.target.dataset&&(e.target.dataset.cin||e.target.dataset.cine)){daySelect(e.target.dataset.cin||e.target.dataset.cine,false);return}const gc=e.target.dataset?.gc;if(gc){const [i,j]=gc.split(',').map(Number);e.target.value=String((gs.forms[i]||[])[j]??'');gs.sel={r:i,c:j,r2:i,c2:j};markSel();fbarShow(e.target);return}const k=e.target.dataset?.k;if(k){const f=file(S.cur.id);e.target.value=f.cells[k]??''}});
-document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.lc){const w=e.target.closest('.lsw'),f=w&&file(w.dataset.sf);if(f&&f.type==='sheet'){const tab=lsTab(f),k=e.target.dataset.lc;if(String(tab.cells[k]??'')!==e.target.value){lsCommit(e.target)}e.target.value=lsShow(tab,k)}return}const gc=e.target.dataset?.gc;if(gc){const [i,j]=gc.split(',').map(Number);if(e.target.value===String((gs.forms[i]||[])[j]??''))e.target.value=String((gs.vals[i]||[])[j]??'');return}if(e.target.dataset?.k){const f=file(S.cur.id);
+document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.lc){const f=lsFile();if(f&&f.type==='sheet'){const tab=lsTab(f),k=e.target.dataset.lc,p=parseKey(k),raw=String(tab.cells[k]??'');if(e.target.value!==raw)e.target.value=raw;ls.sel={r:p.r,c:p.c,r2:p.r,c2:p.c};lsMark();lsBar(k,raw);lsLay(e.target);const T=e.target;setTimeout(()=>lsCaret(T))}return}if(e.target.dataset&&(e.target.dataset.cin||e.target.dataset.cine)){daySelect(e.target.dataset.cin||e.target.dataset.cine,false);return}const gc=e.target.dataset?.gc;if(gc){const [i,j]=gc.split(',').map(Number);e.target.value=String((gs.forms[i]||[])[j]??'');gs.sel={r:i,c:j,r2:i,c2:j};markSel();fbarShow(e.target);return}const k=e.target.dataset?.k;if(k){const f=file(S.cur.id);e.target.value=f.cells[k]??''}});
+document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.lc){if(lsBusy)return;const w=e.target.closest('.lsw'),f=w&&file(w.dataset.sf);if(f&&f.type==='sheet'){const tab=lsTab(f),k=e.target.dataset.lc;if(String(tab.cells[k]??'')!==e.target.value){lsCommit(e.target)}e.target.value=lsShow(tab,k);lsLay(e.target)}return}const gc=e.target.dataset?.gc;if(gc){const [i,j]=gc.split(',').map(Number);if(e.target.value===String((gs.forms[i]||[])[j]??''))e.target.value=String((gs.vals[i]||[])[j]??'');return}if(e.target.dataset?.k){const f=file(S.cur.id);
  document.querySelectorAll('.grid input').forEach(i=>{if(i===document.activeElement&&i!==e.target)return;const v=cval(f.cells,i.dataset.k);i.value=fmt(v);i.className=v!==''&&!isNaN(v)?'num':''})}});
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.addb'))e.preventDefault()});
 document.addEventListener('submit',e=>{e.preventDefault();
@@ -3981,10 +4066,11 @@ document.addEventListener('keydown',e=>{
   return}
  if(e.target.dataset?.lc&&!comp(e)){const p=parseKey(e.target.dataset.lc);
   if(mod&&(k==='b'||k==='i'||k==='u')){e.preventDefault();lFmt(k);return}if(mod&&k==='z'){e.preventDefault();lFmt('undo');return}
-  if(mod&&e.code==='Digit4'){e.preventDefault();lsCk('key');return}
+  if(mod&&e.code==='Digit4'){e.preventDefault();lsCk();return}
+  if(e.key==='Backspace'&&!mod&&!e.altKey&&lsBack(e.target)){e.preventDefault();return}
   if(e.key==='Enter'&&(e.altKey||e.shiftKey||mod)){e.preventDefault();lsNL();return}
   if(e.key==='Enter'||e.key==='ArrowDown'||e.key==='ArrowUp'){const t=e.target,v=t.value;if(e.key==='ArrowUp'&&v.lastIndexOf('\n',t.selectionStart-1)>=0&&t.selectionStart>0||e.key==='ArrowDown'&&v.indexOf('\n',t.selectionEnd)>=0)return;
-   e.preventDefault();t.blur();const n=lsEl(ckey(p.c,p.r+(e.key==='ArrowUp'?-1:1)));if(n)n.focus();return}}
+   e.preventDefault();t.blur();const up=e.key==='ArrowUp'?-1:1;let y=p.r+up,n=lsEl(ckey(p.c,y));while(n&&n.closest('tr').classList.contains('lhid'))n=lsEl(ckey(p.c,y+=up));if(n)n.focus();return}}
  if(e.target.id==='lnkIn'&&e.key==='Enter'){e.preventDefault();let u=e.target.value.trim();e.target.hidden=true;if(!u)return;if(!/^(https?:|mailto:)/i.test(u)&&/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u))u='https://'+u;
   if(/^(https?:|mailto:)/i.test(u)){const ed=edRestore()||$('#ed');const sl=getSelection();if(sl.rangeCount&&!sl.isCollapsed)document.execCommand('createLink',false,u);else document.execCommand('insertHTML',false,`<a href="${esc(u)}">${esc(lnkLabel(u))}</a>&nbsp;`);const f=curFile();if(f&&ed){f.body=ed.innerHTML;touch(f)}toast('링크를 넣었어요 🔗')}else toast('주소를 확인해 주세요 (예: https://…)');return}
  if(e.target.id==='lkIn'&&e.key==='Enter'){e.preventDefault();$('[data-act="lkadd"]').click();return}
